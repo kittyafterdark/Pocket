@@ -60,16 +60,18 @@ See the [community apps guide](docs/community-apps.md) for setup, boundaries and
 
 The Store also offers **Pocket Bank**, **Birthdays**, **Browser** (including quizzes), **Maps**, **Twitch**, and **Stickers**. These use native Spindle storage, text generation, Camera, Messages and Timeline in both Roleplay and Freeform. See the [native apps guide](docs/native-apps.md).
 
+On an unconfigured phone, choose **Run setup** on Home. Pick who writes your character, select a generation model and choose the phone owner. **Customize** edits the phone profile. Seeding Weather and Timeline from the current roleplay is optional. If you skip setup, use **Continue Pocket setup** in Pocket Generation settings to resume.
+
 ## Included apps
 
 - **Messages** — direct and group conversations with a chat-scoped Pocket Persona, outgoing-message bursts, group-native generation, narrative pause/handoff states, one-shot RP context references, generation diagnostics, and per-conversation unread state.
 - **Contacts** — reusable Character, active Council, and Pocket NPC identities with search, compact context policy, direct-message entry, manual/generated creation, and a replaceable current-scene snapshot with source-turn freshness.
-- **Gallery** — chat, character, Pocket-owned, or full Lumiverse image filters; full-resolution inspection, current-RP append, contact photos, and device/Persona wallpaper actions backed by stable Lumiverse image IDs.
-- **Camera** — native Lumiverse image generation, streamed previews where supported, an optional LLM scene-planning sidecar, and automatic chat/character image ownership.
+- **Gallery** — browse photos by date within This chat, Character, Pocket, or All. Open a photo for full-resolution inspection, adding it to the current RP, choosing a contact photo, or setting a device or Persona wallpaper.
+- **Camera** — enter a description and use the shutter to generate a photo. The sliders button opens subject, framing, scene enhancement and connection options. Tap the shutter during generation to stop, or after capture to compose a retake. The photo button opens Gallery.
 - **Notes** — a private or model-visible character journal with pinned memory entries.
 - **App Store** — a search-first catalog with illustrated Spotlight banners, horizontal app collections, Get, Open, and Remove controls, per-phone installation, and filters. Removing an app keeps its saved data and layout positions. Get/Open updates preserve the Store page, search, and scroll position.
 - **Twitter, Discord, Instagram, and Tumblr** — fictional in-world social apps with cast and outsider accounts, posts, replies, likes, Twitter quotes, Tumblr reblog trails, and Discord servers/channels.
-- **Weather** — fictional scene weather rather than an external real-world feed.
+- **Weather** — fictional scene weather rather than an external feed. Tap a forecast day for its details. Use the pencil to edit current conditions; saving clears the old outlook.
 - **Timeline** — roleplay clock, event lanes, completed story beats, and exact, approximate, relative, or unscheduled story time. Phone invitations wait for grounded timing; vague offers remain conversation only. Plans stay in a slim pinned stripe above Messages; **Schedule** opens a new event, **Review** opens a proposed revision, and the dismiss button declines it or keeps the current event. Revisions save into the same Timeline event. New Quickstarts render a styled RP card while retaining their scene instructions in model context. Their handoff includes up to 56 chronological texts from the invitation lead-up and recent exchange, with explicit guidance to preserve evidenced rapport. Deleted, completed, and successfully quickstarted events leave the upcoming strip; quickstart keeps the Timeline record without marking it completed.
 - **Trackers** — bounded values with optional automatic change-per-hour and model visibility.
 - **Settings** — device-wide theme colors, home/chat image wallpapers, separate desktop handset and cross-device UI scales, real animation timing, context inspection, discovered-model selection, notification behavior, visual profiles, backup, import, and separate reset controls.

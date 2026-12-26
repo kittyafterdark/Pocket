@@ -51,6 +51,30 @@ test('adjacent observed messages share one animated phone in DOM order with exac
   } finally { f.close() }
 })
 
+test('inline app cutaways follow appearance changes, do not expose private body text, and route to the selected app', () => {
+  const f = fixture()
+  try {
+    const entry = f.make('note', { kind:'note', route:{app:'notes',noteId:'n'}, presentation:undefined, title:'Journal updated', summary:'Public title' })
+    const note = { id:'n', title:'Public title', body:'Never in the private preview', mood:'', pinned:false, author:'user' as const, createdAt:'', updatedAt:'' }
+    const opened:string[] = []
+    const update = () => refreshPhoneSequences([entry], (_, route) => opened.push(route.app))
+    for (const appearance of ['cards','phone'] as const) {
+      entry.options = { appearance, note, bezel:'#c3a075', uiScale:1.2, bubbleRadius:0 }
+      update()
+      const frame = f.root(entry).querySelector<HTMLElement>('.pocket-inline-frame')!
+      expect(frame.textContent).not.toContain(note.body)
+      expect(frame.style.getPropertyValue('--lp-bezel')).toBe('#c3a075')
+      expect(frame.style.getPropertyValue('--lp-bubble-radius')).toBe('0px')
+      frame.querySelector('button')!.click()
+      note.pinned = true; update()
+      expect(f.root(entry).querySelector('.pk-reading-text')?.textContent).toBe(note.body)
+      note.pinned = false
+    }
+    entry.activity = { ...entry.activity, kind:'system', title:'New app', route:{app:'appstore'} }
+    update(); f.root(entry).querySelector('button')!.click()
+    expect(opened).toEqual(['notes','notes','appstore'])
+  } finally { f.close() }
+})
 test('standalone markdown paragraphs merge, while prose splits phones and restores followers', () => {
   const f = fixture()
   try {

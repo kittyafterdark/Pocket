@@ -14,8 +14,12 @@ import {pocketShareSheet} from './components/pocket-share-sheet.js'
 import {createPocketCapture} from '../domain/pocket-sharing.js'
 import {lumistryCaptureText} from '../domain/lumistry-sharing.js'
 import { socialGif, type SocialGif } from '../domain/social-extras.js'
-import {personaWallpaperActive} from '../domain/wallpaper-scope.js'
+import { handsetAppearance } from './components/handset-appearance.js'
+import { renderNotes, type JournalSession, type NoteDraft } from './apps/notes.js'
 import { GALLERY_PAGE_SIZE } from '../domain/gallery-page.js'
+import { galleryLibrary, galleryPhotoInfo } from './apps/gallery.js'
+import { timelineAgenda, timelineClock } from './apps/timeline.js'
+import { patchCameraProgress } from './progress-patches.js'
 import { VoiceMessagePlayer } from './components/voice-message.js'
 import type {
   CalendarEvent,
@@ -23,7 +27,6 @@ import type {
   GalleryResult,
   PhoneApp,
   PhoneCapabilities,
-  PhoneNote,
   PhoneNotification,
   PocketGenerationInfo,
   PocketContextDiagnostics,
@@ -46,7 +49,7 @@ import type {
   SwarmVisualProfile,
 } from '../types.js'
 import { LAUNCHER_APPS, normalizeLauncherLayout, pocketAppInstalled, pocketInstalledApps } from '../domain/launcher.js'
-import { defaultPreferences, normalizePreferences, wallpaperCss } from '../domain/preferences.js'
+import { defaultPreferences, normalizePreferences } from '../domain/preferences.js'
 import { normalizePocketRoute } from '../domain/navigation.js'
 import { conversationActorIds, listPocketActors, normalizeActorName, resolvePocketActor } from '../domain/actors.js'
 import { activityDeviceOwner, conversationDeviceActorIds, conversationUnreadForDevice, conversationVisibleOnDevice, notificationBelongsToDevice, pocketPersonaActorId } from '../domain/device.js'
@@ -55,7 +58,9 @@ import { applyPocketTouchScroll, resolvePocketTouchScrollMode } from './touch-sc
 import type { PocketPromptReview, PromptDeliverySettings } from '../domain/prompt-delivery.js'
 import { renderSettingsView } from './apps/settings.js'
 import { renderTrackersView } from './apps/trackers.js'
-import { renderMessagesView } from './apps/messages.js'
+import { iconControl, styleSuiteAction } from './components/suite-controls.js'
+import { pocketIcon } from './components/pocket-icons.js'
+import { patchThreadReadState, renderMessagesView, type MessagesViewHost } from './apps/messages.js'
 import { renderContactsView } from './apps/contacts.js'
 import type { ContactBrowserSession } from './apps/contacts-browser.js'
 import type { IdentityProfile } from '../domain/identity-profiles.js'
@@ -70,7 +75,7 @@ import { installEventQuickstartCards } from './components/event-quickstart.js'
 import { refreshPhoneSequences, type PhoneSequenceEntry } from './components/phone-sequence.js'
 import { wallpaperChoice, wallpaperDestinationLabel, type WallpaperDestination } from './components/wallpaper-choice.js'
 import type { PocketImageTarget } from './components/image-picker.js'
-import { disclosure, fieldBlock, outgoingSurface, showPocketSheet } from './components/ui.js'
+import { disclosure, fieldBlock, outgoingSurface, showPocketSheet, type PocketSheet } from './components/ui.js'
 import { cropAvatarPhoto } from './components/avatar-crop.js'
 import { activityClock } from '../domain/activity-clock.js'
 import { refreshActivityConnectors } from './components/activity-connectors.js'
@@ -87,9 +92,9 @@ import { button, dateTimeLocal, el, formatDate, formatTime, inputValue, requestI
 import type { PageAction } from './shared.js'
 import { renderLauncher, type LauncherSession } from './apps/launcher.js'
 import {timeskipMinutes} from '../domain/timeskip.js'
-import {ICON_PACKS,iconPackPicker} from './components/appearance-controls.js'
+import { iconPackPicker } from './components/appearance-controls.js'
 import { launcherIcon } from './components/launcher-icons.js'
-import { renderAppStore as renderAppStoreView, updateAppStore as updateAppStoreView, type AppStoreSession } from './apps/app-store.js'
+import { backAppStore, renderAppStore as renderAppStoreView, updateAppStore as updateAppStoreView, type AppStoreSession } from './apps/app-store.js'
 import { isSocialApp } from '../domain/social.js'
 import type { SocialApp } from '../domain/social.js'
 import { renderSocial as renderSocialView, type SocialSession } from './apps/social.js'
@@ -236,6 +241,7 @@ class PocketController {
   private galleryScope = 'chat'
   private galleryRequestId = ''
   private galleryLoading = false
+  private galleryError = ''
   private galleryActionButtons = new Map<string, { button: HTMLButtonElement; idle: string; feedback?: HTMLElement; complete?: () => void }>()
   private pendingWallpaperSelection: (WallpaperDestination & { route: PocketRoute; contextKey: string }) | null = null
   private pendingWallpaperTarget: PocketImageTarget | null = null
@@ -272,6 +278,9 @@ class PocketController {
   private selectedMessageId = ''
   private pendingMessageScrollId = ''
   private selectedNoteId = ''
+  private journalSessions = new Map<string, JournalSession>()
+  private noteRequests = new Map<string, { key: string; noteId: string; deleting: boolean }>()
+  private inboxSessions = new Map<string, NonNullable<MessagesViewHost['inbox']>>()
   private manualEventConversationId = ''
   private chatPhotoSelection: {conversationId:string;context:{chatId:string|null;characterId:string|null};caption:string} | null = null
   private datingUI=newDatingUI()
@@ -393,15 +402,18 @@ class PocketController {
     const dismiss = iconButton('back', 'Dismiss phone')
     dismiss.className = 'lumiphone-dismiss'
     dismiss.addEventListener('click', () => this.close())
-    this.clock = el('span', 'lumiphone-time', formatTime(new Date()))
+    this.clock = el('span', 'lumiphone-time')
     const island = button('', 'lumiphone-island')
     island.setAttribute('aria-label', 'Open Notification Center')
+    island.append(icon('notifications'))
     island.addEventListener('click', () => this.openPocket({ app: 'notifications' }))
     this.notificationIsland = island
     const signals = el('span', 'lumiphone-signals')
-    const bars = el('span', 'lumiphone-signal-bars')
-    for (let i = 0; i < 4; i += 1) bars.appendChild(el('i'))
-    signals.append(bars, el('span', '', '5G'), el('span', 'lumiphone-battery'))
+    signals.setAttribute('aria-hidden', 'true')
+    signals.innerHTML = `<svg viewBox="0 0 67 14" fill="currentColor">
+      <rect y="9" width="3.2" height="4" rx=".9"/><rect x="4.6" y="6.5" width="3.2" height="6.5" rx=".9"/><rect x="9.2" y="4" width="3.2" height="9" rx=".9"/><rect x="13.8" y="1" width="3.2" height="12" rx=".9"/>
+      <path d="M21 4a12 12 0 0 1 17 0l-2 2a9.3 9.3 0 0 0-13 0zm3.2 3.3a7.6 7.6 0 0 1 10.6 0l-2 2a4.8 4.8 0 0 0-6.6 0zm3.2 3.2a3.1 3.1 0 0 1 4.2 0L29.5 13Z"/>
+      <rect x="42.5" y="1.5" width="21" height="11" rx="3.1" stroke="currentColor" fill="none" opacity=".55"/><rect x="44" y="3" width="17.5" height="8" rx="1.9"/><path opacity=".6" d="M65 5q3 2 0 4Z"/></svg>`
     const statusLeading = el('div', 'lumiphone-status-leading')
     statusLeading.append(dismiss, this.clock)
     status.append(statusLeading, island, signals)
@@ -416,7 +428,10 @@ class PocketController {
     homebar.appendChild(homeButton)
     this.customStyle = document.createElement('style')
     this.customStyle.dataset.pocketCustomCss = 'true'
-    this.shell.append(status, this.syncIndicator, this.screen, homebar, this.alert, this.customStyle)
+    const display = el('div', 'lumiphone-display')
+    this.alert.setAttribute('role', 'status')
+    display.append(status, this.syncIndicator, this.screen, homebar, this.alert)
+    this.shell.append(display, this.customStyle)
     this.syncSurfaceIdentity()
     this.launcher.addEventListener('pointerdown', (event) => { this.launcherPointer = { x: event.clientX, y: event.clientY } })
     this.launcher.addEventListener('pointermove', (event) => {
@@ -540,8 +555,14 @@ class PocketController {
     }
     window.addEventListener('spindle:desktop-widget-returned', returned)
     this.cleanups.push(() => window.removeEventListener('spindle:desktop-widget-returned', returned))
+    let mobile = calculatePhoneSurface(this.preferences.handsetScale).fullscreen
     const resize = () => {
       if (this.expanded) this.resizeExpanded()
+      const next = calculatePhoneSurface(this.preferences.handsetScale).fullscreen
+      if (mobile !== next) {
+        mobile = next
+        if (this.preferences.independentUiScale) this.mountInlineArtifacts()
+      }
       this.reclampLauncherPosition()
     }
     window.addEventListener('resize', resize)
@@ -581,7 +602,8 @@ class PocketController {
     this.shell.addEventListener('focusin', focusin)
     this.cleanups.push(() => this.shell.removeEventListener('focusin', focusin))
     const keydown = (event: KeyboardEvent) => {
-      if (!this.expanded) return
+      if (!this.expanded || this.setupModalOpen) return
+      if (event.target instanceof HTMLElement && event.target.closest('dialog,.lp-gallery-viewer')) return
       if (event.key === 'Escape') {
         if (this.currentApp !== 'home') this.back()
         else if (!this.leaveLauncher()) this.close()
@@ -715,7 +737,7 @@ class PocketController {
     this.cameraBusy = false; this.cameraRequestId = ''; this.cameraPreview = ''; this.cameraReady = false
     this.npcDraft = null; this.previousNpcDraft = null
     this.actorProfileRequests.clear(); this.lorebookProgress.clear()
-    this.galleryRequestId = ''; this.galleryLoading = false; this.gallery = { data: [], total: 0 }
+    this.galleryRequestId = ''; this.galleryLoading = false; this.galleryError = ''; this.gallery = { data: [], total: 0 }
     this.datingUI=newDatingUI();this.datingRequest='';this.datingProfileRequest='';this.pendingDatingPhoto='';this.personaPhotoDraft=null;this.communityRequests.clear();this.nativeUI=newNativeUI();this.stickerTrayConversationId='';this.attachmentMenuDispose?.();this.attachmentMenuDispose=null;this.nativeBusy={};this.nativeStatus={};this.nativeErrors={};this.nativeRequests.clear();this.pendingNativeSticker=null;this.spotifyTarget='';this.spotifyPlayerState=null;this.sharingDraft={sourceId:'',target:'',ids:[],caption:''}
     this.pendingRoute = null; this.pendingEventSuggestion = null; this.manualEventConversationId = ''; this.chatPhotoSelection = null; this.chatPhotoRequests.clear()
     this.cameraDraft = { scene: '', enhance: undefined }; this.cameraImageId = ''; this.cameraContactId = ''; this.cameraNpcDraft = null
@@ -1034,9 +1056,14 @@ class PocketController {
   }
 
   private tickClock(): void {
-    const timer = window.setInterval(() => {
-      this.clock.textContent = formatTime(new Date())
-    }, 30_000)
+    const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
+    const tick = () => {
+      const now = new Date()
+      this.clock.textContent = clock.formatToParts(now).filter(part => part.type !== 'dayPeriod').map(part => part.value).join('').trim()
+      this.clock.setAttribute('aria-label', clock.format(now))
+    }
+    tick()
+    const timer = window.setInterval(tick, 30_000)
     this.cleanups.push(() => window.clearInterval(timer))
   }
 
@@ -1342,6 +1369,24 @@ class PocketController {
   }
 
   private onBackend(payload: BackendPayload): void {
+    if (this.noteRequests.has(payload.requestId) && (payload.type === 'lumiphone:action_done' || payload.type === 'lumiphone:error')) {
+      const { key, noteId, deleting } = this.noteRequests.get(payload.requestId)!
+      this.noteRequests.delete(payload.requestId)
+      const ui = this.journalSessions.get(key)!
+      ui.pending = undefined
+      const failed = payload.type === 'lumiphone:error'
+      if (failed) ui.error = payload.error || 'Note not saved. Try again.'
+      else { ui.drafts.delete(noteId); ui.error = '' }
+      if (key !== this.deviceIdentity().key || !this.expanded || this.currentApp !== 'notes') return
+      if (!failed && this.selectedNoteId === noteId) this.back()
+      else this.render(false)
+      if (failed) this.showError(ui.error!)
+      else {
+        const feedback = this.screen.querySelector<HTMLElement>('.lp-journal .lp-note-count')
+        if (feedback) feedback.textContent = `${deleting ? 'Note deleted.' : 'Note saved.'} ${feedback.textContent}`
+      }
+      return
+    }
     if (this.pocketPowerRequest && payload.requestId === this.pocketPowerRequest) {
       this.pocketPowerRequest = ''
       this.pocketPowerSaving = false
@@ -1553,9 +1598,13 @@ class PocketController {
       if (active.chatId && payload.state.chatId !== active.chatId) return
       if (active.characterId && payload.state.characterId !== active.characterId) return
       const previousUnread = this.unreadCount()
+      const readDevice = payload.reason === 'read' && this.expanded ? this.deviceIdentity() : undefined
       if (payload.reason === 'host_swipe') this.clearActivitySurfaces(true)
-      if (this.state && (this.state.chatId !== payload.state.chatId || this.state.characterId !== payload.state.characterId)) {
+      const contextChanged = this.state && (this.state.chatId !== payload.state.chatId || this.state.characterId !== payload.state.characterId)
+      if (contextChanged) {
         this.trackerMutationRequest = ''; this.trackerJevRequest = ''; this.jevWorking = false
+        this.cameraVariants = []
+        this.galleryRequestId = ''; this.galleryLoading = false; this.galleryError = ''; this.gallery = { data: [], total: 0 }
         this.collectionRequest = ''
         this.conversationDeleteDismiss?.(); this.conversationSelectionMode = false; this.selectedConversationIds.clear()
         this.cameraDraft = { scene: '', enhance: undefined }
@@ -1625,7 +1674,15 @@ class PocketController {
         if(focus)this.screen.querySelector<HTMLElement>(`[data-appearance-scope="${focus}"]`)?.focus({preventScroll:true})
       }
       else if (this.expanded && this.currentApp === 'settings') this.updateSettingsDiagnostics()
-      else if (this.expanded && payload.reason !== 'identity_profile_saved' && !this.screen.querySelector('[data-pocket-event-editor]')) this.render(false)
+      else if (this.expanded && payload.reason !== 'identity_profile_saved' && (contextChanged || !this.screen.querySelector('[data-pocket-event-editor],.lp-weather-editor'))) {
+        // A delayed read receipt has no visible effect on these pages. Replacing them
+        // would close an open picker or lose focus, filters and disclosure state.
+        const sameRead = readDevice && readDevice.key === this.deviceIdentity().key
+        const keep = sameRead && (this.currentApp === 'messages' && this.selectedConversationId
+          ? patchThreadReadState(this.shell, this.state, readDevice.deviceOwnerActorId, this.selectedConversationId)
+          : !!this.screen.querySelector('.lp-suite'))
+        if (!keep) this.render(false)
+      }
       if (this.unreadCount() > previousUnread && !this.expanded) this.launcher.animate([
         { transform: 'scale(1)' }, { transform: 'scale(1.13) rotate(-4deg)' }, { transform: 'scale(1)' },
       ], { duration: 420, easing: 'ease-out' })
@@ -1854,6 +1911,7 @@ class PocketController {
       if (payload.scope && payload.scope !== this.galleryScope) return
       if (payload.requestId && payload.requestId !== this.galleryRequestId) return
       this.galleryLoading = false
+      this.galleryError = ''
       this.gallery = { data: payload.data || [], total: Number(payload.total) || 0, offset: Number(payload.offset) || 0, limit: Number(payload.limit) || GALLERY_PAGE_SIZE }
       if (this.currentApp === 'gallery' || isSocialApp(this.currentApp)) this.render(false)
       return
@@ -1945,7 +2003,7 @@ class PocketController {
       this.cameraProgress = (payload.message || (payload.phase === 'preview' ? 'Preview developing…' : 'Working…')) + (payload.totalSteps ? ` ${payload.step || 0}/${payload.totalSteps}` : '')
       if (payload.imageDataUrl) this.cameraPreview = payload.imageDataUrl
       if (payload.profile) this.swarmProfile = payload.profile
-      if (this.currentApp === 'camera') this.render(false)
+      if (this.currentApp === 'camera') patchCameraProgress(this.screen, this.cameraProgress, this.cameraPreview, true)
       return
     }
     if (payload.type === 'lumiphone:message_progress') {
@@ -1977,9 +2035,8 @@ class PocketController {
     }
     if (payload.type === 'lumiphone:image_options') {
       this.imageConnections = payload.connections || []
-      const imageSelect = this.screen.querySelector<HTMLSelectElement>('[data-pocket-image-connection]')
-      if (imageSelect) { const selected = imageSelect.value; imageSelect.replaceChildren(new Option('Follow Lumiverse', ''), ...this.imageConnections.map(entry => new Option(entry.name, entry.id))); if (selected && !this.imageConnections.some(entry => entry.id === selected)) imageSelect.append(new Option('Saved connection', selected)); imageSelect.value = selected }
-      if (this.currentApp === 'camera') this.render(false)
+      const imageSelect = this.shell.querySelector<HTMLSelectElement>('[data-pocket-image-connection]')
+      if (imageSelect) this.fillImageConnections(imageSelect, imageSelect.value)
       return
     }
     if (payload.type === 'lumiphone:camera_cancelled') {
@@ -2037,7 +2094,10 @@ class PocketController {
         if (launcherKey === this.deviceIdentity().key && this.currentApp === 'home' && this.expanded) this.render(false)
         return
       }
-      if (payload.requestId === this.galleryRequestId) this.galleryLoading = false
+      if (this.galleryRequestId && payload.requestId === this.galleryRequestId) {
+        this.galleryLoading = false
+        this.galleryError = payload.error || 'Could not load photos. Try refreshing.'
+      }
       if (payload.requestId === this.trackerMutationRequest) this.trackerMutationRequest = ''
       if (payload.requestId === this.trackerJevRequest) { this.trackerJevRequest = ''; this.jevWorking = false }
       if (payload.requestId === this.collectionRequest) this.collectionRequest = ''
@@ -2213,56 +2273,46 @@ class PocketController {
       this.openPocket(notification.route || { app: notification.app })
       toast.remove()
     })
-    this.shell.appendChild(toast)
+    this.screen.parentElement!.append(toast)
     this.notificationTimer = window.setTimeout(() => toast.remove(), 6_000)
+  }
+
+  private appearanceFor(owner: string | null, conversationId?: string) {
+    const settings = this.settingsDraft || this.preferences
+    const personal = this.state && owner === pocketPersonaActorId(this.state)
+    const conversation = conversationId ? this.state?.conversations.find(c => c.id === conversationId) : undefined
+    return handsetAppearance(settings, personal ? this.activePersona?.id : undefined, this.resolvedWallpapers,
+      conversation, this.conversationWallpapers, calculatePhoneSurface(settings.handsetScale).fullscreen)
   }
 
   private applyAppearance(): void {
     const settings = this.settingsDraft || this.preferences
     const identity = this.syncSurfaceIdentity()
-    // Persona-specific appearance belongs only to the Persona-owned phone.
-    // Inspection surfaces deliberately fall back to the device-wide theme so
-    // the active RP Persona cannot visually bleed onto another actor's phone.
-    const persona = identity.role === 'persona' && this.activePersona
-      ? settings.personaAppearance[this.activePersona.id]
-      : null
-    const appearance = persona?.enabled ? persona : settings
+    const appearance = this.appearanceFor(identity.deviceOwnerActorId, this.currentApp === 'messages' ? this.selectedConversationId : undefined)
+    const { colors, home, chat } = appearance
     this.shell.dataset.theme = appearance.theme
-    this.shell.style.setProperty('--lp-accent', appearance.colors.accent)
-    this.shell.style.setProperty('--lp-outgoing', outgoingSurface(appearance.colors.accent))
-    this.shell.style.setProperty('--lp-bezel', appearance.colors.bezel)
-    this.shell.style.setProperty('--lp-bg', appearance.colors.background)
-    this.shell.style.setProperty('--lp-surface', appearance.colors.surface)
-    this.shell.style.setProperty('--lp-text', appearance.colors.text)
-    const homeWallpaper = wallpaperCss(appearance.colors.wallpaperPrimary, appearance.colors.wallpaperSecondary)
-    const chatWallpaper = wallpaperCss(appearance.colors.chatPrimary, appearance.colors.chatSecondary)
-    const homeSetting = personaWallpaperActive(persona, 'home') ? persona!.homeWallpaper : settings.homeWallpaper
-    const chatSetting = personaWallpaperActive(persona, 'chat') ? persona!.chatWallpaper : settings.chatWallpaper
-    const homeImage = homeSetting.source ? (personaWallpaperActive(persona, 'home') ? this.resolvedWallpapers.personaHome : this.resolvedWallpapers.deviceHome).url : ''
-    const chatImage = chatSetting.source ? (personaWallpaperActive(persona, 'chat') ? this.resolvedWallpapers.personaChat : this.resolvedWallpapers.deviceChat).url : ''
-    const imageLayer = (url: string, setting: typeof homeSetting, gradient: string) => url
-      ? `linear-gradient(rgba(7,6,11,${setting.scrim}),rgba(7,6,11,${setting.scrim})),url(${JSON.stringify(url)}),${gradient}`
-      : gradient
-    this.shell.style.setProperty('--lp-wallpaper', imageLayer(homeImage, homeSetting, homeWallpaper))
-    this.shell.style.setProperty('--lp-chat-wallpaper', imageLayer(chatImage, chatSetting, chatWallpaper))
-    this.shell.style.setProperty('--lp-home-wallpaper-size', homeSetting.fit === 'stretch' ? '100% 100%' : homeSetting.fit)
-    this.shell.style.setProperty('--lp-home-wallpaper-position', `${homeSetting.focalX * 100}% ${homeSetting.focalY * 100}%`)
-    this.shell.style.setProperty('--lp-chat-wallpaper-size', chatSetting.fit === 'stretch' ? '100% 100%' : chatSetting.fit)
-    this.shell.style.setProperty('--lp-chat-wallpaper-position', `${chatSetting.focalX * 100}% ${chatSetting.focalY * 100}%`)
-    const conversation=this.currentApp==='messages'?this.state?.conversations.find(c=>c.id===this.selectedConversationId):undefined
-    const chat=conversation?.appearance
-    this.shell.style.setProperty('--lp-bubble-radius',`${chat?.radius ?? settings.bubbleRadius}px`)
-    this.shell.style.setProperty('--lp-bubble-padding',`${chat?.padding ?? settings.bubblePadding}px`)
-    if(chat?.wallpaper?.source && this.conversationWallpapers[conversation!.id])this.shell.style.setProperty('--lp-chat-wallpaper',imageLayer(this.conversationWallpapers[conversation!.id],chat.wallpaper,chatWallpaper))
-    const iconPack=persona?.enabled ? persona.iconPack ?? settings.iconPack : settings.iconPack
-    const pack=ICON_PACKS[iconPack]
-    this.shell.dataset.iconPack=iconPack
-    this.shell.style.setProperty('--lp-icon-bg',iconPack==='custom'?(persona?.enabled && persona.iconPack ? persona.iconBackground ?? settings.iconBackground : settings.iconBackground):pack.background)
-    this.shell.style.setProperty('--lp-icon-fg',iconPack==='custom'?(persona?.enabled && persona.iconPack ? persona.iconForeground ?? settings.iconForeground : settings.iconForeground):pack.glyph)
-    this.shell.style.setProperty('--pocket-ui-scale', String(settings.independentUiScale ? calculatePhoneSurface(settings.handsetScale).fullscreen ? settings.mobileUiScale : settings.desktopUiScale : settings.uiScale))
+    this.shell.dataset.iconPack = appearance.iconPack
+    const style = this.shell.style
+    style.setProperty('--lp-accent', colors.accent)
+    style.setProperty('--lp-outgoing', outgoingSurface(colors.accent))
+    style.setProperty('--lp-bezel', colors.bezel)
+    style.setProperty('--lp-bg', colors.background)
+    style.setProperty('--lp-surface', colors.surface)
+    style.setProperty('--lp-text', colors.text)
+    style.setProperty('--lp-wallpaper', home.image)
+    style.setProperty('--lp-home-wallpaper-size', home.size)
+    style.setProperty('--lp-home-wallpaper-position', home.position)
+    style.setProperty('--lp-chat-wallpaper', chat.image)
+    style.setProperty('--lp-chat-wallpaper-size', chat.size)
+    style.setProperty('--lp-chat-wallpaper-position', chat.position)
+    style.setProperty('--lp-bubble-radius', `${appearance.radius}px`)
+    style.setProperty('--lp-bubble-padding', `${appearance.padding}px`)
+    style.setProperty('--lp-icon-bg', appearance.iconBackground)
+    style.setProperty('--lp-icon-fg', appearance.iconForeground)
+    style.setProperty('--pocket-ui-scale', String(appearance.scale))
     this.shell.style.setProperty('--lp-animation-ms', `${settings.reducedMotion ? 0 : settings.animationDurationMs}ms`)
     this.shell.dataset.reducedMotion = String(settings.reducedMotion)
-    const customCss = [settings.customCss, persona?.enabled ? persona.customCss : ''].filter(Boolean).join('\n')
+    const customCss = [settings.customCss, appearance.personaCss].filter(Boolean).join('\n')
     const surfaceSelector = `[data-pocket-surface=\"${identity.surfaceId}\"]`
     this.customStyle.textContent = customCss ? `@scope (${surfaceSelector}) { ${customCss} }` : ''
   }
@@ -2347,15 +2397,22 @@ class PocketController {
   private inlineOptions(activity: PocketActivity): ActivityRenderOptions {
     if (!this.state) return {}
     const owner = activityDeviceOwner(this.state, activity, this.currentDeviceOwnerActorId())
-    const persona = owner === pocketPersonaActorId(this.state) && this.activePersona ? this.preferences.personaAppearance[this.activePersona.id] : null
-    const appearance = persona?.enabled ? persona : this.preferences
-    const image = personaWallpaperActive(persona, 'chat') ? this.resolvedWallpapers.personaChat : this.resolvedWallpapers.deviceChat
-    const wallpaper = personaWallpaperActive(persona, 'chat') ? persona!.chatWallpaper : this.preferences.chatWallpaper
-    const gradient = wallpaperCss(appearance.colors.chatPrimary, appearance.colors.chatSecondary)
-    const background = wallpaper.source && image.url ? `linear-gradient(rgba(7,6,11,${wallpaper.scrim}),rgba(7,6,11,${wallpaper.scrim})),url(${JSON.stringify(image.url)}),${gradient}` : gradient
-    return { appearance: this.preferences.inlineAppearance || 'cards', reducedMotion: this.preferences.reducedMotion || this.preferences.animation === 'none', clock: activityClock(activity, this.state), accent: appearance.colors.accent, background,
-      backgroundSize: `cover,${wallpaper.fit},cover`, backgroundPosition: `center,${wallpaper.focalX * 100}% ${wallpaper.focalY * 100}%,center`,
-      textColor: appearance.colors.text, surfaceColor: appearance.colors.surface, theme: appearance.theme, renderInlineVoice: message => this.renderVoiceFor(this.inlineVoicePlayer, message, 'inline', true),
+    const { route, presentation } = activity
+    const appearance = this.appearanceFor(owner, route.app === 'messages' ? route.conversationId : undefined)
+    const { colors, iconPack, iconBackground, iconForeground, scale } = appearance
+    const recipient = presentation?.recipientActorIds?.[0]
+    const note = activity.kind === 'note' && route.app === 'notes' && owner === pocketPersonaActorId(this.state)
+      ? this.state.notes.find(n => n.id === route.noteId && n.pinned) : undefined
+    const lock = presentation && !presentation.call && (presentation.kind === 'received' || presentation.kind === 'observed')
+    const wall = lock && !appearance.chat.hasImage ? appearance.home : appearance.chat
+    return {
+      appearance: this.preferences.inlineAppearance || 'cards', reducedMotion: this.preferences.reducedMotion || this.preferences.animation === 'none',
+      clock: activityClock(activity, this.state), accent: colors.accent, bezel: colors.bezel, baseColor: colors.background,
+      background: wall.image, backgroundSize: wall.size, backgroundPosition: wall.position,
+      bubbleRadius: appearance.radius, bubblePadding: appearance.padding, uiScale: scale,
+      ...(iconPack === 'classic' ? {} : { iconBackground, iconForeground }), note,
+      recipientAvatarUrl: recipient ? resolvePocketActor(this.state, recipient)?.avatarUrl : undefined,
+      textColor: colors.text, surfaceColor: colors.surface, theme: appearance.theme, renderInlineVoice: message => this.renderVoiceFor(this.inlineVoicePlayer, message, 'inline', true),
       avatarUrl: activity.presentation?.senderActorId ? resolvePocketActor(this.state, activity.presentation.senderActorId)?.avatarUrl : undefined,
       avatars: Object.fromEntries((activity.presentation?.batchMessages || []).map(row => [row.senderActorId || '', resolvePocketActor(this.state!, row.senderActorId || '')?.avatarUrl || ''])) }
   }
@@ -2388,6 +2445,12 @@ class PocketController {
   }
 
   private back(): void {
+    if (this.currentApp === 'weather' && this.screen.querySelector('.lp-weather-editor')) {
+      this.render(false)
+      this.screen.querySelector<HTMLButtonElement>('.lp-nav-action:last-child')?.focus({ preventScroll: true })
+      return
+    }
+    if (this.currentApp === 'appstore' && backAppStore(this.screen.querySelector('.lumiphone-app-view'))) return
     if(this.currentApp==='dating' && !this.selectedConversationId && backDating(this.datingUI)){this.render(false);return}
     this.openPocket(this.router.back(), false)
   }
@@ -2404,7 +2467,9 @@ class PocketController {
     if(normalized.app==='messages' && this.state?.conversations.find(c=>c.id===('conversationId' in normalized?normalized.conversationId:undefined))?.channel==='dating')normalized={app:'dating',conversationId:normalized.conversationId}
     if (this.state && LAUNCHER_APPS.some(entry => entry.app === normalized.app) && !pocketAppInstalled(normalizeLauncherLayout(this.state.launcherLayouts?.[this.currentDeviceOwnerActorId()]), normalized.app)) {
       const key = this.deviceIdentity().key, ui = this.storeSessions.get(key) || {}
-      ui.focusApp = normalized.app as typeof LAUNCHER_APPS[number]['app']; ui.query = ''; ui.filter = 'all'; this.storeSessions.set(key, ui)
+      ui.listing = normalized.app as AppStoreSession['listing']
+      ui.listingTop = 0; ui.returnFocus = undefined
+      ui.focusApp = ui.listing; ui.query = ''; ui.filter = 'all'; this.storeSessions.set(key, ui)
       normalized = { app: 'appstore' }
     }
     const route = this.router.navigate(normalized, !pushHistory)
@@ -2415,6 +2480,7 @@ class PocketController {
       return
     }
     if (!this.expanded) this.open()
+    if (this.currentApp !== route.app) this.alert.hidden = true
     if (this.currentApp === 'settings' && route.app !== 'settings') this.settingsDraft = null
     if (this.currentApp === 'calendar' && route.app !== 'calendar') { this.pendingEventSuggestion = null; this.manualEventConversationId = '' }
     if(this.currentApp==='gallery' && route.app!=='gallery'){this.chatPhotoSelection=null;this.personaPhotoDraft=null;this.pendingNativeSticker=null}
@@ -2644,6 +2710,9 @@ class PocketController {
     const oldMessageComposerHeight = oldThread?.parentElement?.querySelector<HTMLTextAreaElement>('[data-pocket-composer]')?.style.height
     const oldThreadNearBottom = oldThread ? oldThread.scrollHeight - oldThread.clientHeight - oldThread.scrollTop < 72 : false
     const focusedAppearance=this.screen.contains(document.activeElement)?(document.activeElement as HTMLElement)?.dataset.appearanceFocus:undefined
+    const oldField = focusedAppearance && (document.activeElement instanceof HTMLTextAreaElement || document.activeElement instanceof HTMLInputElement) ? document.activeElement : null
+    const fieldRange = oldField && oldField.selectionStart !== null ? [oldField.selectionStart, oldField.selectionEnd!, oldField.scrollTop] : null
+    const journalScroll = oldView?.querySelector('.lp-note-editor')?.scrollTop
     const focusedDockSide = document.activeElement?.getAttribute('aria-label') === 'Desktop phone side'
     const focusedTrackerContext = this.screen.contains(document.activeElement) ? (document.activeElement as HTMLElement)?.dataset.trackerContextControl : undefined
     const focusedContact = this.currentApp === 'contacts' && this.screen.contains(document.activeElement) ? (document.activeElement as HTMLElement)?.dataset.contactFocus : ''
@@ -2694,7 +2763,17 @@ class PocketController {
       view.addEventListener('animationend', () => view.removeAttribute('data-animate'), { once: true })
     }
     this.screen.replaceChildren(view)
-    if(!transition && focusedAppearance)view.querySelector<HTMLElement>(`[data-appearance-focus="${focusedAppearance}"]`)?.focus({preventScroll:true})
+    if (!transition && focusedAppearance) {
+      const target = [...view.querySelectorAll<HTMLElement>('[data-appearance-focus]')].find(node => node.dataset.appearanceFocus === focusedAppearance)
+      target?.focus({ preventScroll: true })
+      if (fieldRange && (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement)) {
+        target.setSelectionRange(fieldRange[0], fieldRange[1]); target.scrollTop = fieldRange[2]
+      }
+    }
+    if (!transition && journalScroll) {
+      const editor = view.querySelector<HTMLElement>('.lp-note-editor')
+      if (editor) editor.scrollTop = journalScroll
+    }
     const replacementThread = view.querySelector<HTMLElement>('[data-pocket-thread]')
     if (view.matches('.lp-thread')) view.scrollTop = 0
     // Restore the logical anchor before another synchronous state/completion update can read it.
@@ -2756,18 +2835,28 @@ class PocketController {
     return node
   }
 
-  private page(title: string, subtitle = '', action?: PageAction): { page: HTMLDivElement; content: HTMLDivElement } {
+  private page(title: string, subtitle = '', action?: PageAction, style?: 'main' | 'detail'): { page: HTMLDivElement; content: HTMLDivElement } {
     const page = el('div', 'lp-page')
     const nav = el('header', 'lp-nav')
     const back = button('‹ Back', 'lp-nav-action')
     back.addEventListener('click', () => this.back())
-    const heading = el('div', 'lp-nav-title', title)
+    const heading = style ? el('h1', 'lp-nav-title') : el('div', 'lp-nav-title', title)
+    if (style) {
+      page.classList.add('lp-suite', `lp-suite-${style}`)
+      iconControl(back, 'back')
+      heading.append(el('span', 'lp-suite-name', title))
+      heading.title = subtitle ? `${title} · ${subtitle}` : title
+    }
     if (subtitle) heading.appendChild(el('span', 'lp-nav-subtitle', subtitle))
-    const right = button(action?.label || '', 'lp-nav-action')
-    right.disabled = !action || action.enabled === false
-    if (action?.ariaLabel) right.setAttribute('aria-label', action.ariaLabel)
-    if (action) right.addEventListener('click', action.callback)
-    nav.append(back, heading, right)
+    nav.append(back, heading)
+    if (action || !style) {
+      const right = button(action?.label || '', 'lp-nav-action')
+      right.disabled = !action || action.enabled === false
+      if (action?.ariaLabel) right.setAttribute('aria-label', action.ariaLabel)
+      if (action) right.addEventListener('click', action.callback)
+      if (style) styleSuiteAction(right)
+      nav.append(right)
+    }
     const content = el('div', 'lp-content')
     page.append(nav, content)
     return { page, content }
@@ -2898,7 +2987,7 @@ class PocketController {
     if (!ui) { ui = {}; this.storeSessions.set(key, ui) }
     const view = renderAppStoreView({
       layout: normalizeLauncherLayout(this.state!.launcherLayouts?.[owner]), ui,
-      page: () => this.page('App Store', 'Pocket apps'), open: app => this.openApp(app),
+      page: () => this.page('App Store', 'Pocket apps'), open: app => this.openApp(app), back: () => this.back(),
       onCleanup: cleanup => this.viewCleanups.push(cleanup),
       install: (app, installed, focusKey) => {
         ui!.pending = true; ui!.error = undefined; ui!.focusApp = app; ui!.actionFocus = focusKey || `app:${app}`
@@ -2933,9 +3022,10 @@ class PocketController {
     if (!state.setup.initialized && !state.setup.dismissed && owner === pocketPersonaActorId(state)) {
       const prompt = el('section', 'lp-home-setup')
       prompt.setAttribute('aria-label', 'Set up Pocket')
-      prompt.append(el('strong', '', 'Make this phone yours'), el('p', '', 'Ready when you are. Connect a model and choose how Pocket joins your story.'))
-      const actions = el('div', 'lp-row')
-      const run = button('Run setup', 'lp-button')
+      const icon = el('span', 'lp-setup-icon'); icon.innerHTML = PHONE_ICON; icon.setAttribute('aria-hidden', 'true')
+      prompt.append(icon, el('strong', '', 'Make Pocket yours'), el('p', '', 'Choose a model and a phone owner for this chat.'))
+      const actions = el('div', 'lp-setup-actions')
+      const run = button('Run setup', 'lp-button lp-setup-start')
       run.addEventListener('click', () => this.showFirstChatSetup(true))
       const skip = button('Skip', 'lp-button lp-button-quiet')
       skip.addEventListener('click', () => { this.send('lumiphone:dismiss_setup'); prompt.remove() })
@@ -3096,8 +3186,17 @@ class PocketController {
   private renderMessages(dating=false): HTMLDivElement {
     this.viewCleanups.push(() => this.voicePlayer.stop())
     const owner = this.currentDeviceOwnerActorId() || pocketPersonaActorId(this.state!)
+    const key = this.deviceIdentity().key
+    let inbox = this.inboxSessions.get(key)
+    if (!inbox) { inbox = { query: '', filter: 'All', scrollTop: 0 }; this.inboxSessions.set(key, inbox) }
+    const editable = !dating && owner === pocketPersonaActorId(this.state!)
+    const pins = editable ? this.state!.conversations.filter(c => !c.archived && c.pinnedByActorId === owner).map(c => c.id) : []
+    const conversation = editable && this.state!.conversations.find(c => c.id === this.selectedConversationId)
+    const hearts = new Set(conversation ? conversation.messages.filter(message => message.lovedByActorId === owner).map(message => message.id) : [])
     return renderMessagesView({
-      dating,
+      dating, inbox, pinnedIds: pins, lovedIds: hearts,
+      togglePin: editable ? (conversationId, replaceId) => this.send('lumiphone:message_mark', { mark: 'pin', conversationId, replaceId, enabled: !pins.includes(conversationId) }) : undefined,
+      toggleLove: editable ? (conversationId, messageId) => this.send('lumiphone:message_mark', { mark: 'love', conversationId, messageId, enabled: !hearts.has(messageId) }) : undefined,
       state: datingDisplayState(this.state!,dating?this.selectedConversationId:undefined), selectedConversationId: this.selectedConversationId,
       renderVoiceMessage: message => this.renderVoiceFor(this.voicePlayer, message, 'dm', false),
       chatTheme:conversationId=>this.showChatTheme(conversationId),
@@ -3535,7 +3634,7 @@ class PocketController {
         this.groupDrafts.set(`${this.state!.chatId}:${this.state!.characterId}:new`, { title, participants: participants.map(id => actors.find(actor => actor.contact?.id === id)?.actorId || id) })
         this.openPocket({ app: 'messages', view: 'group-editor' })
       },
-      page: (title, subtitle, action) => this.page(title, subtitle, action),
+      page: (title, subtitle, action) => this.page(title, subtitle, action, this.selectedContactView === 'list' ? 'main' : 'detail'),
       empty: (title, copy) => this.empty('contacts', title, copy),
       operations: this.operations,
       npcDraft: this.npcDraft, previousNpcDraft: this.previousNpcDraft,
@@ -3615,64 +3714,36 @@ class PocketController {
     if (scope !== this.galleryScope) this.gallery = { data: [], total: 0 }
     this.galleryScope = scope
     this.galleryLoading = true
+    this.galleryError = ''
     this.galleryRequestId = requestId('gallery-list')
     this.send('lumiphone:gallery_list', { scope, offset, requestId: this.galleryRequestId })
     if (this.currentApp === 'gallery') this.render(false)
   }
 
   private renderGallery(): HTMLDivElement {
-    const { page, content } = this.page('Gallery', `${this.gallery.total} assets`, { label: 'Refresh', callback: () => this.requestGallery(this.galleryScope, this.gallery.offset || 0) })
-    const chips = el('div', 'lp-chipbar')
-    for (const [scope, label] of [['chat', 'This chat'], ['character', 'Character'], ['phone', 'Pocket'], ['all', 'All']] as const) {
-      const chip = button(label, 'lp-chip')
-      chip.setAttribute('aria-pressed', String(this.galleryScope === scope))
-      chip.addEventListener('click', () => this.requestGallery(scope))
-      chips.appendChild(chip)
-    }
-    content.appendChild(chips)
+    const count = this.gallery.total
+    const { page, content } = this.page('Gallery', this.caps?.images && count ? `${count} ${count === 1 ? 'photo' : 'photos'}` : '', {
+      label: 'Refresh', enabled: !this.galleryLoading, callback: () => this.requestGallery(this.galleryScope, this.gallery.offset || 0),
+    }, 'main')
     if (!this.caps?.images) {
       content.appendChild(this.empty('gallery', 'Gallery access is off', 'Grant Images permission from Settings to browse Lumiverse assets.'))
       return page
     }
-    const grid = el('div', 'lp-gallery-grid')
-    for (const item of this.gallery.data) {
-      const tile = el('button', 'lp-gallery-item')
-      tile.type = 'button'
-      tile.setAttribute('aria-label', `Open photo: ${item.filename || 'Gallery image'}`)
-      tile.dataset.selected = String(item.id === this.selectedGalleryImageId)
-      if (item.id === this.selectedGalleryImageId) tile.setAttribute('aria-current', 'true')
-      const image = el('img')
-      image.loading = 'lazy'
-      image.src = item.thumbnailUrl || item.url
-      image.alt = item.filename || 'Gallery image'
-      image.addEventListener('error', () => {
-        tile.dataset.missing = 'true'
-        image.replaceWith(el('span', 'lp-gallery-missing', 'Image unavailable'))
-      }, { once: true })
-      tile.append(image, el('span', 'lp-gallery-meta', item.filename || formatDate(item.createdAt * 1000)))
-      tile.addEventListener('click', () => this.inspectImage(item))
-      grid.appendChild(tile)
-    }
-    content.appendChild(grid)
-    const offset = this.gallery.offset || 0, limit = this.gallery.limit || GALLERY_PAGE_SIZE
-    const pagination = el('nav', 'lp-gallery-pagination lp-actions'); pagination.setAttribute('aria-label', 'Gallery pages')
-    const previous = button('Previous', 'lp-button lp-button-quiet'), next = button('Next', 'lp-button lp-button-quiet')
-    previous.disabled = this.galleryLoading || offset === 0
-    next.disabled = this.galleryLoading || offset + limit >= this.gallery.total
-    previous.addEventListener('click', () => this.requestGallery(this.galleryScope, Math.max(0, offset - limit)))
-    next.addEventListener('click', () => this.requestGallery(this.galleryScope, offset + limit))
-    const range = el('span', 'lp-copy', this.galleryLoading ? 'Loading images…' : this.gallery.total ? `${offset + 1}–${offset + this.gallery.data.length} of ${this.gallery.total}` : '0 images')
-    range.setAttribute('role', 'status')
-    pagination.append(previous, range, next); content.insertBefore(pagination, grid)
-    if (!this.gallery.data.length && !this.galleryLoading) content.appendChild(this.empty('gallery', 'Nothing here yet', 'Take a photo with Camera or switch the gallery filter.'))
+    galleryLibrary(page, content, {
+      gallery: this.gallery, scope: this.galleryScope, loading: this.galleryLoading, error: this.galleryError,
+      selected: this.selectedGalleryImageId, request: (scope, offset) => this.requestGallery(scope, offset),
+      open: item => this.inspectImage(item), empty: () => this.empty('gallery', 'Nothing here yet', 'Take a photo with Camera or switch the gallery filter.'),
+    })
     return page
   }
 
   private inspectImage(item: GalleryResult['data'][number]): void {
     const modal=this.ctx.ui.showModal({title:item.filename||'Pocket photo',width:760,maxHeight:820})
-    modal.root.classList.add('lp-media-viewer')
-    const image=el('img');image.src=item.fullUrl||item.url;image.alt=item.filename||'Pocket photo'
-    image.style.cssText='display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:12px;background:#080808'
+    modal.root.classList.add('lp-media-viewer','lp-gallery-viewer')
+    this.applyShareAppearance(modal.root)
+    const image=el('img','lp-gallery-photo');image.alt=item.filename||'Pocket photo'
+    image.addEventListener('error', () => image.replaceWith(el('p', 'lp-gallery-info', 'Photo unavailable. Try refreshing Gallery.')), { once:true })
+    image.src=item.fullUrl||item.url
     const actions=el('div','lp-gallery-actions'),feedback=el('p','lp-wallpaper-result');feedback.setAttribute('role','status')
     if(this.pendingDatingPhoto && this.state && this.currentDeviceOwnerActorId()===this.state.pocketPersonaActorId){
       const use=button('Use as Lumistry photo','lp-button');use.onclick=()=>{this.datingAction('photo_add',{profileId:this.pendingDatingPhoto,imageId:item.id,imageUrl:item.fullUrl||item.url,index:this.datingUI.photoIndex[this.pendingDatingPhoto]||0});this.pendingDatingPhoto='';modal.dismiss();this.openPocket({app:'dating'})};actions.append(use)
@@ -3714,13 +3785,14 @@ class PocketController {
       use.onclick=()=>this.runGalleryAction(use,'Saving…','lumiphone:gallery_set_wallpaper',{imageId:item.id,...selection},{feedback,complete:()=>finish(selection)})
       actions.append(use)
     }
+    for (const contextual of actions.children) contextual.classList.add('lp-gallery-destination')
     const open=button('Open image','lp-button');open.onclick=()=>window.open(item.fullUrl||item.url,'_blank','noopener,noreferrer')
     const attach=button('Add to current RP chat','lp-button');attach.disabled=!this.caps?.sceneSync
     attach.onclick=()=>this.runGalleryAction(attach,'Adding…','lumiphone:gallery_add_to_chat',{imageId:item.id,imageUrl:item.fullUrl||item.url,filename:item.filename},{feedback})
     const useAs=button('Use as…','lp-button')
     useAs.onclick=()=>{
       const persona=this.activePersona?{id:this.activePersona.id,name:this.activePersona.name}:null
-      let sheet:ReturnType<typeof showPocketSheet>
+      let sheet: PocketSheet | undefined
       const choices=wallpaperChoice(persona,(control,destination)=>this.runGalleryAction(control,'Saving…','lumiphone:gallery_set_wallpaper',{imageId:item.id,...destination},{feedback:result,complete:()=>{sheet?.dismiss();finish(originatingSelection)}}))
       const result=el('p','lp-wallpaper-result');result.setAttribute('role','status');choices.append(result)
       const contact=el('select','lp-select');contact.append(new Option('Choose a contact…',''))
@@ -3733,7 +3805,7 @@ class PocketController {
     }
     actions.append(useAs,attach,open)
     if(item.canDelete){
-      const remove=button('Delete photo','lp-button lp-button-quiet')
+      const remove=button('Delete photo','lp-button lp-button-danger')
       remove.onclick=()=>{
         const confirmation=el('div','lp-camera-sheet-fields');confirmation.append(el('p','lp-copy','Permanently delete this Pocket photo? Chats, avatars and wallpapers using it may lose their image.'))
         const keep=button('Keep photo','lp-button'),confirm=button('Permanently delete','lp-button lp-button-danger'),result=el('p','lp-wallpaper-result');result.setAttribute('role','status')
@@ -3742,7 +3814,12 @@ class PocketController {
         confirmation.append(keep,confirm,result)
       };actions.append(remove)
     }
-    modal.root.append(image,actions,feedback)
+    const viewer = el('div', 'lp-gallery-lightbox')
+    viewer.append(image)
+    const info = galleryPhotoInfo(item)
+    if (info) viewer.append(el('p','lp-gallery-info',info))
+    viewer.append(actions, feedback)
+    modal.root.append(viewer)
   }
 
   private runGalleryAction(buttonNode: HTMLButtonElement, progress: string, type: string, payload: Record<string, unknown>, options: { feedback?: HTMLElement; complete?: () => void } = {}): void {
@@ -3802,37 +3879,40 @@ class PocketController {
     content.append(fieldBlock('HTTPS image URL', input), apply, result); modal.root.appendChild(content); input.focus()
   }
 
+  private fillImageConnections(select: HTMLSelectElement, selected: string): void {
+    const fallback = select.options[0]
+    select.replaceChildren(fallback, ...this.imageConnections.map(entry => new Option(entry.name, entry.id)))
+    if (selected && !this.imageConnections.some(entry => entry.id === selected)) select.append(new Option('Saved connection', selected))
+    select.value = selected
+  }
+
   private renderCamera(): HTMLDivElement {
-    const page = el('div', 'lp-camera lp-npc-camera')
-    page.dataset.captureState = this.cameraBusy ? 'generating' : this.cameraReady ? 'review' : 'compose'
     const contact = this.state!.contacts.find(entry => entry.id === this.cameraContactId)
     const subject = contact || (this.cameraContactId === '__draft__' ? this.cameraNpcDraft : null)
-    const nav = el('header', 'lp-nav')
-    const back = button('‹ Back', 'lp-nav-action')
-    back.addEventListener('click', () => this.back())
     const studioConnected = this.swarmProfile?.source === 'swarm_studio' && this.swarmProfile.status === 'connected'
     const profileLabel = studioConnected ? 'Swarm Studio profile' : 'Lumiverse image settings'
-    const title = el('div', 'lp-nav-title', this.cameraContactId ? 'Quick Generate' : 'Camera')
-    title.appendChild(el('span', 'lp-nav-subtitle', subject ? `${subject.name} · Contact photo` : profileLabel))
-    const gallery = button('Gallery', 'lp-nav-action')
-    gallery.addEventListener('click', () => this.openApp('gallery'))
-    nav.append(back, title, gallery)
-    const controls = el('form', 'lp-content lp-camera-body')
-    const mode = el('div', 'lp-camera-mode', 'ϟ AUTO')
-    mode.append(el('span', '', 'POCKET'), el('span', '', this.cameraContactId ? 'PORTRAIT' : 'PHOTO'))
-    const viewfinder = el('div', 'lp-npc-viewfinder lp-photo-viewfinder')
+    const { page, content } = this.page(this.cameraContactId ? 'Quick Generate' : 'Camera', subject ? `${subject.name} · Contact photo` : profileLabel, undefined, this.cameraContactId ? 'detail' : 'main')
+    page.classList.add('lp-camera')
+    page.dataset.captureState = this.cameraBusy ? 'generating' : this.cameraReady ? 'review' : 'compose'
+    const controls = el('form', 'lp-camera-body')
+    const mode = el('div', 'lp-camera-mode', this.cameraContactId ? 'Portrait' : 'Photo')
+    const ratio = el('span', 'lp-camera-ratio', this.cameraOptions.aspect || 'Auto')
+    mode.append(ratio)
+    page.querySelector('.lp-nav')!.append(mode)
+    const viewfinder = el('div', 'lp-photo-viewfinder')
     if (this.cameraPreview) {
       const image = el('img')
       image.src = this.cameraPreview
       image.alt = 'Camera preview'
+      image.onerror = () => {
+        image.replaceWith(el('span', 'lp-camera-subject', 'Preview unavailable'))
+        const accept = page.querySelector<HTMLButtonElement>('.lp-camera-accept')
+        if (accept) accept.disabled = true
+      }
       viewfinder.appendChild(image)
     } else {
       const placeholder = el('div', 'lp-camera-subject')
-      const focus = el('div', 'lp-focus-frame')
-      focus.append(el('div', 'lp-npc-camera-mark', '+'))
-      const copy = el('div', 'lp-npc-camera-copy')
-      copy.append(el('strong', '', subject ? `Frame ${subject.name}` : 'Frame a moment'), el('p', '', 'Describe the photo, then tap the shutter.'))
-      placeholder.append(focus, copy)
+      placeholder.append(pocketIcon('focus'), el('strong', '', subject ? `Frame ${subject.name}` : 'Frame a moment'), el('span', '', 'Describe the photo, then tap the shutter.'))
       viewfinder.appendChild(placeholder)
     }
     const prompt = el('textarea', 'lp-textarea')
@@ -3844,7 +3924,6 @@ class PocketController {
     const floating = fieldBlock('Photo description', prompt)
     floating.classList.add('lp-camera-floating-brief')
     floating.hidden = this.cameraReady && !this.cameraBusy
-    viewfinder.append(floating)
     const footer = el('div', 'lp-camera-bottom-strip')
     const optionRow = el('div', 'lp-camera-option-basics')
     const enhanceLabel = el('label', 'lp-camera-enhance')
@@ -3855,7 +3934,8 @@ class PocketController {
     enhanceLabel.append(enhance, el('span', 'lp-copy', 'Enhance scene description'))
     const source = el('div', 'lp-camera-profile-status')
     source.append(el('strong', '', this.swarmProfile?.source === 'swarm_studio' ? `Swarm Studio · ${this.swarmProfile.status}` : 'Lumiverse image settings'))
-    source.append(el('small', '', subject ? `Portrait subject: ${subject.name}. ${studioConnected ? `Studio's generation recipe is used, but the active RP character identity is excluded; portrait identity stays ${subject.name}.` : 'Uses the portrait description below.'}` : studioConnected ? 'Uses the active Swarm Studio generation profile.' : 'Uses your active image profile.'))
+    const inherited = this.state!.characterName ? `Image settings inherited from ${this.state!.characterName}’s Studio profile.` : 'Uses the active Studio profile.'
+    source.append(el('small', '', subject ? `Portrait subject: ${subject.name}. ${studioConnected ? `${inherited} Character identity is excluded.` : 'Uses your portrait description.'}` : studioConnected ? 'Uses the active Swarm Studio generation profile.' : 'Uses your active image profile.'))
     optionRow.append(enhanceLabel, source)
     const makeChoice = (label: string, values: Array<[string, string]>, value: string, update: (value: string) => void) => {
       const select = el('select', 'lp-select')
@@ -3864,16 +3944,20 @@ class PocketController {
       return fieldBlock(label, select)
     }
     const purpose = makeChoice('Subject', this.cameraContactId ? [[this.cameraOptions.purpose, subject?.name || 'Contact']] : [['scene', studioConnected ? 'Scene · active character' : 'Scene · character and persona'], ['character', this.state!.characterName], ['persona', this.state!.pocketPersona.displayName || 'Persona']], this.cameraOptions.purpose, value => { this.cameraOptions.purpose = value })
-    const aspect = makeChoice('Framing', [['', 'Profile default'], ['1:1', 'Square · avatar'], ['3:4', 'Portrait'], ['4:3', 'Landscape'], ['9:16', 'Tall'], ['16:9', 'Wide']], this.cameraOptions.aspect, value => { this.cameraOptions.aspect = value })
-    const connection = makeChoice('Image connection', [['', 'Profile default'], ...this.imageConnections.map(entry => [entry.id, entry.name] as [string, string])], this.cameraOptions.connectionId, value => { this.cameraOptions.connectionId = value })
+    const aspect = makeChoice('Framing', [['', 'Profile default'], ['1:1', 'Square · avatar'], ['3:4', 'Portrait'], ['4:3', 'Landscape'], ['9:16', 'Tall'], ['16:9', 'Wide']], this.cameraOptions.aspect, value => { this.cameraOptions.aspect = value; ratio.textContent = value || 'Auto' })
+    const connection = makeChoice('Image connection', [['', 'Profile default']], '', value => { this.cameraOptions.connectionId = value })
+    const connectionSelect = connection.querySelector('select')!
+    connectionSelect.dataset.pocketImageConnection = 'true'
     const model = el('div', 'lp-model-combobox')
     const mountModel = () => {
       modelHandle?.destroy()
       modelHandle = this.ctx.components.mountModelCombobox(model, { value: this.cameraOptions.model, connection: { kind: 'image', id: this.cameraOptions.connectionId || (!studioConnected ? this.preferences.manualVisualProfile.connectionId : '') || undefined }, placeholder: studioConnected ? 'Use Studio checkpoint' : 'Use native checkpoint', onChange: value => { this.cameraOptions.model = value } })
     }
     let modelHandle: ReturnType<typeof this.ctx.components.mountModelCombobox> | undefined
-    this.viewCleanups.push(() => modelHandle?.destroy())
-    connection.querySelector('select')?.addEventListener('change', () => { this.cameraOptions.model = ''; mountModel() })
+    let activeSheet: PocketSheet | undefined
+    const releaseModel = () => { modelHandle?.destroy(); modelHandle = undefined }
+    this.viewCleanups.push(() => { activeSheet?.dismiss(); releaseModel() })
+    connectionSelect.addEventListener('change', () => { this.cameraOptions.model = ''; mountModel() })
     const nativeSettings = button(studioConnected ? 'Lumiverse image settings (native mode)' : 'Lumiverse image settings', 'lp-button lp-button-quiet')
     nativeSettings.addEventListener('click', () => { nativeSettings.closest('dialog')?.close(); this.close(); this.send('lumiphone:open_native_image_settings', {}) })
     const pipelineCopy = el('p', 'lp-copy', studioConnected ? 'Studio owns this request: connection, checkpoint, recipe, reference conditioning and LoRA stack come from the active Studio profile. Per-photo controls are explicit overrides; Pocket manual defaults and Lumiverse native LoRAs are not mixed in.' : 'Without saved or per-photo overrides, use Lumiverse presets, workflow and LoRA stack. Connection/checkpoint overrides use direct generation. Set saved defaults in Pocket Settings.')
@@ -3883,25 +3967,37 @@ class PocketController {
     shutter.type = 'submit'
     shutter.disabled = !this.cameraBusy && (!this.caps?.imageGen || Boolean(this.cameraContactId && !subject))
     shutter.dataset.busy = String(this.cameraBusy)
-    const album = button('Gallery', 'lp-nav-action')
+    const album = button('Gallery', 'lp-camera-album')
     album.addEventListener('click', () => this.openApp('gallery'))
-    album.classList.add('lp-camera-album')
     album.setAttribute('aria-label', 'Open photo gallery')
-    if (this.cameraPreview) { const thumb = el('img'); thumb.src = this.cameraPreview; thumb.alt = ''; album.replaceChildren(thumb) }
-    else album.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 5"/></svg>'
-    shutterAction.append(el('span', 'lp-camera-shutter-label', this.cameraBusy ? 'Tap to stop' : this.cameraReady ? 'Retake' : 'Capture'))
-    shutterRow.append(album, shutter, shutterAction)
+    iconControl(album, 'photo')
+    if (this.cameraPreview) {
+      const thumb = el('img'); thumb.src = this.cameraPreview; thumb.alt = ''
+      thumb.onerror = () => thumb.remove()
+      album.append(thumb)
+    }
+    shutterAction.append(shutter, el('span', 'lp-camera-shutter-label', this.cameraBusy ? 'Tap to stop' : this.cameraReady ? 'Retake' : 'Capture'))
     const progress = el('div', 'lp-camera-progress', this.cameraProgress || (!this.caps?.imageGen ? 'Grant Image Generation permission in Settings' : ''))
     progress.setAttribute('role', 'status'); progress.setAttribute('aria-live', 'polite')
-    const optionsDrawer = button('Camera options', 'lp-camera-options-chip')
+    const optionsDrawer = button('Camera options', 'lp-camera-tune')
+    optionsDrawer.setAttribute('aria-haspopup', 'dialog')
+    iconControl(optionsDrawer, 'tune')
+    shutterRow.append(album, shutterAction, optionsDrawer)
     const optionFields = el('div', 'lp-camera-sheet-fields')
     const modelRow = el('div', 'lp-field'); modelRow.append(el('div', 'lp-label', 'Checkpoint override'), model)
     const profileDetail = el('p', 'lp-copy lp-camera-profile-detail', studioConnected ? (this.swarmProfile?.checkpoint ? `Studio checkpoint: ${this.swarmProfile.checkpoint}` : 'Studio chooses the checkpoint when the request is resolved.') : (this.swarmProfile?.checkpoint ? `Profile checkpoint: ${this.swarmProfile.checkpoint}` : 'The active Lumiverse workflow chooses the checkpoint.'))
     const advanced = disclosure('Advanced image settings', connection, modelRow, profileDetail, pipelineCopy, nativeSettings)
     advanced.classList.add('lp-camera-advanced')
     optionFields.append(purpose, aspect, optionRow, advanced)
-    optionsDrawer.addEventListener('click', () => { showPocketSheet(optionsDrawer, 'Camera options', optionFields); mountModel() })
-    footer.append(el('p', 'lp-camera-caption', this.cameraContactId ? 'PORTRAIT' : 'PHOTO'), shutterRow, progress, optionsDrawer)
+    optionsDrawer.addEventListener('click', () => {
+      this.fillImageConnections(connectionSelect, this.cameraOptions.connectionId)
+      const sheet = showPocketSheet(optionsDrawer, 'Camera options', optionFields, {
+        className:'lp-camera-options', onDismiss: () => { if (activeSheet === sheet) { activeSheet = undefined; releaseModel() } },
+      })
+      activeSheet = sheet
+      if (sheet) mountModel()
+    })
+    footer.append(progress, shutterRow)
     if (this.cameraContactId && this.cameraReady && !this.cameraBusy) {
       const use = button('Use photo', 'lp-button lp-camera-accept')
       use.disabled = !subject || (this.cameraContactId === '__draft__' && this.npcDraft !== this.cameraNpcDraft)
@@ -3931,20 +4027,22 @@ class PocketController {
       }
       const frame = button('Avatar framing', 'lp-camera-options-chip')
       const frameFields = el('div', 'lp-camera-sheet-fields'); frameFields.append(crop, framing)
-      frame.addEventListener('click', () => showPocketSheet(frame, 'Avatar framing', frameFields))
+      frame.addEventListener('click', () => { activeSheet = showPocketSheet(frame, 'Avatar framing', frameFields, { className:'lp-camera-options' }) })
       const review = el('div', 'lp-camera-review-actions')
-      review.append(el('span', 'lp-copy', 'Ready for ' + (subject?.name || 'this contact')), frame, use)
+      review.append(frame, use)
       footer.append(review)
     }
     if (subject && !this.cameraReady && !('avatarUrl' in subject && subject.avatarUrl)) {
-      const skip = button(this.cameraBusy ? 'Skip portrait generation' : 'Continue without a new photo', 'lp-button lp-button-quiet'); skip.onclick = () => { if (this.cameraBusy) this.send('lumiphone:camera_cancel', { requestId: this.cameraRequestId }); this.cameraBusy = false; this.cameraRequestId = ''; this.back() }; footer.prepend(skip)
+      const skip = button(this.cameraBusy ? 'Skip portrait generation' : 'Continue without a new photo', 'lp-button lp-button-quiet')
+      skip.onclick = () => { if (this.cameraBusy) this.send('lumiphone:camera_cancel', { requestId: this.cameraRequestId }); this.cameraBusy = false; this.cameraRequestId = ''; this.back() }
+      footer.append(skip)
     }
     if (this.cameraVariants.length) {
       const variants = el('div', 'lp-portrait-variants'); variants.setAttribute('role', 'group'); variants.setAttribute('aria-label', 'Generated portrait choices')
       for (const [index, item] of this.cameraVariants.entries()) { const choose = button('', 'lp-portrait-choice'); choose.disabled = this.cameraBusy; choose.setAttribute('aria-label', `Choose generated image ${index + 1}`); choose.setAttribute('aria-pressed', String(item.id === this.cameraImageId)); const image = el('img'); image.src = item.url; image.alt = ''; choose.append(image); choose.onclick = () => { this.cameraImageId = item.id; this.cameraPreview = item.url; this.cameraReady = true; this.render(false) }; variants.append(choose) }
       footer.prepend(variants)
     }
-    controls.append(mode, viewfinder, footer)
+    controls.append(viewfinder, floating, footer)
     shutter.setAttribute('aria-label', this.cameraBusy ? 'Stop generating photo' : this.cameraReady ? 'Retake photo' : 'Take photo')
     controls.addEventListener('submit', (event) => {
       event.preventDefault()
@@ -3967,65 +4065,32 @@ class PocketController {
       this.send('lumiphone:camera_generate', { requestId: this.cameraRequestId, scene, enhance: enhance.checked, ...this.cameraOptions, contactId: this.cameraContactId && this.cameraContactId !== '__draft__' ? this.cameraContactId : undefined, subject: this.cameraNpcDraft?.phoneProfile?.appearance || this.cameraNpcDraft?.identityBrief })
       this.render()
     })
-    page.append(nav, controls)
+    content.replaceWith(controls)
     return page
   }
 
   private renderNotes(): HTMLDivElement {
-    const state = this.state!
-    const selected = state.notes.find((item) => item.id === this.selectedNoteId)
-    if (this.selectedNoteId === '__new__' || selected) return this.renderNoteEditor(selected || null)
-    const { page, content } = this.page('Notes', `${state.notes.length} journal entries`, { label: 'New', callback: () => this.openPocket({ app: 'notes', noteId: '__new__' }) })
-    const sorted = [...state.notes].sort((a, b) => Number(b.pinned) - Number(a.pinned) || Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
-    for (const note of sorted) {
-      const card = button('', 'lp-card lp-note-card')
-      card.dataset.clickable = 'true'
-      card.dataset.pinned = String(note.pinned)
-      const head = el('div', 'lp-row-between')
-      head.append(el('h3', 'lp-title', note.title), el('span', 'lp-copy', formatDate(note.updatedAt)))
-      const preview = el('p', 'lp-copy lp-note-preview', note.body || 'Empty note')
-      card.append(head, preview)
-      card.appendChild(el('span', 'lp-eyebrow', [note.pinned ? '◆ Pinned' : '', note.author, note.mood].filter(Boolean).join(' · ')))
-      card.addEventListener('click', () => this.openPocket({ app: 'notes', noteId: note.id }))
-      content.appendChild(card)
+    const key = this.deviceIdentity().key, noteId = this.selectedNoteId
+    let ui = this.journalSessions.get(key)
+    if (!ui) {
+      ui = { drafts: new Map(), query: '', filter: 'All', scrollTop: 0 }
+      this.journalSessions.set(key, ui)
     }
-    if (!state.notes.length) content.appendChild(this.empty('notes', 'The journal is blank', 'You or the character can write the first entry.'))
-    return page
-  }
-
-  private renderNoteEditor(note: PhoneNote | null): HTMLDivElement {
-    const { page, content } = this.page(note ? 'Edit Note' : 'New Note', note?.mood || 'Character journal', { label: 'Save', callback: () => save() })
-    const title = el('input', 'lp-input')
-    title.placeholder = 'Title'
-    title.value = note?.title || ''
-    const mood = el('input', 'lp-input')
-    mood.placeholder = 'Mood or tag'
-    mood.value = note?.mood || ''
-    const body = el('textarea', 'lp-textarea')
-    content.classList.add('lp-note-editor'); title.classList.add('lp-note-title'); body.classList.add('lp-note-body')
-    title.setAttribute('aria-label', 'Title'); mood.setAttribute('aria-label', 'Mood or tag'); body.setAttribute('aria-label', 'Journal entry')
-    body.placeholder = 'Write a memory, thought, or journal entry…'
-    body.value = note?.body || ''
-    const pinRow = el('label', 'lp-row-between lp-card')
-    pinRow.append(el('span', 'lp-title', 'Pin for model memory'))
-    const pinned = el('input')
-    pinned.type = 'checkbox'
-    pinned.checked = note?.pinned || false
-    pinRow.appendChild(pinned)
-    const save = () => {
-      this.send('lumiphone:action', { action: 'note', payload: { id: note?.id, title: inputValue(title), body: body.value, mood: inputValue(mood), pinned: pinned.checked } })
-      this.back()
+    const submit = (draft?: NoteDraft) => {
+      const active = this.activeContext()
+      if (!this.state || this.state.chatId !== active.chatId || this.state.characterId !== active.characterId || key !== this.deviceIdentity().key || ui.pending) return
+      const id = requestId('note')
+      ui.pending = noteId; ui.error = ''
+      this.noteRequests.set(id, { key, noteId, deleting: !draft })
+      this.render(false)
+      if (draft) this.send('lumiphone:action', { requestId: id, action: 'note', payload: { ...draft, id: noteId === '__new__' ? undefined : noteId } })
+      else this.send('lumiphone:delete', { requestId: id, kind: 'note', id: noteId })
     }
-    content.append(title, mood, body, pinRow)
-    if (note) {
-      const remove = button('Delete note', 'lp-button lp-button-danger')
-      remove.addEventListener('click', () => {
-        this.send('lumiphone:delete', { kind: 'note', id: note.id })
-        this.back()
-      })
-      content.appendChild(remove)
-    }
-    return page
+    return renderNotes({
+      ui, notes: this.state!.notes, selected: noteId,
+      open: id => { ui.error = ''; this.openPocket({ app: 'notes', noteId: id }) },
+      back: () => this.back(), save: submit, remove: () => submit(), onCleanup: cleanup => this.viewCleanups.push(cleanup),
+    })
   }
 
   private appReviewControl(task: 'weather-week' | 'timeline-review', label: string, type: string): HTMLElement {
@@ -4038,24 +4103,32 @@ class PocketController {
 
   private renderWeather(editing = false): HTMLDivElement {
     const weather = this.state!.weather
-    const { page, content } = this.page('Weather', weather.location, { label: editing ? 'Save' : 'Edit', callback: () => {
+    const { page, content } = this.page('Weather', '', { label: editing ? 'Save' : 'Edit', callback: () => {
       if (editing) save()
       else {
         const editor = this.renderWeather(true)
         editor.classList.add('lumiphone-app-view')
         editor.dataset.pocketApp = 'weather'
         page.replaceWith(editor)
+        editor.querySelector('input')?.focus({ preventScroll: true })
       }
-    } })
-    const hero = el('div', 'lp-weather-hero')
-    const top = el('div', 'lp-weather-hero-top')
-    top.append(el('div', 'lp-weather-condition', weather.condition), el('div', 'lp-copy', weather.location))
-    const temp = el('div', 'lp-weather-temp', `${weather.temperature}°${weather.unit}`)
-    const bottom = el('div', 'lp-weather-hero-bottom')
-    bottom.append(el('span', 'lp-weather-stat', `↑ ${weather.high}°`), el('span', 'lp-weather-stat', `↓ ${weather.low}°`), el('span', 'lp-weather-updated', weather.updatedAt ? `Updated ${formatTime(weather.updatedAt)}` : ''))
-    hero.append(top, weatherGlyph(weather.condition), temp, bottom)
-    hero.dataset.condition = weatherConditionKind(weather.condition)
-    const fields = el('div', 'lp-fields')
+    } }, editing ? 'detail' : 'main')
+    if (!editing) {
+      const hero = el('div', 'lp-weather-hero lp-weather-sky')
+      hero.dataset.condition = weatherConditionKind(weather.condition)
+      const temp = el('div', 'lp-weather-temp', `${weather.temperature}°`)
+      temp.append(el('small', '', weather.unit))
+      const digits = String(weather.temperature).length
+      if (digits > 3) temp.style.fontSize = `min(72px,${100 / (digits + 1)}cqw)`
+      const range = el('div', 'lp-weather-range', `H:${weather.high}°  L:${weather.low}°`)
+      if (weather.updatedAt) range.append(el('span', '', `Updated ${formatTime(weather.updatedAt)}`))
+      hero.append(el('div', 'lp-weather-place', weather.location), temp, weatherGlyph(weather.condition), el('div', 'lp-weather-condition', weather.condition), range)
+      content.append(hero)
+      if (weather.details) content.append(el('p', 'lp-weather-note', weather.details))
+      content.append(weatherOutlook(weather, this.state!.roleplayNow, this.state!.roleplayTimezoneOffsetMinutes), this.appReviewControl('weather-week', weather.outlook ? 'Refresh story outlook' : 'Build story outlook', 'lumiphone:weather_week'))
+      return page
+    }
+    const fields = el('form', 'lp-weather-editor')
     const location = this.field('Location', weather.location)
     const condition = this.field('Condition', weather.condition)
     const temperature = this.field('Temperature', String(weather.temperature), 'number')
@@ -4070,16 +4143,35 @@ class PocketController {
     unitLabel.appendChild(unit)
     const high = this.field('High', String(weather.high), 'number')
     const low = this.field('Low', String(weather.low), 'number')
-    fields.append(location.label, condition.label, temperature.label, unitLabel, high.label, low.label)
+    location.input.maxLength = 160
+    condition.input.maxLength = 120
+    for (const { input } of [location, condition, temperature, high, low]) {
+      input.required = true
+      if (input.type === 'number') input.step = 'any'
+      else input.pattern = '.*\\S.*'
+    }
     const details = el('textarea', 'lp-textarea')
-    details.placeholder = 'Atmosphere and roleplay weather details…'
+    details.maxLength = 2000
+    details.placeholder = 'Describe the air, light and mood…'
     details.value = weather.details
-    if (editing) content.append(hero, fields, fieldBlock('Atmosphere', details))
-    else content.append(hero, el('p', 'lp-weather-note', weather.details || 'Enjoy the day.'), weatherOutlook(weather, this.state!.roleplayNow, this.state!.roleplayTimezoneOffsetMinutes), this.appReviewControl('weather-week', weather.outlook ? 'Refresh story outlook' : 'Build story outlook', 'lumiphone:weather_week'))
-    const save = () => { this.send('lumiphone:action', { action: 'weather', payload: {
-      location: inputValue(location.input), condition: inputValue(condition.input), temperature: Number(temperature.input.value), unit: unit.value,
-      high: Number(high.input.value), low: Number(low.input.value), details: details.value,
-    } }); this.render() }
+    const atmosphere = el('label', 'lp-label', 'Atmosphere')
+    atmosphere.append(details)
+    const readings = el('div', 'lp-weather-readings')
+    readings.append(temperature.label, unitLabel, high.label, low.label)
+    fields.append(location.label, condition.label, readings, atmosphere)
+    if (weather.outlook) fields.append(el('p', 'lp-weather-note', 'Saving resets the 7-day forecast.'))
+    content.append(fields)
+    const save = () => {
+      low.input.setCustomValidity(low.input.valueAsNumber > high.input.valueAsNumber ? 'Low must not exceed high.' : '')
+      details.setCustomValidity(weather.details && !details.value.trim() ? 'Enter a description to replace the current atmosphere.' : '')
+      if (!fields.reportValidity()) return
+      this.send('lumiphone:action', { action: 'weather', payload: {
+        location: inputValue(location.input), condition: inputValue(condition.input), temperature: temperature.input.valueAsNumber, unit: unit.value,
+        high: high.input.valueAsNumber, low: low.input.valueAsNumber, details: details.value,
+      } })
+      this.render()
+    }
+    fields.addEventListener('submit', event => { event.preventDefault(); save() })
     return page
   }
 
@@ -4087,60 +4179,29 @@ class PocketController {
     const state = this.state!
     const selected = state.events.find((item) => item.id === this.selectedEventId)
     if (this.selectedEventId === '__new__' || selected) return this.renderEventEditor(selected || null)
-    const { page, content } = this.page('Timeline', formatDate(state.roleplayNow, true), { label: 'Add', callback: () => this.openPocket({ app: 'calendar', eventId: '__new__' }) })
-    const nowCard = el('div', 'lp-card')
-    const nowField = el('input', 'lp-input')
-    nowField.setAttribute('aria-label', isFreeformChat(state.chatId) ? 'Session time' : 'Roleplay time')
-    nowField.type = 'datetime-local'
-    nowField.value = dateTimeLocal(state.roleplayNow)
-    const setNow = button(isFreeformChat(state.chatId) ? 'Set session time' : 'Set roleplay now', 'lp-button')
-    setNow.addEventListener('click', () => {
-      const parsed = new Date(nowField.value)
-      if (!Number.isNaN(parsed.getTime())) this.send('lumiphone:save_roleplay_time', { roleplayNow: parsed.toISOString(), timezoneOffsetMinutes: new Date().getTimezoneOffset() })
-    })
-    const clockSource = state.roleplayClockSource === 'manual' ? 'Manual'
-      : state.roleplayClockSource === 'narrative' ? 'Narrative'
-        : 'Legacy / fallback'
-    const clockPrecision = state.roleplayClockPrecision && state.roleplayClockPrecision !== 'unknown' ? ` · ${state.roleplayClockPrecision}` : ''
-    const clockLabel = state.roleplayClockLabel ? ` · ${state.roleplayClockLabel}` : ''
-    nowCard.append(
-      el('div', 'lp-eyebrow', isFreeformChat(state.chatId) ? 'Session clock' : 'Roleplay clock'),
-      nowField,
-      el('p', 'lp-copy', `${clockSource}${clockPrecision}${clockLabel}`),
-      setNow,
-    )
-    content.appendChild(disclosure((isFreeformChat(state.chatId) ? 'Session clock ' : 'Story clock ') + '· ' + formatTime(state.roleplayNow), nowCard))
-    const overview = el('div', 'lp-timeline-overview')
-    overview.append(el('strong', '', String(state.events.filter(event => !event.completed).length)), el('span', 'lp-copy', 'open beats'), el('strong', '', String(state.events.filter(event => event.completed).length)), el('span', 'lp-copy', 'resolved'))
-    content.append(overview)
-    if (!isFreeformChat(state.chatId)) content.append(this.appReviewControl('timeline-review', 'Review recent story', 'lumiphone:timeline_review'))
-    const timeline = el('div', 'lp-timeline')
-    const events = [...state.events].sort((a, b) => Number(a.completed) - Number(b.completed) || (a.completed ? Date.parse(b.start) - Date.parse(a.start) : Date.parse(a.start) - Date.parse(b.start)))
-    let section = ''
-    for (const event of events) {
-      const nextSection = event.completed ? 'Resolved' : isFreeformChat(state.chatId) ? 'In this session' : 'In the story'
-      if (section !== nextSection) { section = nextSection; timeline.append(el('h3', 'lp-timeline-section', section)) }
-      const row = el('div', 'lp-event')
-      row.dataset.completed = String(event.completed)
-      const dot = el('span', 'lp-event-dot')
-      dot.style.setProperty('--event-color', event.color)
-      const card = button('', 'lp-card lp-event-card')
-      card.dataset.clickable = 'true'
-      card.append(el('div', 'lp-eyebrow', `${event.lane} · ${event.whenText || formatDate(event.start, true)}`), el('h3', 'lp-title', event.title))
-      if (event.completed) card.appendChild(el('span', 'lp-status-badge', '✓ Completed'))
-      if (event.description) card.appendChild(el('p', 'lp-copy', event.description))
-      card.addEventListener('click', () => this.openPocket({ app: 'calendar', eventId: event.id }))
-      row.append(dot, card)
-      timeline.appendChild(row)
+    const add = () => this.openPocket({ app: 'calendar', eventId: '__new__' })
+    const { page, content } = this.page('Timeline', '', { label: 'Add', callback: add }, 'main')
+    const session = isFreeformChat(state.chatId)
+    content.append(timelineClock(state, session, roleplayNow => {
+      this.send('lumiphone:save_roleplay_time', { roleplayNow, timezoneOffsetMinutes: new Date().getTimezoneOffset() })
+    }))
+    if (!session) content.append(this.appReviewControl('timeline-review', 'Review recent story', 'lumiphone:timeline_review'))
+    if (state.events.length) {
+      content.append(timelineAgenda(state.events, session, eventId => this.openPocket({ app: 'calendar', eventId })))
+    } else {
+      const empty = this.empty('calendar', 'No timeline events', 'Schedule story beats, dates, appointments, or alternate-timeline milestones.')
+      const create = button('Add an event', 'lp-timeline-link')
+      create.onclick = add
+      empty.firstElementChild?.append(create)
+      content.append(empty)
     }
-    content.appendChild(timeline)
-    if (!events.length) content.appendChild(this.empty('calendar', 'No timeline events', 'Schedule story beats, dates, appointments, or alternate-timeline milestones.'))
     return page
   }
 
   private renderEventEditor(event: CalendarEvent | null): HTMLDivElement {
-    const { page, content } = this.page(event ? 'Edit Event' : 'New Event', isFreeformChat(this.state?.chatId) ? 'Session timeline' : 'Roleplay timeline', { label: 'Save', callback: () => save() })
-    page.dataset.pocketEventEditor='true'
+    const { page, content } = this.page(event ? 'Edit Event' : 'New Event', isFreeformChat(this.state?.chatId) ? 'Session timeline' : 'Roleplay timeline', { label: 'Save', callback: () => save() }, 'detail')
+    page.dataset.pocketEventEditor = 'true'
+    content.classList.add('lp-event-editor')
     const schedulerSeed = !event || this.pendingEventSuggestion?.suggestion.updateEventId === event.id ? this.pendingEventSuggestion : null
     const suggestion = schedulerSeed?.suggestion || null
     const title = this.field('Title', suggestion?.title || event?.title || '')
@@ -4154,15 +4215,13 @@ class PocketController {
       whenKind.appendChild(option)
     }
     whenKindLabel.appendChild(whenKind)
-    const whenText = this.field('Timeline label', suggestion?.whenText || event?.whenText || (event ? formatDate(event.start, true) : ''))
+    const whenText = this.field('Timeline label', suggestion?.whenText || (event?.whenText === event?.start ? '' : event?.whenText) || '')
     const start = this.field('Start', suggestion?.start ? dateTimeLocal(suggestion.start) : event ? dateTimeLocal(event.start) : dateTimeLocal(this.state!.roleplayNow), 'datetime-local')
     const end = this.field('End', suggestion?.end ? dateTimeLocal(suggestion.end) : suggestion?.start ? dateTimeLocal(suggestion.start) : event ? dateTimeLocal(event.end) : dateTimeLocal(this.state!.roleplayNow), 'datetime-local')
-    const exactTiming = el('div', 'lp-settings-section')
-    exactTiming.style.minWidth = '0'
-    exactTiming.style.width = '100%'
+    const exactTiming = el('div', 'lp-event-times')
     exactTiming.append(start.label, end.label)
     const syncTimingPrecision = () => {
-      exactTiming.style.display = whenKind.value === 'exact' ? 'grid' : 'none'
+      exactTiming.hidden = whenKind.value !== 'exact'
       whenText.input.placeholder = whenKind.value === 'approximate' ? 'Morning, late afternoon, around noon…'
         : whenKind.value === 'relative' ? 'After the press conference, before patrol…'
           : whenKind.value === 'unscheduled' ? 'No scheduled time' : 'Timeline label'
@@ -4172,15 +4231,29 @@ class PocketController {
     const description = el('textarea', 'lp-textarea')
     description.placeholder = 'What happens?'
     description.value = suggestion?.description || event?.description || ''
+    title.input.placeholder = 'Event title'
+    title.input.classList.add('lp-event-title')
+    title.input.maxLength = 180
+    lane.input.maxLength = 80
+    whenText.input.maxLength = 240
+    description.maxLength = 8000
+    const details = el('section', 'lp-event-fields')
+    details.append(title.label, lane.label, fieldBlock('Description', description))
+    const timing = el('section', 'lp-event-fields')
+    timing.append(whenKindLabel, exactTiming, whenText.label)
     const manualConversation=this.state!.conversations.find(c=>c.id===this.manualEventConversationId)
     const manualNames=manualConversation?[this.state!.pocketPersona.displayName,...conversationActorIds(manualConversation).map(id=>resolvePocketActor(this.state!,id)?.name||'')].filter(Boolean):[]
     const selectedParticipantNames = new Set<string>(suggestion?.participantNames || event?.participantNames || manualNames)
-    const participants = el('section', 'lp-card lp-settings-section')
-    participants.appendChild(el('div', 'lp-eyebrow', 'Participants'))
+    const participants = el('details', 'lp-event-people')
+    const people = el('summary')
+    const count = el('span', 'lp-event-count', String(selectedParticipantNames.size))
+    people.append(pocketIcon('people'), 'Participants', count)
+    participants.append(people)
     const picker = el('div', 'lp-contact-checklist lp-participant-picker')
+    const actors = listPocketActors(this.state!)
     const candidateNames = [
       this.state!.pocketPersona.displayName,
-      ...listPocketActors(this.state!).map((actor) => actor.name),
+      ...actors.map((actor) => actor.name),
       ...(suggestion?.participantNames || []),
       ...(event?.participantNames || []),
     ].filter((name, index, all) => Boolean(name) && all.findIndex((other) => normalizeActorName(other) === normalizeActorName(name)) === index)
@@ -4195,9 +4268,10 @@ class PocketController {
           if (normalizeActorName(existing) === normalizeActorName(name)) selectedParticipantNames.delete(existing)
         }
         if (input.checked) selectedParticipantNames.add(name)
+        count.textContent = String(selectedParticipantNames.size)
       })
       const known = normalizeActorName(name) === normalizeActorName(this.state!.pocketPersona.displayName)
-        || listPocketActors(this.state!).some((actor) => normalizeActorName(actor.name) === normalizeActorName(name))
+        || actors.some((actor) => normalizeActorName(actor.name) === normalizeActorName(name))
       row.append(input, el('span', 'lp-grow', name), el('span', 'lp-copy', known ? 'Known actor' : 'Name-only · profile not required'))
       picker.appendChild(row)
     }
@@ -4206,11 +4280,13 @@ class PocketController {
     const completed = el('input')
     completed.type = 'checkbox'
     completed.checked = event?.completed || false
-    const completeRow = el('label', 'lp-card lp-row-between')
-    completeRow.append(el('span', 'lp-title', 'Completed'), completed)
-    content.append(title.label, lane.label, whenKindLabel, whenText.label, exactTiming, description, participants, completeRow)
+    const completeRow = el('label', 'lp-event-complete')
+    completeRow.append('Completed', completed)
+    content.append(details, timing)
+    if (candidateNames.length) content.append(participants)
+    content.append(completeRow)
     if (event?.source) {
-      const source = button('Open source conversation', 'lp-button lp-button-quiet')
+      const source = button('Open source conversation', 'lp-timeline-link')
       source.addEventListener('click', () => this.openPocket({ app: 'messages', conversationId: event.source!.conversationId, messageId: event.source!.messageId }))
       content.appendChild(source)
     }
@@ -4218,7 +4294,7 @@ class PocketController {
       const startDate = new Date(start.input.value)
       const endDate = new Date(end.input.value)
       this.send('lumiphone:action', { action: 'event', payload: {
-        id: event?.id, title: inputValue(title.input), lane: inputValue(lane.input), description: description.value,
+        id: event?.id, title: inputValue(title.input), lane: inputValue(lane.input), description: description.value, color: event?.color,
         start: whenKind.value === 'exact'
           ? (Number.isNaN(startDate.getTime()) ? this.state!.roleplayNow : startDate.toISOString())
           : event?.start || this.state!.roleplayNow,
@@ -4235,8 +4311,20 @@ class PocketController {
       this.back()
     }
     if (event) {
-      const remove = button('Delete event', 'lp-button lp-button-danger')
-      remove.addEventListener('click', () => { this.send('lumiphone:delete', { kind: 'event', id: event.id }); this.back() })
+      const remove = button('Delete event', 'lp-timeline-link lp-timeline-remove')
+      remove.onclick = () => {
+        const body = el('div', 'lp-event-confirm')
+        const confirm = button('Delete permanently', 'lp-button lp-button-danger')
+        body.append(el('p', '', `Remove “${event.title}” from the timeline?`), confirm)
+        const sheet = showPocketSheet(remove, 'Delete event?', body, { closeLabel: 'Cancel' })
+        confirm.onclick = () => {
+          if (!remove.isConnected) return
+          confirm.disabled = true
+          sheet?.dismiss()
+          this.send('lumiphone:delete', { kind: 'event', id: event.id })
+          this.back()
+        }
+      }
       content.appendChild(remove)
     }
     return page
@@ -4252,7 +4340,8 @@ class PocketController {
       saving: Boolean(this.trackerSaveRequest),
       pending: Boolean(this.trackerMutationRequest) || this.jevWorking,
       save: payload => { if (this.trackerSaveRequest) return; this.trackerSaveDraftKey = draftKey; this.trackerSaveRequest = this.send('lumiphone:action', { action: 'tracker', payload }) },
-      page: (title, subtitle, action) => this.page(title, subtitle, action),
+      page: (title, subtitle, action) => this.page(title, subtitle, action,
+        !this.selectedTrackerId ? 'main' : this.selectedTrackerId === '__settings' ? 'detail' : undefined),
       field: (label, value, type) => this.field(label, value, type),
       send: (type, payload) => {
         if (this.trackerMutationRequest || this.jevWorking) return
@@ -4517,7 +4606,7 @@ class PocketController {
     this.setupModalOpen = true
     this.setupPersonaEditing = false
     const modal = this.ctx.ui.showModal({ title: 'Set up Pocket', width: 620, maxHeight: 760 })
-    const body = el('div', 'lp-settings-section lp-setup')
+    const body = el('div', 'lp-setup')
     this.setupModalBody = body
     this.setupModalDismiss = () => modal.dismiss()
     modal.root.appendChild(body)
@@ -4538,49 +4627,44 @@ class PocketController {
     for (const cleanup of this.setupControlCleanups.splice(0)) cleanup()
     body.replaceChildren()
 
-    const hero = el('header', 'lp-setup-hero')
-    const diagram = el('div', 'lp-setup-diagram'); diagram.innerHTML = PHONE_ICON; diagram.setAttribute('aria-hidden', 'true')
-    const intro = el('div', 'lp-setup-intro')
-    intro.append(el('div', 'lp-setup-code', 'POCKET / INITIALIZE'), el('h1', 'lp-setup-title', 'A phone for your story.'), el('p', 'lp-copy', 'Connect a model, choose its owner, and bring your world along.'))
-    hero.append(intro, diagram); body.appendChild(hero)
-    const stage = (section: HTMLElement, number: string, title: string, status: string, ready = false) => {
-      section.classList.add('lp-setup-stage'); section.dataset.setupStage = number
+    const stage = (number: string, title: string, status = '', ready = false) => {
+      const section = el('section', 'lp-setup-stage'); section.dataset.setupStage = number
       const heading = el('div', 'lp-setup-stage-heading')
-      const index = el('span', 'lp-setup-index', number); index.setAttribute('aria-hidden', 'true')
-      const badge = el('span', 'lp-setup-status', status); badge.dataset.ready = String(ready)
-      heading.append(index, el('h2', 'lp-setup-stage-title', title), badge); section.prepend(heading)
+      heading.append(el('h2', 'lp-setup-stage-title', title))
+      if (status) {
+        const badge = el('span', 'lp-setup-status', status); badge.dataset.ready = String(ready)
+        heading.append(badge)
+      }
+      section.append(heading)
+      return section
     }
-    const authorship = el('section', 'lp-card lp-settings-section')
-    stage(authorship, '01', 'Who writes your character?', 'This chat')
+    const authorship = stage('01', 'Who writes your character?')
     const mode = el('input'); mode.type = 'hidden'; mode.value = state.setup.authorship || 'roleplay'
     const modes = el('div', 'lp-setup-modes'); modes.setAttribute('role', 'radiogroup'); modes.setAttribute('aria-label', 'Character authorship')
-    for (const [value, title, copy] of [['roleplay', 'Roleplay', 'You write your character. Pocket writes the people around them.'], ['impersonation', 'Impersonation', 'AI can write both sides, including your character’s phone messages.']] as const) {
+    for (const [value, title, copy] of [['roleplay', 'Roleplay', 'You write your character. AI writes everyone else.'], ['impersonation', 'Impersonation', 'AI can write both sides. You can still text manually.']] as const) {
       const choice = el('label', 'lp-setup-mode'); const radio = el('input'); radio.type = 'radio'; radio.name = 'pocket-authorship-' + this.surfaceId; radio.value = value; radio.checked = mode.value === value
       const wording = el('span', 'lp-setup-mode-copy'); wording.append(el('strong', '', title), el('span', '', copy))
       radio.addEventListener('change', () => { if (!radio.checked) return; mode.value = value; this.send('lumiphone:set_authorship', { authorship: value }) })
       choice.append(radio, wording); modes.append(choice)
     }
-    authorship.append(modes, el('p', 'lp-copy', 'You can always send messages manually inside Pocket.'))
+    authorship.append(modes)
 
     const effective = this.generation?.effective
     const latestTest = [...(this.generation?.history || this.preferences.generationHistory || [])]
       .reverse()
       .find((entry) => entry.task === 'connection-test')
     const llmReady = Boolean(this.caps?.generation && effective?.configured)
-    const llm = el('section', 'lp-card lp-settings-section')
-    llm.append(
-      el('strong', '', effective?.name || 'No effective connection'),
-      el('p', 'lp-copy', effective
-        ? `${effective.provider} · ${effective.model || 'model not set'}`
-        : 'Pocket needs a usable Lumiverse text-generation connection.'),
-    )
+    const llm = stage('02', 'Generation model', llmReady ? 'Configured' : 'Needs connection', llmReady)
+    const sourceControls = el('div', 'lp-setup-generation')
+    llm.append(sourceControls, el('p', 'lp-copy', effective
+      ? `${effective.name} · ${effective.provider} · ${effective.model || 'model not set'}`
+      : 'Choose a Lumiverse text generation connection.'))
     if (latestTest) {
       llm.appendChild(el('p', 'lp-copy',
         latestTest.status === 'started' ? '● Testing…'
           : latestTest.status === 'completed' ? `✓ Test passed · ${latestTest.latencyMs ?? 0} ms`
             : `Test failed · ${latestTest.error || 'Unknown provider error'}`))
     }
-    stage(llm, '02', 'Connect your model', llmReady ? 'Connected' : 'Needs connection', llmReady)
     const llmActions = el('div', 'lp-row')
     const test = button('Test LLM', 'lp-button lp-button-quiet')
     test.disabled = !this.caps?.generation || latestTest?.status === 'started'
@@ -4606,7 +4690,6 @@ class PocketController {
       const attach = () => { if (stopped || handle || !target.isConnected) return; observer?.disconnect(); handle = mount() }
       queueMicrotask(() => { if (stopped) return; if (target.isConnected) attach(); else { observer = new MutationObserver(attach); observer.observe(document.body, { childList: true, subtree: true }) } })
     }
-    const sourceControls = el('div', 'lp-setup-generation')
     const source = el('select', 'lp-select'); source.setAttribute('aria-label', 'Pocket generation source')
     for (const [value, label] of [['roleplay', 'Follow roleplay connection'], ['sidecar', 'Choose a Pocket connection']]) {
       const option = el('option', '', label); option.value = value; option.selected = this.preferences.generationMode === value; source.append(option)
@@ -4614,6 +4697,7 @@ class PocketController {
     source.addEventListener('change', () => {
       this.updatePreferences({ ...this.preferences, generationMode: source.value === 'sidecar' ? 'sidecar' : 'roleplay' })
       this.renderFirstChatSetupBody()
+      body.querySelector<HTMLSelectElement>('.lp-setup-generation > select')?.focus({ preventScroll: true })
     })
     sourceControls.append(source)
     if (this.preferences.generationMode === 'sidecar') {
@@ -4637,17 +4721,12 @@ class PocketController {
       const modelLabel = el('div', 'lp-setup-field', 'Model'); modelLabel.append(modelMount)
       sourceControls.append(connectionLabel, modelLabel)
     }
-    llm.append(sourceControls)
 
     const personaReady = Boolean(state.setup.personaConfigured)
-    const persona = el('section', 'lp-card lp-settings-section')
-    persona.append(
-      el('strong', '', personaReady ? state.pocketPersona.displayName : (this.activePersona?.name || 'Choose the phone owner')),
-      el('p', 'lp-copy', personaReady
-        ? 'This character owns Pocket and is the recipient role for private DMs.'
-        : 'Choose who Pocket follows as the phone owner.'),
-    )
-    stage(persona, '03', 'Choose the phone owner', personaReady ? 'Linked' : 'Choose owner', personaReady)
+    const persona = stage('03', 'Phone owner', personaReady ? 'Linked' : 'Required', personaReady)
+    persona.append(el('p', 'lp-copy', personaReady
+      ? `${state.pocketPersona.displayName} receives private messages on this phone.`
+      : 'Choose who receives private messages on this phone.'))
     const personaActions = el('div', 'lp-row')
     if (this.activePersona) {
       const follow = button(`Follow ${this.activePersona.name}`, 'lp-button')
@@ -4658,28 +4737,24 @@ class PocketController {
       })
       personaActions.appendChild(follow)
     }
-    const customize = button('Customize', 'lp-button lp-button-quiet')
+    const customize = button('Customize', 'lp-button lp-button-quiet lp-setup-customize')
     customize.addEventListener('click', () => {
       this.setupPersonaEditing = true
       this.personaPreview = null
       this.renderFirstChatPersonaEditor()
+      body.querySelector<HTMLButtonElement>('.lp-setup-back')?.focus()
     })
     personaActions.appendChild(customize)
     persona.appendChild(personaActions)
 
     const worldStatus = state.setup.worldStatus || 'unconfigured'
     const goal = state.events.find((event) => event.lane === 'Current goal' && !event.completed)
-    const world = el('section', 'lp-card lp-settings-section')
-    world.append(
-      el('strong', '', worldStatus === 'seeded' ? 'Seeded from this roleplay' : worldStatus === 'skipped' ? 'Skipped' : 'No world baseline yet'),
-      el('p', 'lp-copy',
-        worldStatus === 'seeded'
-          ? goal ? `Timeline goal: ${goal.title}` : 'Weather and Timeline were seeded; no clear current goal was found.'
-          : worldStatus === 'skipped'
-            ? 'Pocket will start without situational first-turn hooks. You can add world state later.'
-            : 'Seed a sanitized world snapshot from the current RP. Raw narrative is not used as phone history.'),
-    )
-    stage(world, '04', 'Bring in your world', worldStatus === 'seeded' ? 'Seeded' : 'Optional', worldStatus === 'seeded')
+    const world = stage('04', 'Story world', worldStatus === 'seeded' ? 'Seeded' : worldStatus === 'skipped' ? 'Skipped' : 'Optional', worldStatus === 'seeded')
+    world.append(el('p', 'lp-copy', worldStatus === 'seeded'
+      ? goal ? `Timeline goal: ${goal.title}` : 'Weather and Timeline are set. No current goal was found.'
+      : worldStatus === 'skipped'
+        ? 'You can add world details later.'
+        : 'Set weather and Timeline from this chat without copying the story into phone history.'))
     const worldActions = el('div', 'lp-row')
     const worldOperation = [...this.operations.values()].find((entry) => entry.task === 'world-seed' && entry.phase !== 'complete' && entry.phase !== 'error')
     const seed = button(worldOperation ? 'Seeding…' : worldStatus === 'seeded' ? 'Reseed from RP' : 'Seed from current RP', 'lp-button')
@@ -4726,7 +4801,7 @@ class PocketController {
     })
 
     const footer = el('footer', 'lp-setup-footer')
-    const readiness = el('p', 'lp-copy', !llmReady ? 'Connect a model to continue.' : !personaReady ? 'Choose a phone owner to continue.' : 'Your phone is ready. World setup is optional.'); readiness.setAttribute('role', 'status')
+    const readiness = el('p', 'lp-copy', !llmReady ? 'Connect a model to continue.' : !personaReady ? 'Choose a phone owner to continue.' : 'Your phone is ready.'); readiness.setAttribute('role', 'status')
     start.classList.add('lp-setup-start'); footer.append(readiness, later, start)
     body.append(authorship, llm, persona, world, footer)
   }
@@ -4741,19 +4816,17 @@ class PocketController {
     const profile = this.personaPreview || state.pocketPersona
     const phoneProfile = profile.phoneProfile || { personality: '', appearance: '', textingStyle: '' }
 
-    const back = button('← Back to setup', 'lp-button lp-button-quiet')
+    const back = button('← Back to setup', 'lp-button lp-button-quiet lp-setup-back')
     back.addEventListener('click', () => {
       this.setupPersonaEditing = false
       this.personaPreview = null
       this.renderFirstChatSetupBody()
+      body.querySelector<HTMLButtonElement>('.lp-setup-customize')?.focus()
     })
-
-    body.append(
-      back,
-      el('div', 'lp-setup-code', 'POCKET / IDENTITY'),
-      el('h1', 'lp-setup-title', 'Make it their phone.'),
-      el('p', 'lp-copy', 'Keep this compact and useful for texting. Pocket does not need a full prose character card to generate a DM.'),
-    )
+    const header = el('header', 'lp-setup-profile-header')
+    header.append(back, el('h2', 'lp-setup-title', 'Phone profile'),
+      el('p', 'lp-copy', 'Follow your Lumiverse persona or use a separate identity for this phone.'))
+    body.append(header)
 
     const source = el('select', 'lp-select')
     for (const [value, label] of [['lumiverse', 'Follow Lumiverse Persona'], ['manual', 'Use Pocket profile']] as const) {
@@ -4784,7 +4857,7 @@ class PocketController {
     appearance.value = phoneProfile.appearance
 
     const textingStyle = el('textarea', 'lp-textarea')
-    textingStyle.placeholder = 'Texting quirks — lowercase, punctuation, slang/register, emoji/kaomoji habits, fragmentation…'
+    textingStyle.placeholder = 'Punctuation, slang, emoji and message length'
     textingStyle.value = phoneProfile.textingStyle
 
     const coreFields = [name, pronouns, role]
@@ -4795,14 +4868,14 @@ class PocketController {
     source.addEventListener('change', syncSource)
     syncSource()
 
-    const fields = el('section', 'lp-card lp-settings-section lp-setup-profile')
+    const fields = el('section', 'lp-setup-profile')
     const labelled = (title: string, control: HTMLElement) => { const label = el('label', 'lp-setup-field', title); label.append(control); return label }
     fields.append(
       labelled('Profile source', source), labelled('Display name', name), labelled('Pronouns', pronouns), labelled('Role', role),
       labelled('Personality', personality), labelled('Appearance', appearance), labelled('Texting style', textingStyle),
     )
 
-    const actions = el('div', 'lp-row')
+    const actions = el('div', 'lp-row lp-setup-profile-actions')
     const personaOperation = [...this.operations.values()].find((entry) => entry.task === 'persona-profile' && entry.phase !== 'complete' && entry.phase !== 'error')
     const stopButton = (requestId: string) => {
       const stop = button('Stop enrichment', 'lp-button lp-enrichment-stop')
@@ -4829,10 +4902,10 @@ class PocketController {
       progress.setAttribute('role', 'status')
       const label = el('strong', '', 'Enriching phone profile…'); label.dataset.operationMessage = 'true'
       progress.append(el('span', 'lp-indeterminate'), label)
-      body.appendChild(progress)
+      actions.after(progress)
     })
 
-    const save = button('Save phone profile', 'lp-button')
+    const save = button('Save phone profile', 'lp-button lp-setup-start')
     save.addEventListener('click', () => {
       save.disabled = true
       save.textContent = 'Saving…'
@@ -4865,7 +4938,7 @@ class PocketController {
       progress.setAttribute('role', 'status')
       const label = el('strong', '', personaOperation.message); label.dataset.operationMessage = 'true'
       progress.append(el('span', 'lp-indeterminate'), label)
-      body.appendChild(progress)
+      actions.after(progress)
     }
 
     if (this.personaPreview) {

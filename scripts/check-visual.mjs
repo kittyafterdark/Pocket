@@ -78,13 +78,14 @@ try {
       if (file === 'chat-voice.html') {
         assert.equal(await page.locator('.lp-voice-play').count(), 1)
         assert.equal(await page.locator('.lp-voice-message details').count(), 0)
-        await page.locator('.lp-voice-transcript-toggle').click()
+        assert.equal(await page.locator('.lp-voice-transcript-toggle').getAttribute('aria-expanded'), 'true')
+        assert.equal(await page.locator('.lp-voice-play').getAttribute('aria-pressed'), 'false')
         assert.ok(await page.locator('.lp-voice-transcript p').isVisible(), 'Voice transcript must remain accessible without playback')
       }
       if (file === 'contacts.html') {
         for (const scale of [.7, 1, 1.3]) {
           await page.locator('.lumiphone-shell').evaluate((node, scale) => node.style.setProperty('--pocket-ui-scale', String(scale)), scale)
-          const bounds = await page.locator('.lp-contact-row .lp-avatar').evaluateAll(nodes => nodes.map(node => { const b = node.getBoundingClientRect(); return [b.width, b.height] }))
+          const bounds = await page.locator('.lp-directory-row .lp-directory-avatar').evaluateAll(nodes => nodes.map(node => { const b = node.getBoundingClientRect(); return [b.width, b.height] }))
           assert.ok(bounds.length && bounds.every(([w, h]) => Math.abs(w - h) < .1), 'Contact avatars must remain circular at every UI scale')
         }
         await page.locator('.lumiphone-shell').evaluate(node => node.style.removeProperty('--pocket-ui-scale'))
@@ -92,9 +93,10 @@ try {
         await page.evaluate(() => document.fonts.ready)
       }
       if (file === 'npc-draft-portrait.html') {
-        await page.locator('.lp-npc-camera .lp-content').evaluate(node => { node.scrollTop = node.scrollHeight })
-        assert.equal(await page.locator('.lp-npc-portrait-actions button').count(), 3)
-        assert.ok(await page.locator('.lp-npc-portrait-actions').evaluate(node => { const row = node.getBoundingClientRect(); const screen = node.closest('.lumiphone-screen').getBoundingClientRect(); return row.width <= screen.width && row.top >= screen.top && row.bottom <= screen.bottom }), 'NPC portrait row must fit and remain reachable in the handset')
+        const portraits = page.getByRole('group', { name: 'Contact portrait', exact: true })
+        await portraits.scrollIntoViewIfNeeded()
+        assert.equal(await portraits.locator('button').count(), 3)
+        assert.ok(await portraits.evaluate(node => { const row = node.getBoundingClientRect(); const screen = node.closest('.lp-content').getBoundingClientRect(); return row.width <= screen.width && row.top >= screen.top && row.bottom <= screen.bottom }), 'NPC portrait row must fit and remain reachable in the handset')
       }
       if (file === 'chat-invite-pending.html' || file === 'chat-invite.html') {
         const strip=page.getByRole('region',{name:'Conversation plans',exact:true})

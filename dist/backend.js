@@ -30761,6 +30761,7 @@ function normalizeMessage(value, fallbackContact, now, makeId, personaActorId) {
   const count = (input) => Math.max(0, Math.round(Number(input) || 0));
   return {
     id: clean10(value.id, 120) || makeId("msg"),
+    ...value.lovedByActorId === personaActorId && sender !== "system" ? { lovedByActorId: personaActorId } : {},
     sender,
     senderActorId,
     recipientActorIds,
@@ -30873,6 +30874,7 @@ function normalizeConversation(value, contacts, now, makeId, personaActorId) {
   return {
     id: clean10(value.id, 180) || makeId("conversation"),
     kind,
+    ...includesPocketPersona && value.pinnedByActorId === personaActorId && value.channel !== "dating" ? { pinnedByActorId: personaActorId } : {},
     title: clean10(value.title, 120) || (kind === "direct" ? fallback?.name || messages.at(-1)?.senderName || "Conversation" : participantActorIds.map((entry) => contacts.find((contact) => contact.id === entry)?.name).filter(Boolean).join(", ").slice(0, 120) || "Group"),
     ...kind === "group" && Array.isArray(value.titleAliases) ? { titleAliases: [...new Set(value.titleAliases.map((alias) => clean10(alias, 120)).filter(Boolean))].slice(-24) } : {},
     replyFailure: record6(value.replyFailure) && clean10(value.replyFailure.message, 800) ? { kind: value.replyFailure.kind === "length" ? "length" : "error", message: clean10(value.replyFailure.message, 800), requestId: clean10(value.replyFailure.requestId, 180), speakerActorId: clean10(value.replyFailure.speakerActorId, 180) || undefined, retryMessageId: clean10(value.replyFailure.retryMessageId, 180) || undefined, createdAt: timestamp(value.replyFailure.createdAt, now) } : undefined,
@@ -45146,6 +45148,44 @@ async function handleFrontend(payload, userId) {
         });
         break;
       }
+      case "lumiphone:message_mark": {
+        await withStateLock(stateKey(context.chatId, context.characterId), async () => {
+          const state = await loadState(context.chatId, context.characterId, userId);
+          const owner = pocketPersonaActorId(state);
+          if (payload.deviceOwnerActorId !== owner || typeof payload.enabled !== "boolean")
+            throw new Error("Use your own phone to change Messages.");
+          const visible = state.conversations.filter((c) => c.includesPocketPersona && !c.archived && c.channel !== "dating");
+          const conversation = visible.find((c) => c.id === payload.conversationId);
+          if (!conversation)
+            throw new Error("That conversation is unavailable.");
+          if (payload.mark === "pin") {
+            if (!payload.enabled)
+              delete conversation.pinnedByActorId;
+            else if (conversation.pinnedByActorId !== owner) {
+              const pins = visible.filter((c) => c.pinnedByActorId === owner);
+              if (pins.length >= 3) {
+                const replace = pins.find((c) => c.id === payload.replaceId);
+                if (!replace)
+                  throw new Error("Choose a pinned conversation to replace.");
+                delete replace.pinnedByActorId;
+              }
+              conversation.pinnedByActorId = owner;
+            }
+          } else if (payload.mark === "love") {
+            const message = conversation.messages.find((m) => m.id === payload.messageId);
+            if (!message || message.sender === "system" || !pocketMessageActiveForSwipe(state, message))
+              throw new Error("That message is unavailable.");
+            if (payload.enabled)
+              message.lovedByActorId = owner;
+            else
+              delete message.lovedByActorId;
+          } else
+            throw new Error("Unknown message mark.");
+          await saveState(state, userId);
+          await sendState(state, userId, "message_mark");
+        });
+        break;
+      }
       case "lumiphone:save_chat_appearance": {
         await withStateLock(stateKey(context.chatId, context.characterId), async () => {
           const state = await loadState(context.chatId, context.characterId, userId);
@@ -47090,7 +47130,7 @@ ${marker}`;
           }
           await saveState(state, userId);
           await sendState(state, userId, "delete");
-          if (kind === "tracker")
+          if (kind === "tracker" || kind === "note")
             send({ type: "lumiphone:action_done", requestId }, userId);
         });
         break;

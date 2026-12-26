@@ -1,16 +1,17 @@
 import { builtinStickerUrl } from '../builtin-sticker-assets.js'
+import { changePin, messageIcon, messageMenu, messagePortrait, messagesInbox, visibleChats } from './messages-inbox.js'
 import {datingFor} from '../../domain/lumistry.js'
 import {renderSpotifyShareCard} from '../components/spotify-share.js'
 import {renderLumistryCapture} from '../components/lumistry-capture.js'
 import type { PhoneMessage, PhoneState, PocketContextReference, PocketConversation, PocketRelay } from '../../types.js'
 import { conversationActorIds, listPocketActors, resolvePocketActor } from '../../domain/actors.js'
-import { counterpartActorIds, conversationDeviceActorIds, conversationTitleForDevice, conversationUnreadForDevice, conversationVisibleOnDevice, messageDirection } from '../../domain/device.js'
+import { counterpartActorIds, conversationDeviceActorIds, conversationTitleForDevice, conversationUnreadForDevice, conversationVisibleOnDevice, deviceActorName, messageDirection } from '../../domain/device.js'
 import { avatarColor, showPocketSheet } from '../components/ui.js'
 import { eventStripe } from '../components/event-invite.js'
 import { button, el, formatTime, inputValue } from '../shared.js'
 import { cleanPhoneMessageText } from '../../backend/narrative-content.js'
 import { eventSuggestionReady } from '../../domain/scheduler.js'
-import { conversationSceneBoundary, messageContinuityBoundary } from '../../domain/message-continuity.js'
+import { conversationSceneBoundary, messageContinuityBoundary, messageClock } from '../../domain/message-continuity.js'
 import type { PageAction } from '../shared.js'
 import { fieldBlock, identityBlock, sectionBlock } from '../components/ui.js'
 
@@ -25,6 +26,11 @@ export function centerMessageInThread(thread: HTMLElement, target: HTMLElement):
 }
 
 export interface MessagesViewHost {
+  inbox?: { query: string; filter: 'All' | 'Unread' | 'Groups'; scrollTop: number }
+  pinnedIds?: readonly string[]
+  togglePin?(conversationId: string, replaceId?: string): void
+  lovedIds?: ReadonlySet<string>
+  toggleLove?(conversationId: string, messageId: string): void
   selectionMode?: boolean
   selectedConversationIds?: Set<string>
   deletingConversations?: boolean
@@ -117,6 +123,7 @@ function conversationTitle(state: PhoneState, conversation: PocketConversation, 
 function newConversationView(host: MessagesViewHost): HTMLDivElement {
   if (host.readOnlyDevice) return host.empty('Inspection mode', 'Switch back to the roleplay Persona device to create or send conversations.')
   const { page, content } = host.page('New Message', 'Choose a contact or start a group')
+  page.classList.add('lp-messages-picker')
   const search = el('input', 'lp-input')
   search.type = 'search'; search.placeholder = 'Who are we texting?'; search.setAttribute('aria-label', 'Search recipients')
   const startGroup = button('＋ New group', 'lp-button lp-button-primary')
@@ -179,12 +186,14 @@ function newConversationView(host: MessagesViewHost): HTMLDivElement {
   const noMatches = el('p', 'lp-copy', 'Nobody by that name yet. Try another search or add a contact.')
   noMatches.hidden = true
   search.addEventListener('input', () => {
+    const query = search.value.trim().toLocaleLowerCase()
     let count = 0
     for (const row of directBody.querySelectorAll<HTMLElement>('[data-search]')) {
-      row.hidden = !row.dataset.search!.includes(search.value.trim().toLocaleLowerCase())
+      row.hidden = !row.dataset.search!.includes(query)
       if (!row.hidden) count++
     }
-    noMatches.hidden = count > 0 || !search.value.trim()
+    for (const heading of directBody.querySelectorAll<HTMLElement>('.lp-eyebrow')) heading.hidden = !!query
+    noMatches.hidden = count > 0 || !query
   })
   directBody.appendChild(noMatches)
 
@@ -196,13 +205,15 @@ function groupEditor(host: MessagesViewHost, conversation: PocketConversation | 
   if (host.readOnlyDevice) return host.empty('Inspection mode', 'Switch back to the roleplay Persona device to modify group membership.')
   let saveGroup = () => {}
   const { page, content } = host.page(conversation ? 'Group Details' : 'New Group', 'Choose at least two contacts', { label: 'Save', callback: () => saveGroup() })
+  page.classList.add('lp-messages-picker')
   const title = el('input', 'lp-input')
-  title.placeholder = 'Group name'
+  title.placeholder = 'Group name'; title.setAttribute('aria-label', title.placeholder)
   title.value = host.groupDraft?.title ?? conversation?.title ?? ''
   const choices = el('div', 'lp-contact-checklist lp-participant-picker')
   const selected = new Set(host.groupDraft?.participants ?? (conversation ? conversationActorIds(conversation) : []))
   const count = el('p', 'lp-copy')
   const selectedNames = el('div', 'lp-selected-members')
+  count.setAttribute('role', 'status')
   const save = page.querySelector<HTMLButtonElement>('.lp-nav-action:last-child')!
   const remember = () => {
     const participants = [...choices.querySelectorAll<HTMLInputElement>('input:checked')].map(entry => entry.value)
@@ -214,7 +225,13 @@ function groupEditor(host: MessagesViewHost, conversation: PocketConversation | 
   }
   title.addEventListener('input', remember)
   const search = el('input', 'lp-input'); search.type = 'search'; search.placeholder = 'Search group members'
-  search.addEventListener('input', () => { for (const row of choices.querySelectorAll<HTMLElement>('.lp-picker-row')) row.hidden = !row.textContent!.toLowerCase().includes(search.value.trim().toLowerCase()) })
+  search.setAttribute('aria-label', search.placeholder)
+  const noMatches = el('p', 'lp-copy', 'No matching members.'); noMatches.hidden = true
+  search.addEventListener('input', () => {
+    const query = search.value.trim().toLocaleLowerCase()
+    for (const row of choices.querySelectorAll<HTMLElement>('.lp-picker-row')) row.hidden = !row.textContent!.toLocaleLowerCase().includes(query)
+    noMatches.hidden = !!choices.querySelector('.lp-picker-row:not([hidden])')
+  })
 
   for (const actor of listPocketActors(host.state)) {
     const row = el('label', 'lp-picker-row')
@@ -245,18 +262,21 @@ function groupEditor(host: MessagesViewHost, conversation: PocketConversation | 
   saveGroup = () => {
     const participantActorIds = [...choices.querySelectorAll<HTMLInputElement>('input:checked')].map((entry) => entry.value)
     if (participantActorIds.length < 2) return
-    save.disabled = true; save.textContent = 'Creating…'
+    save.disabled = true; save.textContent = conversation ? 'Saving…' : 'Creating…'
     if (host.groupSaving) return
     host.saveGroup(conversation ? 'lumiphone:update_conversation' : 'lumiphone:create_conversation', {
       conversationId: conversation?.id, title: title.value.trim(), participantActorIds,
     })
   }
 
-  content.append(fieldBlock('Group name', title), count, selectedNames, search, choices)
+  content.append(fieldBlock('Group name', title), count, selectedNames, search, choices, noMatches)
   remember()
   if (conversation) {
     const remove = button('Delete group', 'lp-button lp-button-danger')
-    remove.addEventListener('click', () => host.send('lumiphone:delete', { kind: 'conversation', id: conversation.id }))
+    remove.addEventListener('click', () => {
+      if (host.deleteConversations) host.deleteConversations([conversation.id], remove)
+      else host.send('lumiphone:delete', { kind: 'conversation', id: conversation.id })
+    })
     content.appendChild(remove)
   }
   return page
@@ -342,11 +362,14 @@ function handoffActivity(host: MessagesViewHost, conversation: PocketConversatio
   }
   more.append(summary, secondary)
   activity.appendChild(more)
-  if (host.shouldFocusHandoff(relay.id)) requestAnimationFrame(() => {
-    if (!activity.isConnected) return
-    const thread = activity.closest<HTMLElement>('[data-pocket-thread]')
-    if (thread?.isConnected) centerMessageInThread(thread, activity)
-  })
+  if (host.shouldFocusHandoff(relay.id)) {
+    activity.dataset.focus = 'true'
+    requestAnimationFrame(() => {
+      if (!activity.isConnected) return
+      const thread = activity.closest<HTMLElement>('[data-pocket-thread]')
+      if (thread?.isConnected) centerMessageInThread(thread, activity)
+    })
+  }
   return activity
 }
 
@@ -410,6 +433,36 @@ function referenceAttachment(host: MessagesViewHost, reference: PocketContextRef
   return node
 }
 
+/** A mark-read acknowledgement changes receipts, not the interaction in progress.
+ * Do not replace an active composer, voice player, menu or message sheet. */
+export function patchThreadReadState(shell: HTMLElement, state: PhoneState, owner: string, conversationId: string): boolean {
+  const log = shell.querySelector<HTMLElement>('.lp-messages-log')
+  if (!log || log.dataset.pocketThread !== conversationId) return false
+  const chat = state.conversations.find(c => c.id === conversationId)
+  if (!chat || !conversationVisibleOnDevice(state, chat, owner)) return false
+  const nodes = log.querySelectorAll<HTMLElement>('[data-message-id]')
+  if (nodes.length !== chat.messages.length || chat.messages.some((m, i) => nodes[i].dataset.messageId !== m.id)) return false
+  const opened = shell.querySelector<HTMLElement>('dialog[open] .lp-messages-detail')
+  for (const [index, bubble] of nodes.entries()) {
+    const message = chat.messages[index]
+    if (message.call || message.timeskip || bubble.dataset.delivery === message.status) continue
+    const detail = `${messageClock(state, message).label} · ${message.status}`
+    bubble.dataset.delivery = message.status
+    bubble.title = detail
+    const time = bubble.querySelector('.lp-bubble-time')
+    if (time) time.textContent = detail
+    const more = bubble.querySelector<HTMLButtonElement>('.lp-message-more')
+    if (more) more.title = `Message actions · ${detail}`
+    if (opened?.dataset.detailFor === message.id) opened.textContent = detail
+    const receipt = bubble.querySelector<HTMLElement>('.lp-messages-receipt')
+    if (receipt) {
+      if (index !== nodes.length - 1 || bubble.dataset.sender !== 'persona') receipt.remove()
+      else { receipt.dataset.status = message.status; receipt.textContent = message.status }
+    }
+  }
+  return true
+}
+
 export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   const dating=typeof host.dating==='boolean'?host.dating:host.state.conversations.some(c=>c.id===host.selectedConversationId&&c.channel==='dating')
   const selectedConversation = host.state.conversations.find((item) => item.id === host.selectedConversationId && Boolean(item.channel==='dating')===Boolean(dating) && conversationVisibleOnDevice(host.state, item, host.deviceOwnerActorId)) || null
@@ -418,52 +471,16 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   if (selectedConversation?.kind === 'group' && host.selectedView === 'group-detail') return groupEditor(host, selectedConversation)
 
   if (!selectedConversation) {
+    if (!dating) return messagesInbox(host)
     const conversations = host.state.conversations.filter((conversation) => !conversation.archived && Boolean(conversation.channel==='dating')===Boolean(dating) && conversationVisibleOnDevice(host.state, conversation, host.deviceOwnerActorId)).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
-    const selecting = Boolean(host.selectionMode && !host.readOnlyDevice && !dating)
-    const inboxMenu = !dating && !host.readOnlyDevice && Boolean(host.setSelectionMode)
-    const { page, content } = host.page('Messages', `${conversations.length} conversation${conversations.length === 1 ? '' : 's'}`, !host.readOnlyDevice && (selecting || !inboxMenu) ? {
-      label: selecting ? 'Cancel' : 'New', callback: () => selecting ? host.setSelectionMode?.(false) : host.selectConversation('', 'new-group'),
+    const { page, content } = host.page('Messages', `${conversations.length} conversation${conversations.length === 1 ? '' : 's'}`, !host.readOnlyDevice ? {
+      label: 'New', callback: () => host.selectConversation('', 'new-group'),
     } : undefined)
     content.classList.add('lp-conversation-list')
-    if (inboxMenu && !selecting) {
-      const menu = el('details', 'lp-conversation-menu lp-inbox-actions'), toggle = el('summary', 'lp-nav-action', '⋯'), choices = el('div', 'lp-conversation-menu-sheet')
-      toggle.setAttribute('aria-label', 'Messages actions')
-      const add = button('New chat', 'lp-conversation-menu-action'), select = button('Select chats', 'lp-conversation-menu-action')
-      select.disabled = !conversations.length || Boolean(host.deletingConversations)
-      add.onclick = () => { menu.open = false; host.selectConversation('', 'new-group') }
-      select.onclick = () => { menu.open = false; host.setSelectionMode?.(true) }
-      choices.append(add, select); menu.append(toggle, choices)
-      const nav = page.querySelector('.lp-nav'), slot = nav?.lastElementChild
-      if (slot) slot.replaceWith(menu); else (nav || page).append(menu)
-      menu.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && menu.open) { event.preventDefault(); event.stopPropagation(); menu.open = false; toggle.focus() }
-        if (event.key === 'ArrowDown' && event.target === toggle) { event.preventDefault(); menu.open = true; add.focus() }
-      })
-      const outside = (event: Event) => { if (menu.open && !menu.contains(event.target as Node)) menu.open = false }
-      if (host.onCleanup) {
-        document.addEventListener('pointerdown', outside); document.addEventListener('focusin', outside)
-        host.onCleanup(() => { document.removeEventListener('pointerdown', outside); document.removeEventListener('focusin', outside) })
-      } else { page.addEventListener('pointerdown', outside); page.addEventListener('focusin', outside) }
-    }
-    if (selecting) {
-      const toolbar = el('div', 'lp-conversation-selection-tools')
-      const select = button('Select all', 'lp-button lp-button-quiet')
-      select.disabled = !conversations.length || Boolean(host.deletingConversations)
-      select.onclick = () => host.selectAllConversations?.(conversations.map(thread => thread.id))
-      toolbar.append(select)
-      const selected = conversations.filter(thread => host.selectedConversationIds?.has(thread.id)).map(thread => thread.id)
-      const remove = button(`Delete selected (${selected.length})`, 'lp-button lp-button-destructive'); remove.disabled = !selected.length || Boolean(host.deletingConversations)
-      remove.onclick = () => host.deleteConversations?.(selected, remove); toolbar.append(remove)
-      content.append(toolbar)
-    }
     for (const conversation of conversations) {
-      const row = selecting ? el('label', 'lp-conversation-row lp-conversation-select') : button('', 'lp-conversation-row')
-      if (!selecting) { row.dataset.clickable = 'true'; row.tabIndex = 0; row.setAttribute('role', 'button') }
+      const row = button('', 'lp-conversation-row')
+      row.dataset.clickable = 'true'; row.tabIndex = 0; row.setAttribute('role', 'button')
       const titleText = conversationTitle(host.state, conversation, host.deviceOwnerActorId)
-      if (selecting) {
-        const checkbox = el('input'); checkbox.type = 'checkbox'; checkbox.checked = Boolean(host.selectedConversationIds?.has(conversation.id)); checkbox.disabled = Boolean(host.deletingConversations); checkbox.setAttribute('aria-label', `Select ${titleText}`)
-        checkbox.onchange = () => host.toggleConversationSelection?.(conversation.id); row.append(checkbox)
-      }
       const members = counterpartActorIds(host.state, conversation, host.deviceOwnerActorId)
       const avatar = el('div', 'lp-avatar', conversation.kind === 'group' ? String(members.length) : titleText.slice(0, 1).toUpperCase())
       const directActor = conversation.kind === 'direct' ? resolvePocketActor(host.state, members[0]) : null
@@ -480,10 +497,8 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
       const unread = conversationUnreadForDevice(host.state, conversation, host.deviceOwnerActorId)
       if (unread) row.appendChild(el('span', 'lp-unread', String(unread)))
       const open = () => host.selectConversation(conversation.id)
-      if (!selecting) {
-        row.addEventListener('click', open)
-        row.addEventListener('keydown', (event) => { if ((event as KeyboardEvent).key === 'Enter' || (event as KeyboardEvent).key === ' ') { event.preventDefault(); open() } })
-      }
+      row.addEventListener('click', open)
+      row.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open() } })
       content.appendChild(row)
     }
     if (!conversations.length) content.appendChild(host.empty('No conversations yet', 'Open Contacts to message a character, Council member, or Pocket NPC.'))
@@ -507,13 +522,40 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   const menuSheet = el('div', 'lp-conversation-menu-sheet')
   const menuAction = (label: string, callback: () => void): HTMLButtonElement => {
     const action = button(label, 'lp-conversation-menu-action')
-    action.addEventListener('click', () => { menu.open = false; callback() })
+    action.addEventListener('click', () => {
+      menu.open = false
+      if (!dating) menuToggle.focus({ preventScroll: true })
+      callback()
+    })
     return action
   }
-  menuSheet.appendChild(menuAction(conversation.kind === 'group' ? 'Participants' : 'Contact info', () => {
-    if (conversation.kind === 'group') host.selectConversation(conversation.id, 'group-detail')
+  const viewProfile = () => {
+    if (!dating && host.readOnlyDevice) {
+      const people = el('div', 'lp-sheet-actions')
+      for (const id of counterpartIds) people.append(el('span', 'lp-copy', deviceActorName(host.state, id)))
+      const sheet = showPocketSheet(page.ownerDocument.activeElement === menuToggle ? menuToggle : profile, titleText, people)
+      host.onCleanup?.(() => sheet?.dismiss())
+    } else if (conversation.kind === 'group') host.selectConversation(conversation.id, 'group-detail')
     else if (counterpartIds[0]) host.openActor(counterpartIds[0])
-  }))
+  }
+  const profile = button('', 'lp-messages-person')
+  menuSheet.appendChild(menuAction(conversation.kind === 'group' ? 'Participants' : 'Contact info', viewProfile))
+  if (!dating) {
+    page.classList.add('lp-messages-thread')
+    nav.classList.add('lp-messages-thread-head')
+    const unread = visibleChats(host).filter(chat => chat !== conversation && conversationUnreadForDevice(host.state, chat, host.deviceOwnerActorId)).length
+    back.classList.add('lp-messages-pill'); back.setAttribute('aria-label', '‹ Back'); back.replaceChildren(messageIcon('back'))
+    if (unread) back.append(el('span', 'lp-messages-count', unread > 99 ? '99+' : String(unread)))
+    profile.onclick = viewProfile; profile.setAttribute('aria-label', `View ${titleText}`); profile.title = titleText
+    title.classList.add('lp-messages-nameplate')
+    title.replaceChildren(el('span', '', titleText), messageIcon('next'))
+    profile.append(messagePortrait(host, conversation), title)
+    menu.classList.add('lp-messages-menu'); menuToggle.classList.add('lp-messages-circle')
+    if (!host.readOnlyDevice && host.togglePin) {
+      const pinned = host.pinnedIds?.includes?.(conversation.id)
+      menuSheet.append(menuAction(pinned ? 'Unpin conversation' : 'Pin conversation', () => changePin(host, conversation, menuToggle)))
+    }
+  }
   const referenceAction = menuAction('Reference in roleplay', () => host.showReferenceSheet(conversation.id))
   referenceAction.disabled = host.readOnlyDevice || !conversation.messages.some((message) => message.sender !== 'system')
   menuSheet.appendChild(referenceAction)
@@ -523,10 +565,12 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   menuSheet.appendChild(menuAction('Generation info', () => host.showConversationGenerationInfo(conversation.id)))
   menuSheet.appendChild(menuAction('Outgoing prompt', () => host.showOutgoingPrompt(conversation.id)))
   if (!dating && !host.readOnlyDevice && host.deleteConversations) {
-    const remove = menuAction('Delete conversation', () => host.deleteConversations?.([conversation.id], menuToggle)); menuSheet.append(remove)
+    const remove = menuAction('Delete conversation', () => host.deleteConversations?.([conversation.id], menuToggle))
+    remove.dataset.destructive = 'true'; menuSheet.append(remove)
   }
   menu.append(menuToggle, menuSheet)
-  nav.append(back, title, menu)
+  if (!dating) messageMenu(host, page, menu)
+  nav.append(back, dating ? title : profile, menu)
   page.appendChild(nav)
 
   const referenceSlot = el('div', 'lp-reference-slot')
@@ -542,8 +586,18 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   const directContact = directActor?.contact || null
   const scenePresent = Boolean(directContact?.presence.inScene)
   const bubbles = el('div', 'lp-bubbles')
+  if (!dating) {
+    bubbles.classList.add('lp-messages-log'); bubbles.tabIndex = 0
+    bubbles.setAttribute('role', 'region'); bubbles.setAttribute('aria-label', 'Conversation')
+  }
   bubbles.dataset.pocketThread = conversation.id
   bubbles.dataset.conversationKind = conversation.kind
+  const availability = scenePresent && conversation.availability.state !== 'local'
+    ? { state: 'local' as const, reason: 'in_scene' as const }
+    : conversation.availability
+  const canCompose = !host.readOnlyDevice && (availability.state !== 'local' || host.manualOverride)
+  let dismissMessageActions: (() => void) | undefined
+  if (!dating) host.onCleanup?.(() => dismissMessageActions?.())
   const conversationRelays = host.readOnlyDevice ? [] : host.state.relays.filter((entry) => entry.conversationId === conversation.id && entry.status !== 'dismissed')
   const renderedRelayIds = new Set<string>()
   const eventStrip = el('section', 'lp-event-strip'); eventStrip.setAttribute('aria-label','Conversation plans')
@@ -554,6 +608,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   const updatingEvents = new Set(conversation.messages.flatMap(message => { const invite=message.eventSuggestion; return invite?.status==='pending' && invite.updateEventId && eventSuggestionReady(invite) && latestInvites.get(inviteKey(invite))===message.id ? [invite.updateEventId] : [] }))
   let priorGroupSpeakerId = ''
   let priorBurstKey = ''
+  let priorBubble: HTMLElement | undefined
   let previousMessage: PhoneMessage | undefined
   const sceneBoundary = conversationSceneBoundary(host.state, conversation)
   const daySeparator = (boundary: { label: string; detail: string }) => {
@@ -562,6 +617,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     separator.setAttribute('role', 'separator'); separator.setAttribute('aria-label', `${boundary.label}. ${boundary.detail}`)
     return separator
   }
+  const lastMessage = conversation.messages.at(-1)
   for (const message of conversation.messages) {
     if(message.timeskip){
       const separator=el('div','lp-conversation-status lp-story-day',message.text)
@@ -571,6 +627,14 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     }
     const boundary = previousMessage ? messageContinuityBoundary(host.state, previousMessage, message) : undefined
     if (boundary) { bubbles.append(daySeparator(boundary)); priorBurstKey = ''; priorGroupSpeakerId = '' }
+    const clock = !dating && !message.call ? messageClock(host.state, message) : undefined
+    if (clock && !previousMessage && clock.kind !== 'unknown') {
+      const day = clock.day && new Intl.DateTimeFormat(undefined, { month:'short', day:'numeric', timeZone:'UTC' }).format(new Date(`${clock.day}T12:00:00Z`))
+      const stamp = day ? `${day} · ${clock.label.slice(-5)}` : clock.label
+      bubbles.append(el('div', 'lp-messages-stamp', stamp))
+    }
+    const timeLabel = clock?.label || formatTime(message.createdAt)
+    const detail = `${timeLabel} · ${message.status}`
     previousMessage = message
     const bubble = el('div', message.call ? 'lp-conversation-status lp-call-history' : 'lp-bubble lp-message-surface')
     bubble.dataset.messageId = message.id
@@ -581,9 +645,14 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     const senderActor = message.senderActorId ? resolvePocketActor(host.state, message.senderActorId) : message.sender === 'contact' ? resolvePocketActor(host.state, message.senderContactId || counterpartIds[0] || '') : null
     const resolvedAccent = senderActor?.accent || message.senderAccent || directActor?.accent || ''
     if (direction !== 'outbound') bubble.style.setProperty('--message-accent', resolvedAccent)
-    const messageActorId = message.senderActorId || message.senderContactId || ''
+    const messageActorId = message.senderActorId || message.senderContactId || senderActor?.actorId || ''
     const burstKey = `${bubble.dataset.sender}:${messageActorId}`
     bubble.dataset.burstContinuation = String(priorBurstKey === burstKey && message.sender !== 'system')
+    if (!dating && !message.call && message.sender !== 'system') {
+      if (priorBurstKey === burstKey) priorBubble?.classList.remove('lp-messages-tail')
+      if (!message.sticker) bubble.classList.add('lp-messages-tail')
+      priorBubble = bubble
+    }
     priorBurstKey = message.call ? '' : burstKey
     const continuesRun = conversation.kind === 'group' && direction !== 'outbound' && priorGroupSpeakerId === messageActorId
     if (!message.call && conversation.kind === 'group' && direction !== 'outbound' && !continuesRun && senderActor) {
@@ -594,8 +663,17 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     if (message.call) {
       const time = el('time', 'lp-call-history-time', formatTime(message.createdAt)); time.dateTime = message.createdAt
       bubble.append(el('span', '', message.text), time)
-    } else if(message.spotifyShare || message.sharedCapture || message.sticker)bubble.append(el('span','lp-bubble-time',`${formatTime(message.createdAt)} · ${message.status}`))
-    else bubble.append(message.format === 'voice' && host.renderVoiceMessage ? host.renderVoiceMessage(message) : document.createTextNode(message.sender === 'contact' ? cleanPhoneMessageText(message.text) : message.text), el('span', 'lp-bubble-time', `${formatTime(message.createdAt)} · ${message.status}`))
+    } else {
+      if (!message.spotifyShare && !message.sharedCapture && !message.sticker) {
+        bubble.append(message.format === 'voice' && host.renderVoiceMessage ? host.renderVoiceMessage(message) : document.createTextNode(message.sender === 'contact' ? cleanPhoneMessageText(message.text) : message.text))
+      }
+      const time = el('span', 'lp-bubble-time', detail)
+      if (!dating) {
+        bubble.title = detail; bubble.dataset.delivery = message.status
+        if (!host.readOnlyDevice || message.generation || message.origin) time.classList.add('lp-visually-hidden')
+      }
+      bubble.append(time)
+    }
     if(message.spotifyShare)bubble.prepend(renderSpotifyShareCard(message.spotifyShare))
     if(message.sharedCapture)bubble.prepend(renderLumistryCapture(message.sharedCapture))
     if(message.datingPhoto && !message.imageUrl){const described=el('div','lumistry-chat-photo');described.append(el('p','lp-copy',`Photo: ${message.datingPhoto.description}`));if(!host.readOnlyDevice&&host.datingPhotoAction){const make=button('Generate image','lp-button');make.disabled=!host.datingPhotoAvailable||host.datingPhotoBusy===true;make.onclick=()=>host.datingPhotoAction!(conversation.id,message.id);described.append(make)}bubble.prepend(described)}
@@ -619,35 +697,73 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
       }
       bubble.append(status)
     }
+    const loved = !dating && !message.call && message.sender !== 'system' && host.lovedIds?.has?.(message.id)
+    if (loved) {
+      const reaction = el('span', 'lp-messages-love'); reaction.setAttribute('role', 'img'); reaction.setAttribute('aria-label', 'Loved')
+      reaction.append(messageIcon('heart')); bubble.append(reaction)
+    }
+    if (!dating && conversation.kind === 'group') {
+      const sender = bubble.querySelector('.lp-bubble-sender')
+      if (sender && sender !== bubble.firstChild) bubble.prepend(sender)
+    }
     if (!message.call && (message.generation || message.origin || !host.readOnlyDevice)) {
-      const tools = el('div', 'lp-bubble-tools')
-      let dismissActions: (() => void) | undefined
-      tools.addEventListener('click', event => { if ((event.target as HTMLElement).closest('button')) dismissActions?.() }, { capture: true })
-      if (message.generation && !host.readOnlyDevice) {
-        const retry = button('↻', 'lp-bubble-action')
-        retry.textContent = 'Retry message'; retry.type = 'button'; retry.title = 'Retry'
-        retry.setAttribute('aria-label', `Retry message from ${message.senderName}`)
-        retry.addEventListener('click', () => host.send('lumiphone:retry_message', { conversationId: conversation.id, messageId: message.id }))
-        tools.appendChild(retry)
-      }
-      if (message.generation || message.origin) {
-        const generationInfo = button('ⓘ', 'lp-bubble-action')
-        generationInfo.textContent = 'Generation info'; generationInfo.type = 'button'; generationInfo.title = 'Generation info'
-        generationInfo.setAttribute('aria-label', 'Generation info')
-        generationInfo.addEventListener('click', () => host.showGenerationInfo(message))
-        tools.appendChild(generationInfo)
-      }
-      if (!host.readOnlyDevice) {
-        const remove = button('×', 'lp-bubble-action')
-        remove.textContent = 'Delete message'; remove.type = 'button'; remove.title = 'Delete message'
-        remove.setAttribute('aria-label', 'Delete message')
-        remove.dataset.destructive = 'true'
-        remove.addEventListener('click', () => host.send('lumiphone:delete', { kind: 'message', conversationId: conversation.id, id: message.id }))
-        tools.appendChild(remove)
-      }
       const more = button('⋯', 'lp-message-more'); more.setAttribute('aria-label', 'Message actions')
-      more.addEventListener('click', () => { dismissActions = showPocketSheet(more, 'Message actions', tools)?.dismiss })
-      bubble.appendChild(more)
+      more.setAttribute('aria-haspopup', 'dialog')
+      if (!dating) more.dataset.appearanceFocus = `bubble-${message.id}`
+      more.addEventListener('click', () => {
+        const tools = el('div', 'lp-bubble-tools')
+        if (!dating) {
+          const metadata = el('div', 'lp-messages-detail', bubble.title)
+          metadata.dataset.detailFor = message.id
+          tools.append(metadata)
+        }
+        const action = (label: string, run: () => void) => {
+          const control = button(label, 'lp-bubble-action')
+          control.onclick = () => { dismissMessageActions = undefined; sheet?.dismiss(); run() }
+          tools.append(control)
+          return control
+        }
+        if (!dating && message.sender !== 'system' && !host.readOnlyDevice) {
+          if (host.toggleLove) {
+            const love = action(loved ? 'Remove heart' : 'Love', () => host.toggleLove?.(conversation.id, message.id))
+            love.classList.add('lp-messages-action'); love.prepend(messageIcon('heart'))
+          }
+          if (canCompose && message.text) {
+            const reply = action('Reply', () => {
+              const field = page.querySelector<HTMLTextAreaElement>('[data-pocket-composer]')!
+              field.value = `“${message.sender === 'contact' ? cleanPhoneMessageText(message.text) : message.text}”\n${field.value}`
+              field.dispatchEvent(new field.ownerDocument.defaultView!.Event('input', { bubbles: true }))
+              field.focus({ preventScroll: true })
+            })
+            reply.classList.add('lp-messages-action'); reply.prepend(messageIcon('reply'))
+          }
+        }
+        if (message.generation && !host.readOnlyDevice) {
+          const retry = action('Retry message', () => host.send('lumiphone:retry_message', { conversationId: conversation.id, messageId: message.id }))
+          retry.title = 'Retry'; retry.setAttribute('aria-label', `Retry message from ${message.senderName}`)
+        }
+        if (message.generation || message.origin) {
+          const info = action('Generation info', () => host.showGenerationInfo(message))
+          info.title = 'Generation info'; info.setAttribute('aria-label', 'Generation info')
+        }
+        if (!host.readOnlyDevice) {
+          const remove = action('Delete message', () => host.send('lumiphone:delete', { kind: 'message', conversationId: conversation.id, id: message.id }))
+          remove.title = 'Delete message'; remove.setAttribute('aria-label', 'Delete message'); remove.dataset.destructive = 'true'
+        }
+        const sheet = showPocketSheet(more, 'Message actions', tools, {
+          onDismiss: () => { if (dismissMessageActions === sheet?.dismiss) dismissMessageActions = undefined },
+        })
+        dismissMessageActions = sheet?.dismiss
+      })
+      if (dating) bubble.appendChild(more)
+      else {
+        more.title = `Message actions · ${detail}`
+        bubble.append(more)
+        bubble.addEventListener('click', event => {
+          if ((event.target as Element).closest('button,a,input,audio,summary,[role="button"],.lp-voice-message') || page.ownerDocument.getSelection()?.toString()) return
+          more.click()
+        })
+      }
     }
     if (!message.call && conversation.kind === 'group' && direction !== 'outbound' && senderActor) {
       const row = el('div', 'lp-group-message')
@@ -656,6 +772,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
       const avatar = participantAvatar(senderActor, continuesRun)
       if (!continuesRun) {
         avatar.dataset.clickable = 'true'; avatar.tabIndex = 0; avatar.setAttribute('role', 'button')
+        avatar.setAttribute('aria-label', `View ${senderActor.name}`)
         avatar.addEventListener('click', () => host.openActor(messageActorId))
         avatar.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); host.openActor(messageActorId) } })
       }
@@ -665,6 +782,13 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     } else {
       bubbles.appendChild(bubble)
       priorGroupSpeakerId = ''
+    }
+    if (!dating && !message.call && message.sender !== 'system' &&
+        (message.status === 'failed' || message.status === 'pending' || (message === lastMessage && direction === 'outbound'))) {
+      // Keep the message node adjacent to handoff, timeline and day boundaries.
+      const receipt = el('span', 'lp-messages-receipt', message.status)
+      receipt.dataset.status = message.status
+      bubble.append(receipt)
     }
     const invite = message.eventSuggestion
     if (!host.readOnlyDevice && invite) {
@@ -680,7 +804,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     for (const relay of conversationRelays.filter((entry) => entry.sourceMessageId === message.id)) {
       bubbles.appendChild(handoffActivity(host, conversation, relay))
       renderedRelayIds.add(relay.id)
-      priorBurstKey = ''
+      priorBurstKey = ''; priorGroupSpeakerId = ''
     }
     if (sceneBoundary && conversation.messages[sceneBoundary.index].id === message.id) {
       const separator = daySeparator(sceneBoundary); delete separator.dataset.storyDay
@@ -718,9 +842,6 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     pending.appendChild(dots)
     bubbles.appendChild(pending)
   }
-  const availability = scenePresent && conversation.availability.state !== 'local'
-    ? { state: 'local' as const, reason: 'in_scene' as const }
-    : conversation.availability
   if (!replyBusy && (availability.state === 'arriving' || availability.state === 'paused' || conversation.pause)) {
     const reason = availability.state === 'local' ? LOCAL_COPY[availability.reason] : availability.state === 'arriving' ? 'is on the way.' : PAUSE_COPY[availability.state === 'paused' ? availability.reason : conversation.pause!.reason]
     const banner = el('div', availability.state === 'arriving' ? 'lp-conversation-status lp-arrival-status' : 'lp-conversation-status')
@@ -738,6 +859,16 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     bubbles.appendChild(banner)
   }
   if (!conversation.messages.length && !conversation.replyFailure) bubbles.appendChild(host.empty('Say hello', 'This thread is private to this Pocket roleplay state.'))
+
+  // Inspection and in-person threads can also be opened at a specific message.
+  const reveal = () => {
+    if (!page.isConnected || !bubbles.isConnected) return
+    const targetId = host.scrollToMessageId === undefined ? host.selectedMessageId : host.scrollToMessageId
+    const selected = targetId ? [...bubbles.querySelectorAll<HTMLElement>('[data-message-id]')].find(node => node.dataset.messageId === targetId) : undefined
+    if (selected) centerMessageInThread(bubbles, selected)
+    else if (!host.preserveThreadScroll && !bubbles.querySelector('[data-relay-id][data-focus]')) bubbles.scrollTop = bubbles.scrollHeight
+  }
+  if (!dating && !canCompose) requestAnimationFrame(reveal)
 
   if (host.readOnlyDevice) {
     const inspect = el('div', 'lp-conversation-status', `Viewing ${resolvePocketActor(host.state, host.deviceOwnerActorId)?.name || 'this actor'}'s Pocket · inspection mode`)
@@ -768,20 +899,31 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   sparkle.disabled = !host.generationAvailable && !replyBusy
   const speakerMenu = el('details', 'lp-speaker-menu')
   if (conversation.kind === 'group') {
-    const summary = el('summary', '', selectedGroupActor ? `Next reply: ${selectedGroupActor.name} ×` : `${memberActorIds.length} participants · Auto speaker`)
+    const summary = el('summary', '', selectedGroupActor ? `Next reply: ${selectedGroupActor.name}` : `${memberActorIds.length} participants · Auto speaker`)
+    if (!dating) {
+      summary.title = summary.textContent || 'Who replies?'
+      summary.append(messageIcon('next'))
+      summary.dataset.appearanceFocus = 'messages-speaker'
+    }
     const sheet = el('div', 'lp-speaker-sheet')
     sheet.appendChild(el('strong', '', 'Who replies?'))
     const auto = button(`${selectedGroupSpeaker === 'auto' ? '✓ ' : ''}Auto`, 'lp-speaker-option')
+    auto.setAttribute('aria-pressed', String(selectedGroupSpeaker === 'auto'))
     auto.addEventListener('click', () => { speakerMenu.open = false; host.selectGroupSpeaker(conversation.id, 'auto') })
     sheet.appendChild(auto)
     for (const actorId of memberActorIds) {
       const actor = resolvePocketActor(host.state, actorId)
       if (!actor) continue
       const option = button(`${selectedGroupSpeaker === actor.actorId ? '✓ ' : ''}${actor.name}`, 'lp-speaker-option')
+      option.setAttribute('aria-pressed', String(selectedGroupSpeaker === actor.actorId))
       option.addEventListener('click', () => { speakerMenu.open = false; host.selectGroupSpeaker(conversation.id, actor.actorId) })
       sheet.appendChild(option)
     }
     speakerMenu.append(summary, sheet)
+    if (!dating) {
+      messageMenu(host, page, speakerMenu)
+      sheet.addEventListener('click', () => summary.focus({ preventScroll: true }), { capture: true })
+    }
   } else speakerMenu.hidden = true
   sparkle.addEventListener('click', () => replyBusy ? host.cancelReply(conversation.id) : host.generateReply(conversation.id, conversation.kind === 'group' ? selectedGroupSpeaker : counterpartIds[0]))
   const textarea = el('textarea', 'lp-textarea'); textarea.rows = 1; textarea.placeholder = 'Message…'; textarea.value = host.draft
@@ -805,9 +947,18 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   const inputShell = el('div', 'lp-compose-input')
   if (host.attach) {
     const attach=button('','lp-compose-attach');attach.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';attach.type='button';attach.setAttribute('aria-label','Attach to message');attach.title='Attach to conversation';attach.setAttribute('aria-haspopup','menu');attach.setAttribute('aria-expanded','false')
+    if (!dating) attach.classList.add('lp-messages-attach')
     attach.onclick=()=>host.attach!(conversation.id);inputShell.append(attach)
   }
-  inputShell.append(textarea, submit)
+  if (!dating) {
+    compose.classList.add('lp-messages-composer')
+    sparkle.classList.add('lp-messages-generate'); submit.classList.add('lp-messages-send')
+    submit.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>'
+    submit.disabled = !textarea.value.trim()
+    textarea.addEventListener('input', () => { submit.disabled = !textarea.value.trim() })
+    const bar = el('div', 'lp-messages-inputbar')
+    bar.append(textarea, submit); inputShell.append(bar)
+  } else inputShell.append(textarea, submit)
   compose.append(sparkle, inputShell)
   compose.addEventListener('submit', (event) => {
     event.preventDefault()
@@ -815,6 +966,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     if (!message) return
     host.send('lumiphone:action', { action: 'message', payload: { conversationId: conversation.id, text: message, sender: 'persona', explicitRemoteOverride: host.manualOverride } })
     textarea.value = ''
+    if (!dating) submit.disabled = true
     host.updateDraft(conversation.id, '')
     resizeComposer()
   })
@@ -826,10 +978,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   requestAnimationFrame(() => {
     if (!page.isConnected || !bubbles.isConnected) return
     resizeComposer()
-    const targetId = host.scrollToMessageId === undefined ? host.selectedMessageId : host.scrollToMessageId
-    const selected = targetId ? [...bubbles.querySelectorAll<HTMLElement>('[data-message-id]')].find(node => node.dataset.messageId === targetId) : undefined
-    if (selected) centerMessageInThread(bubbles, selected)
-    else if (!host.preserveThreadScroll) bubbles.scrollTop = bubbles.scrollHeight
+    reveal()
   })
   return page
 }

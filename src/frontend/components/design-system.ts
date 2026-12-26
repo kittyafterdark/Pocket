@@ -63,36 +63,42 @@ ${SURFACE_TOKENS}
   :is(.lumiphone-shell :is(.lp-accent-control,.lp-palette-sections),.lp-icon-pack-colors) .lp-color-input::-webkit-color-swatch-wrapper { padding:0; }
   :is(.lumiphone-shell :is(.lp-accent-control,.lp-palette-sections),.lp-icon-pack-colors) .lp-color-input::-webkit-color-swatch { border:0; border-radius:50%; }
   :is(.lumiphone-shell :is(.lp-accent-control,.lp-palette-sections),.lp-icon-pack-colors) .lp-color-input::-moz-color-swatch { border:0; border-radius:50%; }
-  .lp-theme-live { display:grid; gap:12px; border-radius:22px; padding:20px; min-height:145px; border:1px solid var(--lp-border); }
-  .lp-theme-live .lp-message-surface { justify-self:end; }
+  .lumiphone-shell .lp-bezel-finishes { display:flex; flex-wrap:wrap; gap:4px; justify-content:space-evenly; }
+  .lp-bezel-finishes button { appearance:none; border:0; padding:0; border-radius:50%; width:44px; height:44px; background:none; cursor:pointer; display:grid; place-items:center; }
+  .lp-bezel-finishes button::before { content:''; width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#fff7,transparent 55%,#0003),var(--lp-finish); box-shadow:inset 0 0 0 1px #fff5,0 1px 3px #0003; }
+  .lp-bezel-finishes button[aria-pressed=true]::before { outline:2px solid var(--lp-label); outline-offset:3px; }
+  .lp-theme-live { display:grid; gap:9px; border-radius:27px; padding:16px; min-height:145px; border:4px solid var(--lp-preview-finish); box-shadow:inset 0 0 0 3px #060608,0 5px 14px #0001; }
+  .lp-theme-live .lp-theme-preview-header { text-align:center; font-size:14px; }
+  .lp-theme-live :is(.lp-message-surface,.lp-theme-preview-incoming) { justify-self:end; font-size:15px; padding:var(--lp-bubble-padding,8px) 14px; border-radius:var(--lp-bubble-radius,19px); }
+  .lp-theme-live .lp-theme-preview-incoming { justify-self:start; }
   .lumiphone-shell .lp-color-grid { grid-template-columns:minmax(0,1fr); }
   .lumiphone-shell .lp-home-activity-item { grid-template-columns:minmax(0,1fr) 16px; gap:4px 8px; padding:12px; border-radius:18px; }
   .lp-home-activity-item strong { grid-column:1; font-size:12px; }
   .lp-home-activity-item > span:not(.lp-home-activity-arrow) { grid-row:2; grid-column:1; font-size:11px; }
   .lp-home-activity-arrow { grid-column:2; grid-row:1 / 3; }
-  .lumiphone-shell .lp-conversation-row { width:100%; min-height:80px; background:transparent; color:var(--lp-text); border:0; border-bottom:1px solid var(--lp-border); text-align:left; padding:12px 0; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-conversation-row { width:100%; min-height:80px; background:transparent; color:var(--lp-text); border:0; border-bottom:1px solid var(--lp-border); text-align:left; padding:12px 0; }
   .lumiphone-shell .lp-avatar { width:calc(44px * var(--pocket-ui-scale,1)); height:calc(44px * var(--pocket-ui-scale,1)); flex:0 0 calc(44px * var(--pocket-ui-scale,1)); aspect-ratio:1; font-size:calc(17px * var(--pocket-ui-scale,1)); }
   .lumiphone-shell .lp-identity-line { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
   .lumiphone-shell .lp-identity-name { font-size:14px; line-height:1.35; }
   .lumiphone-shell .lp-identity-meta { font-size:10px; }
   .lumiphone-shell .lp-identity-description { font-size:12px; line-height:1.5; }
-  .lp-conversation-row .lp-identity-line { flex-wrap:nowrap; justify-content:space-between; }
-  .lp-conversation-row .lp-identity-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .lp-conversation-row .lp-identity-meta { white-space:nowrap; flex-shrink:0; }
-  .lumiphone-shell .lp-bubbles { gap:12px; padding:16px 12px 24px; }
-  .lp-message-surface, .lumiphone-shell .lp-bubble { padding:10px 13px; border-radius:var(--lp-radius-bubble,18px); font-size:var(--pocket-font-md,14px); line-height:1.5; overflow-wrap:anywhere; box-shadow:none; }
-  .lumiphone-shell .lp-bubble { max-width:86%; position:relative; }
-  .lumiphone-shell .lp-bubble[data-sender="persona"] { background:var(--lp-outgoing); color:#fff; border-bottom-right-radius:7px; }
-  .lumiphone-shell .lp-bubble[data-sender="contact"] { background:var(--lp-incoming); border-bottom-left-radius:7px; }
-  .lumiphone-shell .lp-bubble::after { display:none; }
-  .lumiphone-shell .lp-bubble[data-burst-continuation="true"] { margin-top:-8px; }
-  .lumiphone-shell .lp-bubble[data-burst-continuation="true"][data-sender="persona"] { border-top-right-radius:7px; }
-  .lumiphone-shell .lp-bubble[data-burst-continuation="true"][data-sender="contact"] { border-top-left-radius:7px; }
-  .lumiphone-shell .lp-group-message { max-width:94%; margin-top:0; }
-  .lumiphone-shell .lp-group-message[data-continuation="true"] { margin-top:-8px; }
-  .lumiphone-shell .lp-group-message .lp-bubble { max-width:100%; margin-top:0; }
-  .lumiphone-shell .lp-bubble-time { font-size:9px; opacity:.78; padding-right:30px; min-height:22px; margin-top:6px; }
-  .lp-message-more { position:absolute; bottom:2px; right:2px; width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:inherit; font-size:20px; cursor:pointer; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row .lp-identity-line { flex-wrap:nowrap; justify-content:space-between; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row .lp-identity-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row .lp-identity-meta { white-space:nowrap; flex-shrink:0; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubbles { gap:12px; padding:16px 12px 24px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble { padding:10px 13px; border-radius:var(--lp-radius-bubble,18px); font-size:var(--pocket-font-md,14px); line-height:1.5; overflow-wrap:anywhere; box-shadow:none; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble { max-width:86%; position:relative; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender="persona"] { background:var(--lp-outgoing); color:#fff; border-bottom-right-radius:7px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender="contact"] { background:var(--lp-incoming); border-bottom-left-radius:7px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble::after { display:none; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-burst-continuation="true"] { margin-top:-8px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-burst-continuation="true"][data-sender="persona"] { border-top-right-radius:7px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-burst-continuation="true"][data-sender="contact"] { border-top-left-radius:7px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-group-message { max-width:94%; margin-top:0; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-group-message[data-continuation="true"] { margin-top:-8px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-group-message .lp-bubble { max-width:100%; margin-top:0; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble-time { font-size:9px; opacity:.78; padding-right:30px; min-height:22px; margin-top:6px; }
+  :where([data-pocket-app="dating"]) .lp-message-more { position:absolute; bottom:2px; right:2px; width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:inherit; font-size:20px; cursor:pointer; }
   .lp-sheet { box-sizing:border-box; width:min(440px,calc(100% - 24px)); max-height:calc(100dvh - 48px); border:1px solid var(--lp-border,#ffffff25); border-radius:calc(24px * var(--pocket-ui-scale,1)); padding:0; background:var(--lp-sheet-bg,#17151d); color:var(--lp-text,#f7f5ff); box-shadow:0 24px 80px #0008; }
   .lp-sheet::backdrop { background:#0006; backdrop-filter:blur(4px); }
   .lp-sheet-panel { display:grid; gap:calc(16px * var(--pocket-ui-scale,1)); padding:calc(20px * var(--pocket-ui-scale,1)); padding-bottom:max(calc(20px * var(--pocket-ui-scale,1)),env(safe-area-inset-bottom)); }
@@ -105,25 +111,8 @@ ${SURFACE_TOKENS}
   .lp-notification-dismiss { min-width:44px; align-self:start; height:44px; }
   .lp-notification-open time { margin-top:6px; }
   .lp-notification-open strong { font-size:13px; }
-  .lumiphone-shell .lp-note-editor { display:flex; flex-direction:column; min-height:calc(100% - 64px); gap:8px; }
-  .lumiphone-shell .lp-note-editor :is(.lp-note-title,.lp-note-body) { border:0; background:transparent; padding:8px 0; border-radius:0; }
-  .lumiphone-shell .lp-note-editor .lp-note-title { font-size:24px; font-weight:700; }
-  .lumiphone-shell .lp-note-editor .lp-note-body { flex:1; min-height:240px; line-height:1.8; resize:vertical; }
-  .lumiphone-shell .lp-note-card { text-align:left; color:var(--lp-text); }
-  .lumiphone-shell .lp-weather-hero { min-height:280px; border-radius:24px; padding:24px; }
-  .lp-weather-note { margin:8px 4px; font-size:14px; line-height:1.7; color:var(--lp-muted); }
-  .lumiphone-shell .lp-event[data-completed="true"] { opacity:1; }
-  .lumiphone-shell .lp-event[data-completed="true"] .lp-title { text-decoration:none; color:var(--lp-muted); }
-  .lp-event-card { width:100%; text-align:left; color:var(--lp-text); }
-  .lp-event-card .lp-status-badge { margin-top:8px; }
   .lumiphone-shell .lp-status-badge { font-size:10px; }
-  .lumiphone-shell .lp-camera { min-height:100%; }
-  .lumiphone-shell .lp-viewfinder { min-height:240px; border-radius:0; margin:0; }
-  .lumiphone-shell .lp-camera-controls { gap:6px; }
-  .lp-camera .lp-disclosure { background:#16161a; }
-  .lp-camera .lp-disclosure > summary { color:#e9e7ef; }
   .lp-media-viewer { --lp-text:#f7f5ff; --lp-bg:#141319; --lp-muted:#b9b5c5; --lp-border:#ffffff22; }
-  .lp-media-viewer .lp-gallery-actions { display:flex; flex-wrap:wrap; justify-content:space-around; gap:8px; padding:16px 0; }
   .lp-media-viewer .lp-button { min-height:44px; font-size:13px; color:var(--lp-text); background:#ffffff0b; }
   .lp-bubble.lp-call-history { align-self:center; max-width:90%; border-radius:16px; background:var(--lp-surface); border:1px solid var(--lp-border); text-align:center; }
   @container (max-width:360px) {

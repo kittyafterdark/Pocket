@@ -14,7 +14,6 @@ export const LAUNCHER_STYLES = `
   .lumiphone-shell .lp-launcher .lp-home-head { padding:10px 2px 14px; flex-wrap:wrap; gap:16px; }
   .lumiphone-shell .lp-launcher .lp-home-clock { font-size:clamp(36px,calc(46px * var(--pocket-ui-scale)),58px); font-weight:300; letter-spacing:-.055em; }
   .lp-launcher .lp-home-date { margin-bottom:7px; font-weight:500; }
-  .lp-launcher .lp-home-weather { min-height:44px; max-width:100%; cursor:pointer; }
   .lumiphone-shell .lp-launcher .lp-app-grid { gap:var(--lp-launcher-row-gap) 8px; grid-auto-rows:minmax(var(--lp-launcher-row),auto); flex:none; }
   .lp-launcher .lp-app-grid > .lp-app-icon { align-self:start; align-content:start; height:var(--lp-launcher-row); }
   .lumiphone-shell .lp-launcher .lp-app-icon { gap:8px; min-height:74px; border-radius:16px; padding:3px 0; }
@@ -47,19 +46,28 @@ export const LAUNCHER_STYLES = `
   .lp-launcher-widget[data-size="compact"] .lp-tracker-update { display:none; }
   .lp-launcher-widget .lp-tracker-readout { overflow-wrap:anywhere; }
   .lp-launcher-widget .lp-tracker-reading { min-width:0; }
-  .lp-launcher-weather-card { height:100%; padding:14px; border:1px solid #ffffff25; border-radius:18px; background:linear-gradient(145deg,#305e87,#20394f); color:#fff; display:grid; align-content:start; gap:6px; }
-  .lp-launcher-weather-card h3, .lp-launcher-clock-card h3 { margin:0; font-family:inherit; font-size:12px; line-height:1.4; font-weight:600; }
-  .lp-launcher-weather-card p { margin:0; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
-  .lp-launcher-weather-location, .lp-launcher-weather-range { opacity:.75; }
-  .lp-launcher-weather-reading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
-  .lp-launcher-weather-temp { font-size:clamp(24px,calc(28px * var(--pocket-ui-scale)),36px); font-weight:400; line-height:1.2; }
-  .lp-launcher-weather-card .lp-weather-glyph { width:36px; height:36px; flex:none; color:#ffe6b2; }
-  .lp-launcher-weather-card[data-variant="card"] { align-content:space-between; }
-  .lp-launcher-weather-card[data-variant="stripe"] { padding:10px; container-type:inline-size; }
-  .lp-launcher-weather-card[data-variant="stripe"] :is(h3,.lp-launcher-weather-location,.lp-launcher-weather-range) { display:none; }
-  .lp-launcher-weather-card[data-variant="stripe"] .lp-weather-glyph { width:24px; height:24px; }
-  .lp-launcher-weather-card[data-variant="stripe"] .lp-launcher-weather-reading { flex-wrap:nowrap; gap:6px; }
-  .lp-launcher-weather-card[data-variant="stripe"] .lp-launcher-weather-temp { font-size:min(calc(26px * var(--pocket-ui-scale)),20cqw); }
+  .lp-launcher-clock-card h3 { margin:0; font-family:inherit; font-size:12px; line-height:1.4; font-weight:600; }
+  .lp-launcher-weather-card {
+    height:100%; padding:12px; border-radius:18px; container-type:inline-size;
+    display:grid; grid-template:'place place' auto 'reading icon' 1fr 'condition condition' auto 'range range' auto / minmax(0,1fr) auto;
+    align-items:center; gap:3px; font-size:clamp(12px,calc(13px * var(--pocket-ui-scale)),15px); line-height:1.25;
+  }
+  .lp-launcher-weather-card > * { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .lp-launcher-weather-card h3 { grid-area:place; margin:0; font:inherit; font-weight:650; }
+  .lp-launcher-weather-temp { grid-area:reading; font-size:min(44px,26cqw); line-height:1.12; font-weight:360; letter-spacing:-.045em; }
+  .lp-launcher-weather-temp small { font-size:.5em; vertical-align:top; line-height:1.65; }
+  .lp-launcher-weather-condition { grid-area:condition; font-weight:600; }
+  .lp-launcher-weather-range { grid-area:range; white-space:pre; font-size:.94em; }
+  .lp-launcher-weather-card .lp-weather-glyph { grid-area:icon; width:min(32cqw,68px); }
+  .lp-launcher-weather-card[data-variant="stripe"] { padding:8px 11px; grid-template:'reading icon' auto 'condition condition' auto / minmax(0,1fr) auto; gap:0 3px; align-content:center; }
+  .lp-launcher-weather-card[data-variant="stripe"] :is(h3,.lp-launcher-weather-range) { display:none; }
+  .lp-launcher-weather-card[data-variant="stripe"] .lp-weather-glyph { width:min(30cqw,34px); }
+  .lp-launcher-weather-card[data-variant="stripe"] .lp-launcher-weather-temp { font-size:min(28px,24cqw); }
+  .lp-launcher-widget[data-size="wide"] .lp-launcher-weather-card[data-variant="stripe"] {
+    grid-template:'reading place icon' auto 'reading condition icon' auto / auto minmax(0,1fr) auto; gap:2px 10px;
+  }
+  .lp-launcher-widget[data-size="wide"] .lp-launcher-weather-card[data-variant="stripe"] h3 { display:block; }
+  .lp-launcher-widget[data-size="wide"] .lp-launcher-weather-card[data-variant="stripe"] .lp-launcher-weather-temp { max-width:36cqw; }
   .lp-launcher-clock-card { height:100%; padding:4px 2px; border:0; background:transparent; color:#fff; display:grid; align-content:center; gap:4px; container-type:inline-size; text-shadow:0 2px 12px #0006; }
   .lp-launcher-clock-date { margin:0; font-size:clamp(10px,calc(11px * var(--pocket-ui-scale)),13px); line-height:1.4; opacity:.82; }
   .lp-launcher-clock-time { font-size:min(calc(34px * var(--pocket-ui-scale)),22cqw); line-height:1.1; font-weight:300; white-space:nowrap; letter-spacing:-.045em; }
@@ -100,7 +108,6 @@ export const LAUNCHER_STYLES = `
   .lp-launcher-empty { grid-column:1/-1; font-size:13px; line-height:1.6; color:#ffffffb0; padding:22px 10px; text-align:center; }
   .lp-launcher-error { padding:12px; border-radius:12px; background:#771d35; color:#fff; font-size:13px; }
   .lp-launcher .lp-home-activity { margin:4px 0 0; }
-  .lp-launcher .lp-home-setup { margin-bottom:0; }
   :is(.lp-launcher,.lp-store) .lp-icon-messages { background:linear-gradient(145deg,#66d694,#249c69); }
   :is(.lp-launcher,.lp-store) .lp-icon-camera { background:linear-gradient(145deg,#657081,#323b4b); }
   :is(.lp-launcher,.lp-store) .lp-icon-gallery { background:linear-gradient(145deg,#edac79,#c66792); }

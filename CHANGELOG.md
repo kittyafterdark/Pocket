@@ -2,6 +2,13 @@
 
 ## Unreleased — 2026-11-03
 
+### Phone and apps
+
+- Added a metallic frame for docked and inline phones. Choose a titanium finish or keep any custom Bezel color under Advanced theme colors. Fullscreen phones keep the available screen space and a notification bell.
+- Messages now has search, unread and group filters, up to three pinned conversations, and local hearts and quoted replies from message actions. Pins and hearts stay on your own phone and do not send a message.
+- Notes groups private and pinned entries, keeps drafts while navigating, and waits for confirmation before closing a save. The App Store now includes app details and an installed-app picker.
+- Refreshed scene cards and full-phone inserts for Messages, Notes and App Store activity. Tracker instruments and settings keep their original designs.
+
 ### Trackers
 
 - Added per-roleplay tracker settings with an editable context prompt, live state preview, and exclusive automatic injection or RP preset macro delivery.

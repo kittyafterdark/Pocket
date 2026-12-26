@@ -88,8 +88,10 @@ export function disclosure(label: string, ...children: Node[]): HTMLDetailsEleme
   return root
 }
 
+export interface PocketSheet { dismiss(): void }
+
 /** A surface-local modal sheet. Never attaches persona styling to document.body. */
-export function showPocketSheet(anchor: HTMLElement, title: string, content: HTMLElement, options:{closeLabel?:string;onDismiss?:()=>void;className?:string;viewportWidth?:number}={}): { dismiss: () => void } | undefined {
+export function showPocketSheet(anchor: HTMLElement, title: string, content: HTMLElement, options:{closeLabel?:string;onDismiss?:()=>void;className?:string;viewportWidth?:number}={}): PocketSheet | undefined {
   const parent = anchor.closest('.lumiphone-shell') || anchor.closest('[role="dialog"]') || anchor.parentElement
   if (!parent) return
   const dialog = el('dialog', 'lp-sheet')

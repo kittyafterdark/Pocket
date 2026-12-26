@@ -30,8 +30,8 @@ export function iconPackPicker(preferences:DevicePreferences,save:(value:DeviceP
 
 export const APPEARANCE_CONTROL_STYLES=`
 .lumiphone-shell .lp-empty-app-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;color:#fff;margin-bottom:12px}.lumiphone-shell .lp-empty-app-icon svg{width:34px;height:34px;margin:0;color:inherit;opacity:1}
-.lumiphone-shell .lp-bubble:not([data-sender=system]){padding:calc(var(--lp-bubble-padding,8px)*var(--pocket-ui-scale)) calc(10px*var(--pocket-ui-scale));border-radius:calc(var(--lp-bubble-radius,19px)*var(--pocket-ui-scale))}
-.lumiphone-shell .lp-bubble[data-sender=persona]{border-bottom-right-radius:calc(min(6px,var(--lp-bubble-radius,19px))*var(--pocket-ui-scale))}.lumiphone-shell .lp-bubble[data-sender=contact]{border-bottom-left-radius:calc(min(6px,var(--lp-bubble-radius,19px))*var(--pocket-ui-scale))}
+.lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble:not([data-sender=system]){padding:calc(var(--lp-bubble-padding,8px)*var(--pocket-ui-scale)) calc(10px*var(--pocket-ui-scale));border-radius:calc(var(--lp-bubble-radius,19px)*var(--pocket-ui-scale))}
+.lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender=persona]{border-bottom-right-radius:calc(min(6px,var(--lp-bubble-radius,19px))*var(--pocket-ui-scale))}.lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender=contact]{border-bottom-left-radius:calc(min(6px,var(--lp-bubble-radius,19px))*var(--pocket-ui-scale))}
 .lumiphone-shell[data-icon-pack]:not([data-icon-pack=classic]) :is(.lp-app-icon-box,.lp-store-app-icon){background:var(--lp-icon-bg);color:var(--lp-icon-fg)}
 .lumiphone-shell[data-icon-pack]:not([data-icon-pack=classic]) :is(.lp-app-icon-box,.lp-store-app-icon) svg [stroke^="#"]{stroke:var(--lp-icon-bg)}
 .lumiphone-shell[data-icon-pack]:not([data-icon-pack=classic]) :is(.lp-app-icon-box,.lp-store-app-icon) svg [fill^="#"]{fill:var(--lp-icon-bg)}

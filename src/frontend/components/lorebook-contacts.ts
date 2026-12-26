@@ -36,7 +36,10 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
   const surface = anchor.closest('.lumiphone-shell') || anchor.parentElement
   const sheet = showPocketSheet(anchor, 'Import from lorebook', body, { closeLabel: 'Close', className: 'lp-lorebook-dialog', viewportWidth: 980, onDismiss: () => {
     closed = true; revision++; window.clearInterval(progressTimer)
-    if (!anchor.isConnected && document.activeElement === document.body) surface?.querySelector<HTMLElement>('[data-lorebook-import]')?.focus({ preventScroll: true })
+    queueMicrotask(() => {
+      const opener = surface?.querySelector<HTMLElement>('[data-lorebook-import]') || anchor
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    })
   } })
   if (!sheet) return
   const fail = (error: unknown) => { status.textContent = error instanceof Error ? error.message : 'Lorebook import failed. Try again.' }

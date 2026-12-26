@@ -57,32 +57,36 @@ function targetLabel(target: TrackerTarget): string { return target.label || tar
 
 function dashboard(host: TrackerViewHost): HTMLDivElement {
   let dismissMenu: (() => void) | undefined
-  const { page, content } = host.page('Trackers', 'Live roleplay state', { label: '⋯', ariaLabel: 'Tracker actions', callback: () => {
+  const { page, content } = host.page('Trackers', '', { label: '⋯', ariaLabel: 'Tracker actions', callback: () => {
     if (dismissMenu) { dismissMenu(); return }
     dismissMenu = trackerMenu(anchor, id => host.select(id, 'config'), () => { dismissMenu = undefined })
   } })
-  const anchor = page.querySelector<HTMLButtonElement>('.lp-nav-action:last-child')!
+  content.classList.add('lp-tracker-dashboard')
+  const anchor = page.querySelector<HTMLButtonElement>('.lp-nav-action[aria-label="Tracker actions"]')!
   anchor.classList.add('lp-tracker-menu-toggle')
   anchor.setAttribute('aria-haspopup', 'menu'); anchor.setAttribute('aria-expanded', 'false')
   host.onCleanup(() => dismissMenu?.())
   const filters = el('div', 'lp-tracker-filters')
-  const all = button('All', 'lp-chip'); all.setAttribute('aria-pressed', 'true')
-  filters.appendChild(all)
-  const choices = [...new Set(host.state.trackers.flatMap((tracker) => [tracker.kind, tracker.target.type]))]
-  for (const choice of choices) {
-    const filter = button(choice[0].toUpperCase() + choice.slice(1), 'lp-chip')
-    filter.dataset.filter = choice
-    filters.appendChild(filter)
-  }
+  filters.setAttribute('role', 'group')
+  filters.setAttribute('aria-label', 'Filter by tracker type or target')
   const applyFilter = (choice = '') => {
     for (const card of content.querySelectorAll<HTMLElement>('.lp-tracker-card')) {
       card.hidden = Boolean(choice && card.dataset.kind !== choice && card.dataset.target !== choice)
     }
-    for (const chip of filters.querySelectorAll<HTMLButtonElement>('.lp-chip')) chip.setAttribute('aria-pressed', String((chip.dataset.filter || '') === choice))
+    for (const chip of filters.querySelectorAll('button')) chip.setAttribute('aria-pressed', String(chip.dataset.filter === choice))
   }
-  all.addEventListener('click', () => applyFilter())
-  for (const filter of filters.querySelectorAll<HTMLButtonElement>('[data-filter]')) filter.addEventListener('click', () => applyFilter(filter.dataset.filter))
-  content.appendChild(filters)
+  if (host.state.trackers.length) {
+    const kinds = new Set(host.state.trackers.map(t => t.kind))
+    const targets = new Set(host.state.trackers.map(t => t.target.type))
+    for (const choice of ['', ...kinds, ...targets]) {
+      const filter = button(choice ? choice[0].toUpperCase() + choice.slice(1) : 'All', 'lp-tracker-filter')
+      filter.dataset.filter = choice
+      filter.setAttribute('aria-pressed', String(!choice))
+      filter.addEventListener('click', () => applyFilter(choice))
+      filters.appendChild(filter)
+    }
+    content.appendChild(filters)
+  }
   for (const tracker of host.state.trackers) {
     const card = trackerDisplay(tracker, host.state)
     card.dataset.clickable = 'true'
@@ -94,8 +98,10 @@ function dashboard(host: TrackerViewHost): HTMLDivElement {
     content.appendChild(card)
   }
   if (!host.state.trackers.length) {
-    const empty = el('div', 'lp-empty')
-    empty.appendChild(el('p', 'lp-copy', 'Add Health, Trust, Hunger, Ammo, a roleplay countdown, a state, or a blank custom tracker.'))
+    const empty = el('div', 'lp-tracker-empty')
+    const add = button('Add new tracker', 'lp-tracker-primary')
+    add.addEventListener('click', () => host.select('__templates', 'config'))
+    empty.append(el('h2', '', 'No trackers yet'), el('p', '', 'Track health, trust, time or a custom value for this roleplay.'), add)
     content.appendChild(empty)
   }
   const live = host.state.trackers.filter(trackerUsesRealClock)

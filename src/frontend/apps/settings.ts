@@ -117,7 +117,18 @@ function themeColorControls(palette: PhonePalette, update: (key: keyof PhonePale
   const body = el('div', 'lp-palette-sections')
   const bezel = control('Bezel', 'bezel')
   bezel.classList.add('lp-palette-bezel')
-  body.append(bezel)
+  const finishes = el('div', 'lp-bezel-finishes')
+  finishes.setAttribute('role', 'group'); finishes.setAttribute('aria-label', 'Bezel finishes')
+  for (const [name, value] of [['Natural', '#b9b5ad'], ['Graphite', '#545764'], ['Blue', '#6e8cab'], ['Lilac', '#b2a1cf']]) {
+    const finish = button('', 'lp-finish')
+    finish.dataset.finish = value
+    finish.setAttribute('aria-label', `${name} titanium`); finish.title = `${name} titanium`
+    finish.style.setProperty('--lp-finish', value)
+    finish.setAttribute('aria-pressed', String(value === palette.bezel))
+    finish.addEventListener('click', () => update('bezel', value))
+    finishes.append(finish)
+  }
+  body.append(bezel, finishes)
   const groups: Array<[string, Array<[string, keyof PhonePalette, string]>]> = [
     ['Interface', [['Background', 'background', 'UI background'], ['Surface', 'surface', 'UI surface'], ['Text', 'text', 'UI text']]],
     ['Home', [['Top', 'wallpaperPrimary', 'Home top'], ['Bottom', 'wallpaperSecondary', 'Home bottom']]],
@@ -135,7 +146,10 @@ function themeColorControls(palette: PhonePalette, update: (key: keyof PhonePale
   advanced.classList.add('lp-palette-disclosure')
   return {
     accent, advanced,
-    sync(next: PhonePalette) { for (const [key, input] of inputs) input.value = next[key] },
+    sync(next: PhonePalette) {
+      for (const [key, input] of inputs) input.value = next[key]
+      for (const finish of finishes.querySelectorAll('button')) finish.setAttribute('aria-pressed', String(finish.dataset.finish === next.bezel))
+    },
   }
 }
 
@@ -235,14 +249,14 @@ function appearance(host: SettingsViewHost): HTMLDivElement {
   const apply = button('Apply custom CSS', 'lp-button'); apply.addEventListener('click', () => commit((next) => { next.customCss = css.value }))
   custom.append(css, apply)
   const preview = el('div', 'lp-theme-live')
-  preview.style.background = settings.colors.background; preview.style.color = settings.colors.text
-  preview.append(el('strong', 'lp-theme-preview-header', 'Alex'), el('span', 'lp-copy', 'Messages · Online'))
+  preview.append(el('strong', 'lp-theme-preview-header', 'Messages preview'))
   const incoming = el('span', 'lp-theme-preview-incoming', 'Coffee after work?'); preview.append(incoming)
   const sample = el('span', 'lp-message-surface', 'See you soon.'); sample.style.background = outgoingSurface(settings.colors.accent); sample.style.color = '#fff'
   preview.append(sample)
   const updatePreview = () => {
     preview.style.background = settings.colors.background
     preview.style.color = settings.colors.text
+    preview.style.setProperty('--lp-preview-finish', settings.colors.bezel)
     sample.style.background = outgoingSurface(settings.colors.accent)
     incoming.style.background = settings.colors.surface
     paletteControls.sync(settings.colors)
@@ -250,6 +264,7 @@ function appearance(host: SettingsViewHost): HTMLDivElement {
     themeRow.querySelector<HTMLButtonElement>('button[title="custom"]')?.style.setProperty('--theme-color', settings.colors.accent)
   }
   const iconPacks=button('Icon packs','lp-button');iconPacks.dataset.iconPackLauncher='true';iconPacks.onclick=()=>host.chooseIconPack?.()
+  updatePreview()
   content.append(preview, themes, paletteControls.accent, paletteControls.advanced, iconPacks, wallpapers, scaleCard, motion, scrolling, disclosure('Custom CSS', custom)); return page
 }
 

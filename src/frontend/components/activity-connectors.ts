@@ -1,6 +1,9 @@
 import type { PocketActivity } from '../../types.js'
 import type { ActivityRenderOptions } from '../activity.js'
 import { isolatedActivity } from './activity-shadow.js'
+import { applyFrameTokens, renderInlineVoiceNode } from './inline-primitives.js'
+
+const rendered = new WeakMap<Element, string>()
 
 export interface ActivityConnectorEntry {
   host: Element
@@ -33,13 +36,13 @@ export function refreshActivityConnectors(entries: ActivityConnectorEntry[], ope
     for (const item of group) { visited.add(item.host); item.host.setAttribute('data-pocket-connector', 'true') }
     const cache = JSON.stringify(group.map(item => [item.activity, item.options, item.owner]))
     leader.host.removeAttribute('hidden')
-    if (leader.host.getAttribute('data-pocket-connector-render') !== cache) {
+    if (rendered.get(leader.host) !== cache || !leader.host.childElementCount) {
       leader.host.replaceChildren(isolatedActivity(connector(group, open)))
-      leader.host.setAttribute('data-pocket-connector-render', cache)
+      rendered.set(leader.host, cache)
     }
     for (const item of group.slice(1)) {
       item.host.replaceChildren(); item.host.setAttribute('hidden', '')
-      item.host.removeAttribute('data-pocket-connector-render')
+      rendered.delete(item.host)
     }
   }
 }
@@ -61,28 +64,32 @@ function connector(group: ActivityConnectorEntry[], open: (activity: PocketActiv
   const first = group[0]
   const frame = document.createElement('div')
   frame.className = 'pocket-inline-frame'; frame.dataset.pocketUi = 'true'; frame.dataset.appearance = 'connector'
-  for (const [token, value] of [['accent', first.options.accent], ['text', first.options.textColor], ['surface', first.options.surfaceColor]]) {
-    if (value) frame.style.setProperty(`--pocket-inline-${token}`, value)
-  }
+  applyFrameTokens(frame, first.options)
   const section = document.createElement('section'); section.className = 'pocket-connector'
   const heading = document.createElement('button'); heading.type = 'button'; heading.className = 'pocket-connector-heading'
   heading.textContent = first.activity.presentation?.conversationTitle || first.activity.title || 'Messages'
   heading.setAttribute('aria-label', `Open ${heading.textContent} in Pocket`)
   heading.addEventListener('click', () => open(group.at(-1)!.activity))
   section.append(heading)
-  for (const { activity } of group) {
+  for (const { activity, options } of group) {
     const batch = activity.presentation?.batchMessages
-    const messages = batch?.length ? batch : [{ senderName: activity.presentation?.senderName || activity.title, senderActorId: activity.presentation?.senderActorId, direction: activity.presentation?.kind === 'sent' ? 'sent' : 'received', text: activity.summary || '', messageId: '' }]
+    const messages = batch?.length ? batch : [{
+      senderName: activity.presentation?.senderName || activity.title, senderActorId: activity.presentation?.senderActorId,
+      direction: activity.presentation?.kind === 'sent' ? 'sent' : 'received', text: activity.summary || '',
+      messageId: '', format: activity.presentation?.format,
+    }]
     for (const message of messages) {
       const row = document.createElement('button'); row.type = 'button'; row.className = 'pocket-connector-row'
       row.dataset.direction = message.direction; row.dataset.pocketConnectorActivity = activity.id
       const sender = document.createElement('span'); sender.className = 'pocket-connector-sender'
       sender.textContent = activity.kind === 'call' ? 'Call' : message.senderName
-      const body = document.createElement('span'); body.className = 'pocket-connector-copy'; body.textContent = message.text
+      const voice = message.format === 'voice' && activity.kind === 'message'
+      const body = document.createElement('span'); body.className = 'pocket-connector-copy'; body.textContent = voice ? 'Voice message' : message.text
       row.append(sender, body)
       row.setAttribute('aria-label', `Open ${message.senderName}'s ${activity.kind === 'call' ? 'call' : 'message'} in Pocket`)
       row.addEventListener('click', () => open(message.messageId && activity.route.app === 'messages' ? { ...activity, route: { ...activity.route, messageId: message.messageId } } : activity))
       section.append(row)
+      if (voice) section.append(renderInlineVoiceNode(message, options.renderInlineVoice))
     }
   }
   frame.append(section)

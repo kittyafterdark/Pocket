@@ -33,7 +33,7 @@ function clockInfo(state: PhoneState, snapshot: PocketRoleplayClockSnapshot | un
 function currentClock(state: PhoneState): StoryClock {
   return clockInfo(state, { roleplayNow: state.roleplayNow, source: state.roleplayClockSource || 'legacy', precision: state.roleplayClockPrecision || 'unknown', label: state.roleplayClockLabel || '' })
 }
-function messageClock(state: PhoneState, message: PhoneMessage): StoryClock {
+export function messageClock(state: PhoneState, message: PhoneMessage): StoryClock {
   if (message.storyClock) return clockInfo(state, normalizeMessageStoryClock(message.storyClock))
   if (message.origin) {
     const snapshot = [...(state.candidateClocks || [])].reverse().find(clock => clock.hostMessageId === message.origin!.hostMessageId && clock.swipeId === message.origin!.swipeId)

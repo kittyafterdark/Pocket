@@ -37,6 +37,27 @@ test('interrupted replies survive reload, retry in place, and never become ficti
   } finally { host.api.generate.quiet = original; await host.api.userStorage.setJson(PREFERENCES_PATH, saved) }
 })
 
+test('pins and hearts survive reload without changing the thread or granting writes to inspected devices', async () => {
+  const context = scope('marks')
+  const initial = (await send('get_state', context)).state
+  const conversationId = initial.conversations[0].id, deviceOwnerActorId = initial.pocketPersonaActorId
+  const posted = await send('action', { ...context, action: 'message', payload: { conversationId, text: 'Remember this.', sender: 'persona' } })
+  const original = posted.state.conversations[0].messages.at(-1)
+  const pin = { ...context, deviceOwnerActorId, conversationId, mark: 'pin', enabled: true }
+  const heart = { ...pin, mark: 'love', messageId: original.id }
+  expect((await send('message_mark', { ...pin, deviceOwnerActorId: initial.contacts[0].id })).error).toBeDefined()
+  expect((await send('message_mark', { ...heart, messageId: 'missing' })).error).toBeDefined()
+  await send('message_mark', pin); await send('message_mark', heart)
+  const reloaded = (await send('get_state', context)).state.conversations[0]
+  expect(reloaded.pinnedByActorId).toBe(deviceOwnerActorId)
+  expect(reloaded.messages.at(-1).lovedByActorId).toBe(deviceOwnerActorId)
+  expect(reloaded.messages.at(-1).text).toBe('Remember this.')
+  expect(reloaded.updatedAt).toBe(posted.state.conversations[0].updatedAt)
+  await send('message_mark', { ...heart, enabled: false }); await send('message_mark', { ...pin, enabled: false })
+  const cleared = (await send('get_state', context)).state.conversations[0]
+  expect(cleared.pinnedByActorId).toBeUndefined(); expect(cleared.messages.at(-1).lovedByActorId).toBeUndefined()
+})
+
 test('whole-chat deletion stays deleted after reload and preserves Contacts and other chats', async () => {
   const context = scope('deletion'), initial = await send('get_state', context), activeId = initial.state.conversations[0].id
   await send('save_contact', { ...context, contact: { name: 'Fern Vale' } })

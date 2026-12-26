@@ -1,4 +1,5 @@
 import REDESIGN from './pocket-inline-redesign.css' with { type: 'text' }
+import { handsetFrame } from './handset-frame.js'
 
 // Kept in their original cascade order for global compatibility and isolated roots.
 export const INLINE_BASE_STYLES = `
@@ -12,7 +13,7 @@ export const INLINE_BASE_STYLES = `
   .pocket-receipt { appearance:none; width:100%; min-height:30px; padding:4px 7px; border:0; border-radius:9px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:7px; background:color-mix(in srgb,var(--lumiverse-fill,#17151d) 75%,transparent); color:var(--lumiverse-text,#f7f5ff); font:inherit; text-align:left; opacity:.72; }
   button.pocket-receipt { cursor:pointer; }
   button.pocket-receipt:hover { opacity:1; background:color-mix(in srgb,var(--lumiverse-primary,#8b7dff) 9%,var(--lumiverse-fill,#17151d)); }
-  button.pocket-receipt:focus-visible,.pocket-inline-artifact:focus-visible { outline:3px solid color-mix(in srgb,var(--lumiverse-primary,#8b7dff) 55%,white); outline-offset:2px; }
+  button.pocket-receipt:focus-visible { outline:3px solid color-mix(in srgb,var(--lumiverse-primary,#8b7dff) 55%,white); outline-offset:2px; }
   .pocket-receipt-kind { padding:2px 5px; border-radius:7px; background:color-mix(in srgb,var(--lumiverse-primary,#8b7dff) 12%,transparent); font-size:8px; font-weight:800; }
   .pocket-receipt-copy { min-width:0; display:flex; align-items:baseline; gap:6px; }
   .pocket-receipt-copy strong,.pocket-receipt-copy span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -31,7 +32,7 @@ export const INLINE_FINISH_STYLES = `
   .pocket-receipt-details { margin:0 2px; font-size:9px; opacity:.42; order:3; }
   .pocket-receipt-details summary { width:max-content; cursor:pointer; }
   .pocket-receipt-details > span { display:block; margin-top:3px; max-width:460px; line-height:1.35; }
-@media (prefers-reduced-motion:reduce) { .pocket-inline-artifact { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 ${REDESIGN}
+${handsetFrame('.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device')}
 `
 export const INLINE_STYLES = INLINE_BASE_STYLES + INLINE_FINISH_STYLES

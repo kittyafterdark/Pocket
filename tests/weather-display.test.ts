@@ -48,5 +48,14 @@ test('weather glyphs and outlook expose semantic hooks without interactive fake 
     expect(panel.querySelector('.lp-weather-day[data-condition="snow"]')).not.toBeNull()
     expect(panel.querySelectorAll('button').length).toBe(0)
     expect(panel.querySelector('.lp-weather-day-range')?.getAttribute('aria-label')).toContain('Low')
+    const storm = panel.querySelector<HTMLDetailsElement>('details[data-condition="storm"]')!
+    const summary = storm.querySelector('summary')!
+    expect(summary.getAttribute('aria-label')).toContain('Thunderstorms')
+    summary.click()
+    expect(storm.open).toBe(true)
+    expect(storm.textContent).toContain('Storms build late in the day.')
+    expect(panel.querySelector('details[data-condition="rain"]')?.hasAttribute('open')).toBe(false)
+    summary.click()
+    expect(storm.open).toBe(false)
   } finally { globalThis.document = previous; dom.window.close() }
 })

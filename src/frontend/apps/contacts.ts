@@ -1,12 +1,12 @@
 import type { PhoneCapabilities, PhoneState, PocketContact, PocketContactDraft, PocketContactSourceOption, PocketNpcBankEntry, PocketOperationProgress, PocketRoute, PocketContactGroup } from '../../types.js'
 import { renderContactGroups } from './contact-groups.js'
-import { renderContactDirectory, renderContactImport, type ContactBrowserSession } from './contacts-browser.js'
+import { contactFace, contactInitials, face, renderContactDirectory, renderContactImport, type ContactBrowserSession } from './contacts-browser.js'
 import type { IdentityProfile } from '../../domain/identity-profiles.js'
 import { identityProfileControls } from '../components/identity-profiles.js'
-import { contactAccent, contactAvatar } from '../../domain/contacts.js'
+import { pocketIcon } from '../components/pocket-icons.js'
 import { button, el, formatDate } from '../shared.js'
 import type { PageAction } from '../shared.js'
-import { actionGroup, controlRow, disclosure, fieldBlock, identityBlock, sectionBlock } from '../components/ui.js'
+import { actionGroup, controlRow, disclosure, fieldBlock, sectionBlock } from '../components/ui.js'
 
 type Page = { page: HTMLDivElement; content: HTMLDivElement }
 export type ContactView = NonNullable<Extract<PocketRoute, { app: 'contacts' }>['view']>
@@ -49,13 +49,10 @@ export interface ContactsViewHost {
   showError(message: string): void
 }
 
-function avatar(contact: PocketContact): HTMLDivElement {
-  const node = el('div', 'lp-avatar', contact.name.slice(0, 1).toUpperCase())
-  node.style.setProperty('--contact-accent', contactAccent(contact))
-  if (contactAvatar(contact)) {
-      const image = el('img'); image.src = contactAvatar(contact); image.alt = ''; image.style.objectPosition = `${contact.avatarFocus?.x ?? 50}% ${contact.avatarFocus?.y ?? 50}%`; node.replaceChildren(image)
-  }
-  return node
+function formGroup(...fields: HTMLElement[]) {
+  const group = el('div', 'lp-contact-fields')
+  group.append(...fields)
+  return group
 }
 
 function draftPayload(draft: PocketContactDraft): Record<string, unknown> {
@@ -72,7 +69,7 @@ function draftPayload(draft: PocketContactDraft): Record<string, unknown> {
 function contactEditor(host: ContactsViewHost, contact: PocketContact | null, draft: PocketContactDraft | null = null): HTMLDivElement {
   let saveContact = () => {}
   const { page, content } = host.page(contact ? 'Contact Settings' : draft ? 'Edit Draft' : 'New Contact', contact?.source.kind || (draft ? 'Generated preview · unsaved' : 'Pocket NPC'), { label: 'Save', callback: () => saveContact() })
-  page.classList.add('lp-contact-create')
+  page.classList.add('lp-contacts', 'lp-contact-create')
   const name = el('input', 'lp-input'); name.placeholder = 'Name'; name.value = contact?.name || draft?.name || ''
   const role = el('input', 'lp-input'); role.placeholder = 'Role'; role.value = contact?.role || draft?.role || ''
   const description = el('textarea', 'lp-textarea'); description.placeholder = 'Compact profile — stable identity, role, relationship'; description.maxLength = 500; description.value = contact?.identityBrief || contact?.description || draft?.identityBrief || ''
@@ -114,13 +111,22 @@ function contactEditor(host: ContactsViewHost, contact: PocketContact | null, dr
   const fragmentHead = el('span', 'lp-row-between'); fragmentHead.append(el('strong', '', 'Texting style'), fragmentValue)
   const fragmentEnds = el('span', 'lp-range-ends'); fragmentEnds.append(el('span', '', 'Compact'), el('span', '', 'Bursty'))
   const fragmentRow = el('label', 'lp-style-control'); fragmentRow.append(fragmentHead, fragmentation, fragmentEnds)
-  let photoCard: HTMLElement | null = null
+  const photoCard = el('div', 'lp-contact-photo-editor')
+  const portrait = contact ? contactFace(contact) : face(name.value, draft?.avatarUrl, accent.value, draft?.avatarFocus)
+  photoCard.append(portrait)
+  const preview = () => {
+    if (!portrait.querySelector('img')) portrait.textContent = contactInitials(name.value)
+    portrait.style.setProperty('--person-color', colorMode.value === 'source' && contact?.sourceAccent || accent.value)
+  }
+  for (const control of [name, accent, colorMode]) control.addEventListener('input', preview)
+  // The host restores saved form values synchronously after building the page.
+  queueMicrotask(() => {
+    if (!page.isConnected) return
+    preview()
+    talkValue.textContent = `${talkativeness.value}%`
+    fragmentValue.textContent = `${fragmentation.value}%`
+  })
   if (contact) {
-    const { section, body } = sectionBlock(
-      'Contact photo',
-      contact.sourceAvatarUrl ? 'Uses the linked source image unless you choose a Pocket override.' : 'Choose any Pocket/Lumiverse gallery image as a local override.',
-      'lp-card lp-contact-photo-editor',
-    )
     const actions = actionGroup()
     const choosePhoto = button('Choose from Gallery', 'lp-button lp-button-quiet')
     choosePhoto.addEventListener('click', () => host.choosePhoto(contact.id))
@@ -135,11 +141,10 @@ function contactEditor(host: ContactsViewHost, contact: PocketContact | null, dr
       sourcePhoto.addEventListener('click', () => host.useSourcePhoto(contact.id))
       actions.appendChild(sourcePhoto)
     }
-    body.append(avatar(contact), actions)
-    photoCard = section
+    photoCard.append(actions)
   }
   saveContact = () => {
-    if (!name.value.trim()) { host.showError('A contact needs a name.'); return }
+    if (!name.value.trim()) { name.focus(); host.showError('A contact needs a name.'); return }
     host.send('lumiphone:save_contact', { contact: {
       id: contact?.id, name: name.value.trim(), role: role.value.trim(), identityBrief: description.value.trim(), description: description.value.trim(),
       phoneProfile: {
@@ -161,25 +166,19 @@ function contactEditor(host: ContactsViewHost, contact: PocketContact | null, dr
       source: contact?.source || (draft ? { kind: 'npc', origin: 'generated', description: description.value.trim() } : { kind: 'npc', origin: 'manual', description: description.value.trim() }),
     } })
   }
-  if (photoCard) content.appendChild(photoCard)
   content.append(
-    fieldBlock('Name', name),
-    fieldBlock('Role', role),
-    fieldBlock('Compact profile', description, 'Stable identity, role, and relationship summary.'),
-    fieldBlock('Personality', personality, 'Stable social and temperamental traits that shape conversation.'),
-    fieldBlock('Minimal appearance', appearance, 'Only recognizable details worth occasional reference in texts.'),
-    fieldBlock('Texting quirks', textingStyle, 'Casing, punctuation, slang/register, dialect when established, emoji or kaomoji habits, abbreviations, and message rhythm.'),
-    fieldBlock('Current scene note', sceneNote, 'Temporary state, objective, or reason they are here.'),
-    colorRow, colorModeLabel, relationshipLabel, talkRow, fragmentRow,
-    sceneRow, pinRow, relevantRow, remoteRow, ambientHereRow,
+    photoCard,
+    formGroup(fieldBlock('Name', name), fieldBlock('Role', role), fieldBlock('Compact profile', description), relationshipLabel),
+    disclosure('Phone voice & appearance', formGroup(
+      fieldBlock('Personality', personality), fieldBlock('Minimal appearance', appearance),
+      fieldBlock('Texting quirks', textingStyle), talkRow, fragmentRow,
+    )),
+    disclosure('Scene & context', formGroup(sceneRow, fieldBlock('Current scene note', sceneNote), pinRow, relevantRow)),
+    disclosure('Messaging permissions', formGroup(remoteRow, ambientHereRow)),
+    disclosure('Contact color', formGroup(colorRow, colorModeLabel)),
   )
   if (contact) {
     if (contact.source.kind === 'character') content.append(identityProfileControls(host.identityProfiles || [], 'character', contact.id, host.send, () => ({ name: name.value, role: role.value, identityBrief: description.value, phoneProfile: { personality: personality.value, appearance: appearance.value, textingStyle: textingStyle.value } })))
-    if (contact.avatarOverrideUrl && contact.sourceAvatarUrl) {
-      const sourcePhoto = button('Use source photo', 'lp-button lp-button-quiet')
-      sourcePhoto.addEventListener('click', () => host.send('lumiphone:set_contact_photo', { contactId: contact.id, useSource: true }))
-      content.appendChild(sourcePhoto)
-    }
     const remove = button('Delete contact', 'lp-button lp-button-danger')
     remove.addEventListener('click', () => { host.send('lumiphone:delete', { kind: 'contact', id: contact.id }); host.select('', 'list') })
     content.appendChild(remove)
@@ -195,7 +194,7 @@ function quickGenerateView(host: ContactsViewHost): HTMLDivElement {
   const active=[...host.operations.values()].find(entry=>entry.task==='npc-contact'&&!['complete','error'].includes(entry.phase))
   const draft=host.npcDraft
   const {page,content}=host.page(draft?'Review contact':'Quick Generate',active?'Writing profile…':draft?'Unsaved profile':'Make someone for this story')
-  page.classList.add('lp-npc-review')
+  page.classList.add('lp-contacts', 'lp-npc-review')
   if(draft){
     if(draft.avatarUrl){const image=el('img','lp-npc-review-photo');image.src=draft.avatarUrl;image.alt=`${draft.name} portrait`;image.style.objectPosition=`${draft.avatarFocus?.x??50}% ${draft.avatarFocus?.y??50}%`;content.append(image)}
     else {const placeholder=el('div','lp-npc-review-placeholder',draft.name.slice(0,1));placeholder.setAttribute('aria-hidden','true');content.append(placeholder)}
@@ -237,54 +236,71 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
   if (host.selectedView === 'new') return contactEditor(host, null)
   if (contact && host.selectedView === 'config') return contactEditor(host, contact)
   if (contact && host.selectedView === 'detail') {
-    const { page, content } = host.page(contact.name, contact.role, { label: 'Edit', callback: () => host.select(contact.id, 'config') })
-    const hero = el('div', 'lp-card lp-contact-detail')
-    hero.append(avatar(contact), identityBlock({ name: contact.name, description: contact.identityBrief || contact.description || 'No compact identity brief.', prominent: true, centered: true }))
-    if (contact.sceneNote) hero.append(el('p', 'lp-scene-note', contact.sceneNote))
+    const { page, content } = host.page('Contact', '', { label: 'Edit', callback: () => host.select(contact.id, 'config') })
+    page.classList.add('lp-contacts', 'lp-contact-profile')
+    const hero = el('div', 'lp-contact-detail')
+    hero.append(contactFace(contact), el('h2', '', contact.name))
+    if (contact.role) hero.append(el('p', 'lp-copy', contact.role))
+    const actions = actionGroup('lp-contact-shortcuts')
+    const message = button('Message', 'lp-button lp-button-primary')
+    message.prepend(pocketIcon('message'))
+    message.onclick = () => host.openDirect(contact.id)
+    const photo = button('Photo', 'lp-button lp-button-quiet')
+    photo.title = 'Choose from Gallery'
+    photo.setAttribute('aria-label', 'Photo: Choose from Gallery')
+    photo.prepend(pocketIcon('plus'))
+    photo.onclick = () => host.choosePhoto(contact.id)
+    actions.append(message, photo)
+    if (contact.avatarOverrideUrl && contact.sourceAvatarUrl) {
+      const sourcePhoto = button('Use source photo', 'lp-button lp-button-quiet')
+      sourcePhoto.onclick = () => host.useSourcePhoto(contact.id)
+      actions.append(sourcePhoto)
+    }
+    const info = el('section', 'lp-bank-info')
+    info.append(el('h3', '', 'About'), el('p', '', contact.identityBrief || contact.description || 'No compact identity brief.'))
+    content.append(hero, actions, info)
     const phoneProfile = contact.phoneProfile
     if (phoneProfile && (phoneProfile.personality || phoneProfile.appearance || phoneProfile.textingStyle)) {
-      const profileCard = el('div', 'lp-card lp-contact-phone-profile')
-      profileCard.appendChild(el('div', 'lp-eyebrow', 'Phone profile'))
+      const profileCard = el('div', 'lp-contact-phone-profile')
       if (phoneProfile.personality) profileCard.appendChild(el('p', 'lp-copy', `Personality: ${phoneProfile.personality}`))
       if (phoneProfile.appearance) profileCard.appendChild(el('p', 'lp-copy', `Appearance: ${phoneProfile.appearance}`))
       if (phoneProfile.textingStyle) profileCard.appendChild(el('p', 'lp-copy', `Texting: ${phoneProfile.textingStyle}`))
       content.appendChild(disclosure('Phone voice & appearance', profileCard))
     }
     const source = contact.source.kind === 'character' ? 'Linked Character' : contact.source.kind === 'council' ? 'Linked Council member' : `Pocket NPC · ${contact.source.origin}`
-    hero.append(el('span', 'lp-eyebrow', `${source} · ${contact.relationship === 'close' ? 'Close connection' : 'Background actor'}`))
+    info.append(el('small', 'lp-copy', `${source} · ${contact.relationship === 'close' ? 'Close connection' : 'Background actor'}`))
     const profileMode = el('select', 'lp-select')
     for (const [value, label] of [['default', 'Use Context setting'], ['compact', 'Compact profile'], ['full', 'Full profile']]) { const option = el('option', '', label); option.value = value; profileMode.append(option) }
     profileMode.value = contact.contextPolicy.profileMode || 'default'
     profileMode.onchange = () => host.send('lumiphone:set_contact_profile_mode', {contactId:contact.id, mode:profileMode.value})
-    content.append(fieldBlock('Profile used for replies', profileMode))
-    const presence = el('div', 'lp-card')
-    presence.append(
-      el('div', 'lp-title', contact.presence.inScene ? 'Here now' : 'Not in current scene'),
-      el('p', 'lp-copy', `${contact.contextPolicy.pinned ? 'Pinned to model context' : 'Included only while in scene'}${contact.presence.lastSceneAt ? ` · last scene ${formatDate(contact.presence.lastSceneAt)}` : ''}`),
-      el('p', 'lp-copy', `${contact.generationPolicy.relevant ? 'Generation-relevant' : 'Excluded from Pocket generation'} · ${contact.messagingPolicy.remoteEligible ? 'Remote-message eligible' : 'No remote messages'}${contact.messagingPolicy.allowAmbientInScene ? ' · ambient override while here' : ''}`),
-    )
-    const presenceControls = el('div', 'lp-row')
+    const presence = el('div', 'lp-card lp-contact-presence')
+    presence.append(el('div', 'lp-title', contact.presence.inScene ? 'Here now' : 'Not in current scene'))
+    if (contact.sceneNote) presence.append(el('p', 'lp-copy', contact.sceneNote))
+    const presenceControls = el('div', 'lp-directory-pills')
     presenceControls.setAttribute('role', 'group')
     presenceControls.setAttribute('aria-label', 'Current scene presence')
     for (const [label, inScene] of [['Here', true], ['Away', false]] as const) {
-      const choice = button(label, 'lp-button lp-button-quiet')
+      const choice = button(label, 'lp-directory-pill')
       choice.setAttribute('aria-pressed', String(contact.presence.inScene === inScene))
       choice.disabled = contact.presence.inScene === inScene
       choice.addEventListener('click', () => host.send('lumiphone:set_presence', { contactId: contact.id, inScene }))
       presenceControls.appendChild(choice)
     }
-    presence.append(presenceControls)
+    presence.append(presenceControls, el('p', 'lp-copy', 'Story updates can change this location.'))
     if (host.state.chatId.startsWith('_freeform_')) {
       presence.append(el('p', 'lp-copy', 'Ambient chats are session-bound in Freeform. Use Settings → Freeform to enroll or silence this whole session.'))
     } else {
       const ambient = el('input'); ambient.type = 'checkbox'; ambient.checked = contact.messagingPolicy.ambientEnabled === true
       ambient.addEventListener('change', () => host.send('lumiphone:set_ambient_contact', { contactId: contact.id, enabled: ambient.checked }))
-      presence.append(controlRow('Ambient chats', ambient), el('p', 'lp-copy', 'Let this profile independently start DMs and scheduled notifications for this Pocket conversation. Other contacts stay out unless you enable them too.'))
+      presence.append(controlRow('Ambient chats', ambient, 'Let this contact start DMs and scheduled notifications in this conversation.'))
     }
-    presence.append(el('p', 'lp-copy', 'Correct their location now. Later story updates can change it.'))
-    const message = button('Message')
-    message.addEventListener('click', () => host.openDirect(contact.id))
-    content.prepend(hero); content.append(presence)
+    info.after(presence)
+    const context = formGroup(
+      fieldBlock('Profile used for replies', profileMode),
+      el('p', 'lp-copy', `${contact.contextPolicy.pinned ? 'Pinned to model context' : 'Included only while in scene'}${contact.presence.lastSceneAt ? ` · last scene ${formatDate(contact.presence.lastSceneAt)}` : ''}`),
+      el('p', 'lp-copy', `${contact.generationPolicy.relevant ? 'Generation-relevant' : 'Excluded from Pocket generation'} · ${contact.messagingPolicy.remoteEligible ? 'Remote-message eligible' : 'No remote messages'}${contact.messagingPolicy.allowAmbientInScene ? ' · ambient override while here' : ''}`),
+    )
+    content.append(context)
     if (contact.source.kind === 'npc') {
       const bankId = contact.source.bankId
       const bankEntry = bankId ? host.npcBank.find((entry) => entry.id === bankId) || null : null
@@ -309,7 +325,6 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
         const progressMessage = el('strong', '', profileOperation.message); progressMessage.dataset.operationMessage = 'true'; progress.append(el('span', 'lp-indeterminate'), progressMessage); content.appendChild(progress)
       }
     }
-    content.append(message)
     return page
   }
 

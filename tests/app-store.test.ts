@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { JSDOM } from 'jsdom'
 import { defaultLauncherLayout, setPocketAppInstalled } from '../src/domain/launcher.js'
-import { renderAppStore, updateAppStore, type AppStoreSession } from '../src/frontend/apps/app-store.js'
+import { backAppStore, renderAppStore, updateAppStore, type AppStoreSession } from '../src/frontend/apps/app-store.js'
 
 function fixture(removed = false, ui: AppStoreSession = {}) {
   const dom = new JSDOM('<body></body>'), previous = globalThis.document
@@ -17,6 +17,22 @@ function fixture(removed = false, ui: AppStoreSession = {}) {
   }
   return { dom, ui, view, actions, control, close() { dom.window.close(); globalThis.document = previous } }
 }
+
+test('the installed-app sheet and detail view unwind without losing a filtered catalog', () => {
+  const f = fixture(false, { query: 'notes' })
+  try {
+    f.control('Manage installed apps').click()
+    const panel = f.view.querySelector('[role=dialog]')!
+    const notes = [...panel.querySelectorAll('button')].find(b => b.textContent === 'Notes')!
+    notes.click()
+    expect(f.view.querySelector('.lp-store-detail h2')?.textContent).toBe('Notes')
+    f.view.querySelector<HTMLButtonElement>('.lp-store-detail .lp-store-get')!.click()
+    expect(f.actions).toEqual([['open','notes']])
+    expect(backAppStore(f.view)).toBe(true)
+    expect(f.view.querySelector('input')?.value).toBe('notes')
+    expect(backAppStore(f.view)).toBe(false)
+  } finally { f.close() }
+})
 
 test('store offers real app actions and keeps system apps available', () => {
   const f = fixture(true)

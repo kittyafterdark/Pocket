@@ -375,6 +375,8 @@ export interface PocketCandidateClockSnapshot extends PocketRoleplayClockSnapsho
 }
 
 export interface PhoneMessage {
+  /** A local heart on the owner's phone, not a new in-story message. */
+  lovedByActorId?: string
   sharedCapture?:import('./domain/lumistry-sharing.js').LumistryCapture
   spotifyShare?:import('./domain/spotify-share.js').SpotifyShareAttachment
   datingPhoto?:import('./domain/lumistry-person.js').DatingPhotoAttachment
@@ -635,6 +637,7 @@ export interface PendingGroupBatch {
 }
 
 export interface PocketConversation {
+  pinnedByActorId?: string
   replyFailure?: { kind: 'length' | 'error'; message: string; requestId: string; speakerActorId?: string; retryMessageId?: string; createdAt: string }
 
   titleAliases?: string[]

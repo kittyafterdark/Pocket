@@ -1,4 +1,4 @@
-import type { PhoneTheme, PocketActivity, PocketRoute } from '../types.js'
+import type { PhoneNote, PhoneTheme, PocketActivity, PocketRoute } from '../types.js'
 import type { SpindleFrontendContext } from 'lumiverse-spindle-types'
 import { activityClock } from '../domain/activity-clock.js'
 import { callSummary } from '../domain/phone-events.js'
@@ -8,6 +8,11 @@ import { refreshActivityConnectors } from './components/activity-connectors.js'
 import { avatarColor } from './components/ui.js'
 import { pocketIcon } from './components/pocket-icons.js'
 import {
+  action,
+  inlineTile,
+  messageRow,
+  readingApp,
+  readingCopy,
   applyFrameTokens,
   appTile,
   el,
@@ -24,6 +29,15 @@ export interface ActivityRenderOptions {
   theme?: PhoneTheme
   clock?: ReturnType<typeof import('../domain/activity-clock.js').activityClock>
   accent?: string
+  bezel?: string
+  baseColor?: string
+  bubbleRadius?: number
+  bubblePadding?: number
+  uiScale?: number
+  recipientAvatarUrl?: string
+  iconBackground?: string
+  iconForeground?: string
+  note?: PhoneNote
   background?: string
   backgroundSize?: string
   backgroundPosition?: string
@@ -39,9 +53,7 @@ function frameArtifact(artifact: HTMLElement, activity: PocketActivity, options:
   const frame = el('div', 'pocket-inline-frame')
   frame.dataset.pocketUi = 'true'
   frame.dataset.appearance = options.appearance || 'cards'
-  frame.dataset.dir = 'strip'
-  frame.dataset.kind = activity.presentation?.kind || activity.kind
-  frame.dataset.reducedMotion = String(Boolean(options.reducedMotion))
+  frame.dataset.kind = readingApp(activity) || activity.presentation?.kind || activity.kind
   applyFrameTokens(frame, options)
   frame.append(artifact)
   return frame
@@ -89,141 +101,58 @@ function observedDeviceLine(activity: PocketActivity): string {
 function resolveClockText(activity: PocketActivity, options: ActivityRenderOptions): string {
   const clock = options.clock || activityClock(activity)
   if (clock.precision === 'exact' || clock.precision === 'approximate') return clock.time
-  return activity.presentation?.storyAt?.slice(11, 16) || ''
+  return ''
 }
 
-function sceneNav(options: {
-  title: string
-  subtitle: string
-  actionIcon: 'phone' | 'video'
-  asButton?: boolean
-  openAria: string
-  onOpen: () => void
-  avatarUrl?: string
-  groupSpeakers?: Array<{ name: string; url?: string }>
-}): HTMLElement {
-  const nav = options.asButton ? el('button', 'pk-app-nav pk-app-nav-button') : el('span', 'pk-app-nav')
-  if (options.asButton) {
-    ;(nav as HTMLButtonElement).type = 'button'
-    nav.setAttribute('aria-label', options.openAria)
-    nav.addEventListener('click', options.onOpen)
-  }
-
-  const back = el('span', 'pk-nav-btn')
-  back.append(pocketIcon('back'))
-
-  const identity = el('span', 'pk-nav-identity')
-  if (options.groupSpeakers && options.groupSpeakers.length >= 2) {
-    const stack = el('span', 'pk-group-stack')
-    stack.setAttribute('aria-hidden', 'true')
-    for (const speaker of options.groupSpeakers.slice(0, 2)) {
-      stack.append(portrait(speaker.name, 'pocket-inline-avatar', speaker.url))
-    }
-    identity.append(stack)
-  } else {
-    identity.append(portrait(options.title, 'pocket-inline-avatar', options.avatarUrl))
-  }
-
-  const titles = el('span', 'pk-nav-titles')
-  titles.append(
-    el('strong', 'pk-nav-name pocket-inline-transcript-title', options.title),
-    el('span', 'pk-nav-sub', options.subtitle),
-  )
-  identity.append(titles)
-
-  const right = el('span', 'pk-nav-btn is-action')
-  right.append(pocketIcon(options.actionIcon))
-  nav.append(back, identity, right)
-  return nav
+function sceneHeader(app: 'messages' | 'appstore' | 'notes', title: string, time: string, owner = ''): HTMLSpanElement {
+  const header = el('span', 'pk-card-head')
+  const name = el('strong', 'pocket-inline-transcript-title')
+  if (owner) name.append(owner)
+  if (app === 'messages' && owner) name.append(el('span', 'pk-sr-only', 'Messages'))
+  name.append(title)
+  header.append(inlineTile(app), name)
+  if (time) header.append(el('span', 'pk-card-clock', time))
+  header.append(pocketIcon('arrow'))
+  return header
 }
 
-function buildBatchArtifact(
-  activity: PocketActivity,
-  openRoute: (route: PocketRoute) => void,
-  options: ActivityRenderOptions,
-): HTMLElement | null {
+function buildReadingArtifact(activity: PocketActivity, openRoute: (route: PocketRoute) => void, options: ActivityRenderOptions): HTMLElement | null {
+  const app = readingApp(activity)
+  if (!app) return null
+  const title = app === 'notes' ? 'Notes' : 'App Store'
+  const card = action('pocket-inline-artifact', `Open ${activity.title} in ${title}`, () => openRoute(activity.route))
+  card.dataset.kind = app
+  card.append(sceneHeader(app, title, resolveClockText(activity, options)), readingCopy(activity, options, false))
+  return frameArtifact(card, activity, options)
+}
+
+function buildThreadArtifact(activity: PocketActivity, openRoute: (route: PocketRoute) => void, options: ActivityRenderOptions): HTMLElement | null {
   const presentation = activity.presentation
-  if (presentation?.kind !== 'batch' || !presentation.batchMessages?.length) return null
-
-  const visible = presentation.batchMessages
-  const hasVoice = visible.some((item) => item.format === 'voice')
-  const titleText = presentation.conversationTitle || activity.title || 'Group chat'
-  const openAria = `Open ${titleText} in Pocket`
-
-  const primary = hasVoice ? el('div', 'pocket-inline-artifact pocket-inline-chat-transcript') : el('button', 'pocket-inline-artifact pocket-inline-chat-transcript')
-  primary.dataset.kind = 'batch'
-  if (!hasVoice) {
-    ;(primary as HTMLButtonElement).type = 'button'
-    primary.setAttribute('aria-label', openAria)
-    primary.addEventListener('click', () => openRoute(activity.route))
-  } else {
-    primary.setAttribute('role', 'region')
-    primary.setAttribute('aria-label', titleText)
+  if (!presentation || presentation.call || (presentation.kind !== 'batch' && presentation.kind !== 'sent')) return null
+  const batch = presentation.kind === 'batch'
+  const visible = batch ? presentation.batchMessages || [] : []
+  if (batch && !visible.length) return null
+  const title = (batch ? presentation.conversationTitle : recipientLine(activity)) || activity.title || 'Messages'
+  const group = el('div', batch ? 'pocket-inline-batch pocket-inline-chat-transcript' : 'pk-sent-card')
+  const open = action('pk-card-open', `Open ${title} in Pocket`, () => openRoute(activity.route))
+  const time = resolveClockText(activity, options)
+  open.append(sceneHeader('messages', title, time))
+  if (!batch) open.append(el('span', 'pk-sr-only', 'Messages'))
+  const transcript = el('div', 'pocket-inline-transcript pk-thread-canvas')
+  group.classList.add('pocket-inline-artifact')
+  group.dataset.kind = presentation.kind
+  group.append(open, transcript)
+  if (!batch) {
+    transcript.append(messageRow({
+      senderName: presentation.senderName || 'You', senderActorId: presentation.senderActorId,
+      format: presentation.format, text: activity.summary || '', direction: 'sent',
+    }, undefined, activity.route, openRoute, options, false), el('span', 'pk-delivery-receipt', 'Delivered'))
   }
-
-  const speakers: Array<{ name: string; url?: string }> = []
-  const seenSpeakers = new Set<string>()
-  for (const item of visible) {
-    if (item.direction === 'sent') continue
-    const key = item.senderActorId || item.senderName
-    if (!seenSpeakers.has(key)) {
-      seenSpeakers.add(key)
-      speakers.push({ name: item.senderName, url: options.avatars?.[item.senderActorId || ''] })
-    }
-    if (speakers.length >= 2) break
-  }
-
-  primary.append(sceneNav({
-    title: titleText,
-    subtitle: `${visible.length} messages`,
-    actionIcon: 'video',
-    asButton: hasVoice,
-    openAria,
-    onOpen: () => openRoute(activity.route),
-    groupSpeakers: speakers,
-  }))
-
-  const transcript = el('span', 'pocket-inline-transcript pk-thread-canvas')
   for (const [index, item] of visible.entries()) {
-    const row = el('span', 'pocket-inline-transcript-row pk-msg-row')
-    row.dataset.direction = item.direction
-    const previous = visible[index - 1]
-    const cont = Boolean(previous && (previous.senderActorId || previous.senderName) === (item.senderActorId || item.senderName))
-    row.dataset.continuation = String(cont)
+    const row = messageRow(item, visible[index - 1], activity.route, openRoute, options, false)
     row.hidden = index >= 3
-
-    const isVoice = item.format === 'voice'
-    const isSent = item.direction === 'sent'
-    const content = el('span', 'pocket-inline-transcript-content pk-msg-col')
-    const bubble = el('span', `pocket-inline-transcript-bubble pk-bubble${isVoice ? ' is-voice' : ''}`)
-
-    if (isVoice) {
-      bubble.append(renderInlineVoiceNode({
-        text: item.text,
-        senderName: item.senderName,
-        senderActorId: item.senderActorId,
-      }, options.renderInlineVoice))
-    } else {
-      bubble.textContent = item.text
-    }
-
-    if (!isSent) {
-      const speakerColor = avatarColor(item.senderActorId || item.senderName)
-      row.style.setProperty('--speaker-accent', speakerColor)
-      const sender = el('strong', 'pocket-inline-transcript-sender pk-msg-sender', item.senderName)
-      content.append(sender, bubble)
-      row.append(portrait(item.senderName, 'pocket-inline-avatar', options.avatars?.[item.senderActorId || ''], speakerColor), content)
-    } else {
-      content.append(bubble)
-      row.append(content)
-    }
-    transcript.appendChild(row)
+    transcript.append(row)
   }
-  primary.appendChild(transcript)
-
-  const group = el('div', 'pocket-inline-batch pk-screen')
-  group.dataset.wallpaper = 'chat'
-  group.append(primary)
 
   if (visible.length > 3) {
     const more = el('button', 'pocket-inline-transcript-more pk-thread-more-btn')
@@ -262,9 +191,9 @@ function buildMessageArtifact(
     primary.dataset.kind = presentation.kind
     primary.dataset.callStatus = call.status
 
-    const callerName = presentation.senderName || recipientLine(activity) || activity.title || 'Call'
     const isObserved = presentation.kind === 'observed'
     const isSent = presentation.kind === 'sent'
+    const callerName = (isSent ? recipientLine(activity) : presentation.senderName) || activity.title || 'Call'
     const displayName = isSent ? `To ${callerName}` : callerName
     const durationText = formatCallDuration(call.durationSeconds)
     const ownerLine = observedDeviceLine(activity)
@@ -289,7 +218,7 @@ function buildMessageArtifact(
 
     const body = el('span', 'pk-standby-body')
     const ring = el('span', 'pk-call-avatar-ring')
-    ring.append(portrait(callerName, 'pocket-inline-avatar', options.avatarUrl, avatarColor(presentation.senderActorId || callerName)))
+    ring.append(portrait(callerName, 'pocket-inline-avatar', isSent ? options.recipientAvatarUrl : options.avatarUrl, avatarColor(isSent ? callerName : presentation.senderActorId || callerName)))
     const info = el('span', 'pk-standby-info')
     info.append(
       el('strong', 'pocket-inline-artifact-actors pk-callkit-name', displayName),
@@ -337,123 +266,25 @@ function buildMessageArtifact(
   }
 
   const isVoice = presentation.format === 'voice'
-
-  if (presentation.kind === 'sent') {
-    const recipientName = recipientLine(activity)
-    const openAria = `Open ${recipientName || activity.title} in Pocket`
-    const primary = isVoice ? el('div', 'pocket-inline-artifact pk-sent-card') : el('button', 'pocket-inline-artifact pk-sent-card')
-    primary.dataset.kind = 'sent'
-    if (!isVoice) {
-      ;(primary as HTMLButtonElement).type = 'button'
-      primary.setAttribute('aria-label', openAria)
-      primary.addEventListener('click', () => openRoute(activity.route))
-    } else {
-      primary.setAttribute('role', 'region')
-      primary.setAttribute('aria-label', recipientName || 'Sent message')
-    }
-
-    primary.append(sceneNav({
-      title: recipientName || 'Messages',
-      subtitle: 'Messages',
-      actionIcon: 'phone',
-      asButton: isVoice,
-      openAria,
-      onOpen: () => openRoute(activity.route),
-      avatarUrl: options.avatarUrl,
-    }))
-
-    const canvas = el('span', 'pk-thread-canvas')
-    const row = el('span', 'pk-msg-row')
-    row.dataset.direction = 'sent'
-    row.dataset.continuation = 'false'
-    const col = el('span', 'pk-msg-col')
-    const bubble = el('span', `pocket-inline-chat-bubble pk-bubble${isVoice ? ' is-voice' : ''}`)
-    if (isVoice) {
-      bubble.append(renderInlineVoiceNode({
-        text: activity.summary || '',
-        senderName: presentation.senderName || 'You',
-        senderActorId: presentation.senderActorId,
-      }, options.renderInlineVoice))
-    } else {
-      bubble.textContent = activity.summary || ''
-    }
-    col.append(bubble)
-    row.append(col)
-    canvas.append(row, el('span', 'pk-delivery-receipt', clockTime ? `Delivered · ${clockTime}` : 'Delivered'))
-    primary.append(canvas)
-
-    const screen = el('div', 'pk-screen')
-    screen.dataset.wallpaper = 'chat'
-    screen.append(primary)
-    return frameArtifact(screen, activity, options)
-  }
-
-  // Received or observed lock-screen notification
-  const isObserved = presentation.kind === 'observed'
-  const senderName = presentation.senderName || presentation.conversationTitle || activity.title
-  const openAria = `Open ${isObserved ? `${observedDeviceLine(activity)} · ` : ''}${presentation.conversationTitle || activity.title} in Pocket`
-
-  const screen = el('div', 'pk-screen')
-  screen.dataset.wallpaper = 'lock'
-  const lockBody = el('div', 'pk-lock-body')
-
-  if (isObserved) {
-    const deviceBar = el('div', 'pk-lock-device-bar')
-    const ownerPill = el('span', 'pk-lock-owner-pill')
-    ownerPill.append(pocketIcon('lock'), el('span', '', observedDeviceLine(activity)))
-    deviceBar.append(ownerPill, el('span', 'pk-lock-clock-mini', clockTime || 'Locked'))
-    lockBody.append(deviceBar)
-  }
-
-  const primary = isVoice ? el('div', 'pocket-inline-artifact pk-notif-card') : el('button', 'pocket-inline-artifact pk-notif-card')
-  primary.dataset.kind = presentation.kind
-  if (!isVoice) {
-    ;(primary as HTMLButtonElement).type = 'button'
-    primary.setAttribute('aria-label', openAria)
-    primary.addEventListener('click', () => openRoute(activity.route))
-  } else {
-    primary.setAttribute('role', 'region')
-    primary.setAttribute('aria-label', `Voice message from ${senderName}`)
-  }
-
-  const avatarWrap = el('span', 'pk-avatar-wrap')
-  avatarWrap.append(portrait(senderName || 'Messages', 'pocket-inline-avatar', options.avatarUrl, avatarColor(presentation.senderActorId || senderName)))
-  const appCorner = el('span', 'pk-app-corner-badge')
-  appCorner.dataset.app = 'messages'
-  appCorner.setAttribute('aria-hidden', 'true')
-  appCorner.append(pocketIcon('message'))
-  avatarWrap.append(appCorner)
-
-  const main = el('span', 'pk-notif-main')
-  const top = el('span', 'pk-notif-top')
-  // Keep "Messages" before sender in DOM order while visually ordering sender left & meta right.
-  const meta = el('span', 'pk-notif-meta', `Messages${clockTime ? ` · ${clockTime}` : ''}`)
-  top.append(meta)
-
+  const senderName = presentation.senderName || presentation.conversationTitle || activity.title || 'Messages'
+  const owner = presentation.kind === 'observed' ? `${observedDeviceLine(activity)} · ` : ''
+  const title = `${owner}${senderName}`
+  const label = `Open ${title} in Messages`
+  const open = action(isVoice ? 'pk-card-open' : 'pocket-inline-artifact', isVoice || !activity.summary ? label : `${label}: ${activity.summary}`, () => openRoute(activity.route))
+  const card = isVoice ? el('div', 'pocket-inline-artifact') : open
+  card.dataset.kind = presentation.kind
+  if (isVoice) card.append(open)
+  if (!owner) open.append(el('span', 'pk-sr-only', 'Messages'))
+  open.append(sceneHeader('messages', senderName, clockTime, owner))
+  const summary = el('span', 'pk-inline-summary')
+  summary.append(portrait(senderName, 'pocket-inline-avatar', options.avatarUrl, avatarColor(presentation.senderActorId || senderName)))
   if (isVoice) {
-    const openSender = el('button', 'pk-notif-open-sender')
-    openSender.type = 'button'
-    openSender.setAttribute('aria-label', openAria)
-    openSender.addEventListener('click', () => openRoute(activity.route))
-    openSender.append(el('strong', 'pk-notif-sender pocket-inline-artifact-actors', senderName))
-    top.append(openSender)
-    main.append(
-      top,
-      renderInlineVoiceNode({
-        text: activity.summary || '',
-        senderName,
-        senderActorId: presentation.senderActorId,
-      }, options.renderInlineVoice),
-    )
+    summary.append(renderInlineVoiceNode({ text: activity.summary || '', senderName, senderActorId: presentation.senderActorId }, options.renderInlineVoice))
   } else {
-    top.append(el('strong', 'pk-notif-sender pocket-inline-artifact-actors', senderName))
-    main.append(top, el('span', 'pk-notif-text pocket-inline-artifact-copy', activity.summary || ''))
+    summary.append(el('span', 'pocket-inline-artifact-copy', activity.summary || ''))
   }
-
-  primary.append(avatarWrap, main)
-  lockBody.append(primary)
-  screen.append(lockBody)
-  return frameArtifact(screen, activity, options)
+  card.append(summary)
+  return frameArtifact(card, activity, options)
 }
 
 function buildActivityStack(
@@ -468,7 +299,7 @@ function buildActivityStack(
   if (options.includeArtifact !== false) {
     const artifact = options.appearance === 'phone'
       ? buildPhoneScreen(activity, openRoute, options)
-      : buildBatchArtifact(activity, openRoute, options) || buildMessageArtifact(activity, openRoute, options)
+      : buildReadingArtifact(activity, openRoute, options) || buildThreadArtifact(activity, openRoute, options) || buildMessageArtifact(activity, openRoute, options)
     if (artifact) stack.appendChild(artifact)
   }
 
@@ -543,11 +374,12 @@ export function activityReceipt(
   const wrapper = ctx.dom.inject(bubble, '<span class="pocket-receipt-host"></span>', 'beforeend')
   wrapper.classList.add('pocket-receipt-host')
   wrapper.setAttribute('data-pocket-activity-id', activity.id)
-  const communication = activity.kind === 'message' || activity.kind === 'call'
+  const communication = !readingApp(activity) && (activity.kind === 'message' || activity.kind === 'call')
   if (communication) {
     wrapper.setAttribute('data-pocket-host', 'true')
     refreshActivityConnectors([{ host: wrapper, activity, options, owner: '' }], entry => openRoute(entry.route))
     return wrapper
   }
-  return renderActivityHost(wrapper, activity, openRoute, { ...options, includeArtifact: false, includeReceipt: true })
+  // Injected receipts may outlive the live journal projection. Keep only the event snapshot here.
+  return renderActivityHost(wrapper, activity, openRoute, { ...options, note: undefined, includeArtifact: Boolean(readingApp(activity)), includeReceipt: true })
 }

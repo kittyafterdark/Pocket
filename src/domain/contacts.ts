@@ -182,6 +182,7 @@ function normalizeMessage(value: unknown, fallbackContact: PocketContact | undef
   const count = (input: unknown) => Math.max(0, Math.round(Number(input) || 0))
   return {
     id: clean(value.id, 120) || makeId('msg'),
+    ...(value.lovedByActorId === personaActorId && sender !== 'system' ? { lovedByActorId: personaActorId } : {}),
     sender,
     senderActorId,
     recipientActorIds,
@@ -291,6 +292,7 @@ function normalizeConversation(value: unknown, contacts: PocketContact[], now: s
   return {
     id: clean(value.id, 180) || makeId('conversation'),
     kind,
+    ...(includesPocketPersona && value.pinnedByActorId === personaActorId && value.channel !== 'dating' ? { pinnedByActorId: personaActorId } : {}),
     title: clean(value.title, 120) || (kind === 'direct' ? fallback?.name || messages.at(-1)?.senderName || 'Conversation' : participantActorIds.map((entry) => contacts.find((contact) => contact.id === entry)?.name).filter(Boolean).join(', ').slice(0, 120) || 'Group'),
     ...(kind === 'group' && Array.isArray(value.titleAliases) ? { titleAliases: [...new Set(value.titleAliases.map(alias => clean(alias, 120)).filter(Boolean))].slice(-24) } : {}),
     replyFailure: record(value.replyFailure) && clean(value.replyFailure.message, 800) ? { kind: value.replyFailure.kind === 'length' ? 'length' : 'error', message: clean(value.replyFailure.message, 800), requestId: clean(value.replyFailure.requestId, 180), speakerActorId: clean(value.replyFailure.speakerActorId, 180) || undefined, retryMessageId: clean(value.replyFailure.retryMessageId, 180) || undefined, createdAt: timestamp(value.replyFailure.createdAt, now) } : undefined,

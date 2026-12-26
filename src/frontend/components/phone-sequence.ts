@@ -2,6 +2,10 @@ import type { PocketActivity, PocketRoute } from '../../types.js'
 import { renderActivityHost, type ActivityRenderOptions } from '../activity.js'
 import { buildPhoneScreen } from '../phone-screen.js'
 import { isolatedActivity } from './activity-shadow.js'
+import { pocketIcon } from './pocket-icons.js'
+
+// Keep activity text and authoring preferences out of host DOM attributes.
+const rendered = new WeakMap<HTMLElement, string>()
 
 export interface PhoneSequenceEntry {
   host: HTMLElement
@@ -47,9 +51,9 @@ export function refreshPhoneSequences(entries: PhoneSequenceEntry[], open: (acti
     while (key(entry) && following && key(entry) === key(following)) {
       group.push(following); following = next(following.host, byContainer)
     }
-    const cache = JSON.stringify(group.map(item => [item.activity, item.options, item.owner]))
+    const cache = JSON.stringify(group.map(item => [item.activity, item.options, item.owner, Boolean(item.options.renderInlineVoice)]))
     entry.host.hidden = false
-    if (entry.host.dataset.pocketSequence !== cache || !entry.host.childElementCount) {
+    if (rendered.get(entry.host) !== cache || !entry.host.childElementCount) {
       if (entry.options.appearance === 'phone') {
         const phone = sequence(group, open)
         if (phone) {
@@ -58,10 +62,10 @@ export function refreshPhoneSequences(entries: PhoneSequenceEntry[], open: (acti
         }
         else renderActivityHost(entry.host, entry.activity, route => open(entry.activity, route), { ...entry.options, includeArtifact: true, includeReceipt: false })
       } else renderActivityHost(entry.host, entry.activity, route => open(entry.activity, route), { ...entry.options, includeArtifact: true, includeReceipt: false })
-      entry.host.dataset.pocketSequence = cache
+      rendered.set(entry.host, cache)
     }
     for (const item of group.slice(1)) {
-      item.host.hidden = true; item.host.replaceChildren(); delete item.host.dataset.pocketSequence
+      item.host.hidden = true; item.host.replaceChildren(); rendered.delete(item.host)
     }
   }
 }
@@ -69,42 +73,46 @@ export function refreshPhoneSequences(entries: PhoneSequenceEntry[], open: (acti
 function sequence(group: PhoneSequenceEntry[], open: (activity: PocketActivity, route: PocketRoute) => void): HTMLElement | null {
   const first = group[0]
   const phone = buildPhoneScreen(first.activity, route => open(first.activity, route), first.options)
-  if (!phone || first.activity.presentation?.call) return phone
+  if (!phone) return null
   const lock = phone.dataset.screen === 'lock'
-  const target = lock ? phone.querySelector('.pocket-phone-lock')! : phone.querySelector('.pocket-phone-thread')!
-  if (lock) {
-    const notifications = document.createElement('div'); notifications.className = 'pocket-phone-notifications'
-    const notification = phone.querySelector('.pocket-phone-notification')!
-    notification.replaceWith(notifications); notifications.append(notification)
-  }
-  const destination = lock ? phone.querySelector('.pocket-phone-notifications')! : target
+  const target = phone.querySelector<HTMLElement>(lock ? '.pocket-phone-notifications' : '.pocket-phone-thread')
+  if (!target) return phone
   const selector = lock ? '.pocket-phone-notification' : '.pocket-phone-message'
-  const delivery = lock ? null : target.querySelector('.pocket-phone-delivery')
+  let delivery = target.querySelector<HTMLElement>('.pocket-phone-delivery')
   for (const entry of group.slice(1)) {
     const extra = buildPhoneScreen(entry.activity, route => open(entry.activity, route), entry.options)
-    for (const row of extra?.querySelectorAll(selector) || []) destination.append(row)
+    for (const row of extra?.querySelectorAll(selector) || []) target.append(row)
+    if (extra) {
+      delivery?.remove()
+      delivery = extra.querySelector<HTMLElement>('.pocket-phone-delivery')
+    }
   }
-  if (delivery) destination.append(delivery)
+  if (delivery) target.append(delivery)
   const steps = [...phone.querySelectorAll<HTMLElement>(selector)]
-  if (!steps.length) return phone
+  if (!steps.length || (steps.length === 1 && (!lock || first.activity.presentation?.format === 'voice'))) return phone
   const interval = Math.min(.9, 12 / Math.max(steps.length - 1, 1))
   for (const [index, step] of steps.entries()) {
     step.classList.add('pocket-phone-step')
     step.style.setProperty('--pocket-step-delay', `${index * interval}s`)
   }
   phone.dataset.playback = 'playing'
-  phone.dataset.reducedMotion = String(Boolean(first.options.reducedMotion))
+  delivery?.style.setProperty('--pocket-step-delay', `${(steps.length - 1) * interval}s`)
   const controls = document.createElement('div'); controls.className = 'pocket-phone-playback'
   for (const label of ['Replay', 'Show all']) {
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = label
+    const button = document.createElement('button'); button.type = 'button'
+    if (label === 'Replay') button.append(pocketIcon('replay'))
+    button.append(label)
     button.setAttribute('aria-label', `${label} phone messages`)
     button.addEventListener('click', () => {
       phone.dataset.playback = 'complete'
-      if (label === 'Replay') { void phone.offsetWidth; phone.dataset.playback = 'playing' }
+      if (label === 'Replay') {
+        target.scrollTop = 0
+        void phone.offsetWidth
+        phone.dataset.playback = 'playing'
+      }
     })
     controls.append(button)
   }
-  if (lock) target.append(controls)
-  else target.after(controls)
+  target.after(controls)
   return phone
 }

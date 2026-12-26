@@ -32091,64 +32091,406 @@ function personaWallpaperActive(profile, kind) {
   return enabled ?? Boolean(profile.enabled && profile[kind + "Wallpaper"].source);
 }
 
+// src/frontend/components/launcher-icons.ts
+var paths2 = {
+  bank: '<rect x="3" y="5" width="18" height="15" rx="4"/><path d="M3 10h18m-5 5h2"/>',
+  birthdays: '<path d="M4 13h16v8H4zM3 13c0-4 3-4 5-2 2-2 6-2 8 0 2-2 5-2 5 2M8 8V5m4 3V3m4 5V5"/>',
+  browser: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18"/>',
+  maps: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
+  twitch: '<path d="M4 3h17v12l-5 5h-5l-4 3v-3H3V7zm5 5v6m6-6v6"/>',
+  stickers: '<path d="M13 21H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6zM13 21v-5a3 3 0 0 1 3-3h5M8 8v1m7-1v1m-7 4c2 2 4 2 6 0"/>',
+  dating: '<path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M9 15h6m-3-3v6"/>',
+  spotify: '<circle cx="12" cy="12" r="10"/><path d="M6 9c4-2 8-1 12 1M7 13c3-2 7-1 10 1M8 17c3-1 5-1 8 0"/>',
+  sharing: '<rect x="7" y="7" width="14" height="14" rx="3"/><path d="M4 16H3V3h13v1M12 12h4v4m-4 0 4-4"/>',
+  twitter: '<path fill="currentColor" stroke="none" d="M22 5a8 8 0 0 1-2 .6A4 4 0 0 0 21.6 3a8 8 0 0 1-2.5 1 4 4 0 0 0-6.8 3.6A11 11 0 0 1 4 3.5a4 4 0 0 0 1.2 5.3A4 4 0 0 1 3.4 8v.1a4 4 0 0 0 3.2 4 4 4 0 0 1-1.8.1 4 4 0 0 0 3.7 2.8A8 8 0 0 1 2 17a11.3 11.3 0 0 0 17.4-9.5V7A8 8 0 0 0 22 5Z"/>',
+  discord: '<path d="M7 5 4 6 2 17l5 2 1-2h8l1 2 5-2-2-11-3-1-1 2H8Z"/><circle cx="8" cy="12" r="1.5" fill="currentColor"/><circle cx="16" cy="12" r="1.5" fill="currentColor"/><path d="M8 16c3 1 5 1 8 0"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="6"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
+  tumblr: '<path fill="currentColor" stroke="none" d="M10 2h4v5h5v4h-5v6c0 3 3 3 5 1v4c-6 3-10 0-10-5v-6H6V8c3-1 4-3 4-6Z"/>',
+  appstore: '<rect x="3" y="6" width="18" height="16" rx="4"/><path d="M8 7V6a4 4 0 0 1 8 0v1M8 15h8M12 11v8"/>',
+  messages: '<path fill="currentColor" stroke="none" d="M5 3h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H9l-6 3V6a3 3 0 0 1 2-3Z"/><path stroke="#329e6b" d="M7 9h10M7 13h7"/>',
+  camera: '<rect x="2" y="6" width="20" height="15" rx="4" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M7 7V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3Z"/><circle cx="12" cy="13" r="4.5" fill="#455162" stroke="none"/><circle cx="12" cy="13" r="2.5" fill="#9bb9ce" stroke="none"/>',
+  gallery: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/><path d="m4 17 5-5 4 4 3-3 4 4"/>',
+  notes: '<rect x="4" y="2" width="16" height="20" rx="3" fill="currentColor" stroke="none"/><path stroke="#b89b52" d="M8 8h8M8 12h8M8 16h5"/>',
+  weather: '<circle cx="9" cy="8" r="4" fill="#ffe3a2" stroke="none"/><path d="M9 1v1M2 8H1M3.3 2.3l1 1M15 2l-1 1" stroke="#ffe3a2"/><path fill="currentColor" stroke="none" d="M6 20a4 4 0 0 1-1-8 6 6 0 0 1 11-3 5.5 5.5 0 1 1 2 11Z"/>',
+  contacts: '<rect x="4" y="2" width="16" height="20" rx="4"/><circle cx="12" cy="9" r="3" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M6 19a6 6 0 0 1 12 0Z"/><path d="M2 7h3M2 12h3M2 17h3"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="4" fill="currentColor" stroke="none"/><path d="M7 2v5M17 2v5"/><path stroke="#c96d7c" d="M7 11h10M8 15h2M14 15h2M8 18h2"/>',
+  trackers: '<path d="M3 5h18M3 12h18M3 19h18" opacity=".6"/><circle cx="8" cy="5" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="3" fill="currentColor" stroke="none"/><circle cx="10" cy="19" r="3" fill="currentColor" stroke="none"/>',
+  settings: '<path d="m10 2 4 0 .7 3 2.3 1.3 3-.8 2 3.5-2.2 2.2v2.6L22 16l-2 3.5-3-.8-2.3 1.3-.7 3h-4l-.7-3L7 18.7l-3 .8L2 16l2.2-2.2v-2.6L2 9l2-3.5 3 .8L9.3 5Z"/><circle cx="12" cy="12.5" r="4"/>'
+};
+function launcherIcon(app) {
+  const node = document.createElement("span");
+  node.setAttribute("aria-hidden", "true");
+  node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${paths2[app]}</svg>`;
+  return node;
+}
+
+// src/frontend/components/appearance-controls.ts
+var ICON_PACKS = { classic: { label: "Classic", background: "#329e6b", glyph: "#ffffff" }, paper: { label: "Paper", background: "#f3ead6", glyph: "#40382f" }, midnight: { label: "Midnight", background: "#302442", glyph: "#e6d6ff" }, pastel: { label: "Pastel", background: "#edcbd5", glyph: "#593450" }, custom: { label: "Custom", background: "#524478", glyph: "#ffffff" } };
+function iconPackPicker(preferences, save) {
+  const root = el("div", "lp-icon-pack-picker"), group = el("div", "lp-icon-pack-grid");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Icon packs");
+  let draft = structuredClone(preferences);
+  const choices = [];
+  for (const [id, pack] of Object.entries(ICON_PACKS)) {
+    const choose = button("", "lp-icon-pack-choice"), sample = el("span", "lp-app-icon-box lp-icon-messages");
+    choose.setAttribute("aria-label", `${pack.label} icon pack`);
+    choose.setAttribute("aria-pressed", String(draft.iconPack === id));
+    sample.style.background = id === "custom" ? draft.iconBackground : pack.background;
+    sample.style.color = id === "custom" ? draft.iconForeground : pack.glyph;
+    sample.style.setProperty("--preview-icon-bg", id === "custom" ? draft.iconBackground : pack.background);
+    sample.append(launcherIcon("messages"));
+    choose.append(sample, el("span", "", pack.label));
+    choose.onclick = () => {
+      draft.iconPack = id;
+      for (const node of choices)
+        node.setAttribute("aria-pressed", String(node === choose));
+      save(structuredClone(draft));
+    };
+    choices.push(choose);
+    group.append(choose);
+  }
+  const colors = el("div", "lp-icon-pack-colors");
+  root.append(group, colors);
+  for (const [key, title] of [["iconBackground", "Custom icon background"], ["iconForeground", "Custom icon color"]]) {
+    const label = el("label", "lp-field", title), input = el("input", "lp-color-input");
+    input.type = "color";
+    input.value = draft[key];
+    input.oninput = () => {
+      draft[key] = input.value;
+      draft.iconPack = "custom";
+      for (const node of choices)
+        node.setAttribute("aria-pressed", String(node === choices.at(-1)));
+      const sample = choices.at(-1).querySelector(".lp-app-icon-box");
+      sample.style.background = draft.iconBackground;
+      sample.style.color = draft.iconForeground;
+      sample.style.setProperty("--preview-icon-bg", draft.iconBackground);
+      save(structuredClone(draft));
+    };
+    label.append(input);
+    colors.append(label);
+  }
+  return root;
+}
+var APPEARANCE_CONTROL_STYLES = `
+.lumiphone-shell .lp-empty-app-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;color:#fff;margin-bottom:12px}.lumiphone-shell .lp-empty-app-icon svg{width:34px;height:34px;margin:0;color:inherit;opacity:1}
+.lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble:not([data-sender=system]){padding:calc(var(--lp-bubble-padding,8px)*var(--pocket-ui-scale)) calc(10px*var(--pocket-ui-scale));border-radius:calc(var(--lp-bubble-radius,19px)*var(--pocket-ui-scale))}
+.lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender=persona]{border-bottom-right-radius:calc(min(6px,var(--lp-bubble-radius,19px))*var(--pocket-ui-scale))}.lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender=contact]{border-bottom-left-radius:calc(min(6px,var(--lp-bubble-radius,19px))*var(--pocket-ui-scale))}
+.lumiphone-shell[data-icon-pack]:not([data-icon-pack=classic]) :is(.lp-app-icon-box,.lp-store-app-icon){background:var(--lp-icon-bg);color:var(--lp-icon-fg)}
+.lumiphone-shell[data-icon-pack]:not([data-icon-pack=classic]) :is(.lp-app-icon-box,.lp-store-app-icon) svg [stroke^="#"]{stroke:var(--lp-icon-bg)}
+.lumiphone-shell[data-icon-pack]:not([data-icon-pack=classic]) :is(.lp-app-icon-box,.lp-store-app-icon) svg [fill^="#"]{fill:var(--lp-icon-bg)}
+.lp-icon-pack-choice svg [stroke^="#"]{stroke:var(--preview-icon-bg)}.lp-icon-pack-choice svg [fill^="#"]{fill:var(--preview-icon-bg)}
+.lp-icon-pack-picker{display:grid;gap:20px;padding:4px}.lp-icon-pack-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lp-icon-pack-colors .lp-field{display:flex;flex-direction:column-reverse;align-items:center;gap:9px;padding:14px 8px;border:1px solid var(--lp-border,#ffffff22);border-radius:12px;font-size:12px;text-align:center}.lp-icon-pack-colors input:focus-visible{outline:2px solid var(--lp-accent,#b6a5ee);outline-offset:3px}.lp-icon-pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px}.lp-icon-pack-choice{display:grid;justify-items:center;gap:10px;min-height:100px;border:1px solid #ffffff22;border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}.lp-icon-pack-choice[aria-pressed=true]{outline:2px solid var(--lp-accent,#b6a5ee)}.lp-icon-pack-choice:focus-visible{outline:2px solid var(--lp-accent,#b6a5ee);outline-offset:3px}.lp-icon-pack-choice .lp-app-icon-box{display:grid;place-items:center;width:48px;height:48px;border-radius:14px}.lp-icon-pack-choice svg{width:28px;height:28px}.lp-chat-theme-controls label{display:grid;gap:8px}.lp-chat-theme-controls input:not([type=range]){min-height:44px}
+`;
+
+// src/frontend/components/handset-appearance.ts
+function wallpaper(setting, url, top, bottom) {
+  const gradient = wallpaperCss(top, bottom);
+  if (!url || !setting.source)
+    return { hasImage: false, image: gradient, size: "cover", position: "center" };
+  const scrim = `rgba(7,6,11,${setting.scrim})`;
+  const fit = setting.fit === "stretch" ? "100% 100%" : setting.fit;
+  return {
+    hasImage: true,
+    image: `linear-gradient(${scrim},${scrim}),url(${JSON.stringify(url)}),${gradient}`,
+    size: `cover,${fit},cover`,
+    position: `center,${setting.focalX * 100}% ${setting.focalY * 100}%,center`
+  };
+}
+function handsetAppearance(settings, personaId, images, conversation, conversationImages, mobile) {
+  const persona = personaId ? settings.personaAppearance[personaId] : undefined;
+  const profile = persona?.enabled ? persona : undefined;
+  const { colors, theme } = profile || settings;
+  const ownHome = persona && personaWallpaperActive(persona, "home");
+  const ownChat = persona && personaWallpaperActive(persona, "chat");
+  const chat = conversation?.appearance;
+  const override = conversation && chat?.wallpaper?.source && conversationImages[conversation.id] ? { setting: chat.wallpaper, url: conversationImages[conversation.id] } : undefined;
+  const customPack = profile?.iconPack ? profile : settings;
+  const iconPack = customPack.iconPack ?? settings.iconPack;
+  const pack = ICON_PACKS[iconPack];
+  return {
+    colors,
+    theme,
+    iconPack,
+    iconBackground: iconPack === "custom" ? customPack.iconBackground ?? settings.iconBackground : pack.background,
+    iconForeground: iconPack === "custom" ? customPack.iconForeground ?? settings.iconForeground : pack.glyph,
+    home: wallpaper(ownHome ? persona.homeWallpaper : settings.homeWallpaper, ownHome ? images.personaHome.url : images.deviceHome.url, colors.wallpaperPrimary, colors.wallpaperSecondary),
+    chat: wallpaper(override?.setting ?? (ownChat ? persona.chatWallpaper : settings.chatWallpaper), override?.url ?? (ownChat ? images.personaChat.url : images.deviceChat.url), colors.chatPrimary, colors.chatSecondary),
+    radius: chat?.radius ?? settings.bubbleRadius,
+    padding: chat?.padding ?? settings.bubblePadding,
+    scale: settings.independentUiScale ? mobile ? settings.mobileUiScale : settings.desktopUiScale : settings.uiScale,
+    personaCss: profile?.customCss
+  };
+}
+
+// src/frontend/apps/notes.ts
+var paths3 = {
+  back: "M15 5l-7 7 7 7",
+  filter: "M3 6h18M6 12h12m-9 6h6",
+  compose: "M12 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-6M19 3a1.8 1.8 0 0 1 2.5 2.5L12 15l-4 1 1-4Z",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",
+  pin: "m14 3 7 7-3 1-4 4-1 4-8-8 4-1 4-4zM9 15l-6 6",
+  lock: "M7 10h10q2 0 2 2v7q0 2-2 2H7q-2 0-2-2v-7q0-2 2-2M8 10V7a4 4 0 1 1 8 0v3",
+  trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"
+};
+function glyph(name) {
+  const node = el("span", "lp-note-glyph");
+  node.setAttribute("aria-hidden", "true");
+  node.innerHTML = `<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths3[name]}"/></svg>`;
+  return node;
+}
+function action3(name, label, run) {
+  const control = button("", "lp-note-action");
+  control.setAttribute("aria-label", label);
+  control.title = label;
+  control.append(glyph(name));
+  control.onclick = run;
+  return control;
+}
+function list3(host, page, nav) {
+  const { ui, notes } = host;
+  const title = el("h1", "lp-nav-title", "Notes");
+  const list = el("div", "lp-content lp-journal-list");
+  const search = el("input");
+  search.type = "search";
+  search.value = ui.query;
+  search.placeholder = "Search notes";
+  search.setAttribute("aria-label", search.placeholder);
+  search.dataset.appearanceFocus = "notes-search";
+  const field = el("label", "lp-note-search");
+  field.append(glyph("search"), search);
+  const dock = el("div", "lp-note-dock");
+  dock.append(field, action3("compose", "New note", () => host.open("__new__")));
+  const sorted = [...notes].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+  const count = el("span", "lp-note-count");
+  count.setAttribute("role", "status");
+  const filter = action3("filter", "Filter notes", () => {
+    const choices = el("div", "lp-sheet-actions");
+    for (const name of ["All", "Pinned", "Private"]) {
+      const choice = button(name);
+      choice.setAttribute("aria-pressed", String(ui.filter === name));
+      choice.onclick = () => {
+        ui.filter = name;
+        sheet?.dismiss();
+        refresh();
+      };
+      choices.append(choice);
+    }
+    sheet = showPocketSheet(filter, "Show notes", choices, { onDismiss: () => {
+      sheet = undefined;
+    } });
+  });
+  let sheet;
+  filter.setAttribute("aria-haspopup", "dialog");
+  nav.append(title, filter);
+  const back = action3("back", "‹ Back", host.back);
+  back.classList.add("lp-nav-action");
+  nav.prepend(back);
+  page.append(list, dock, count);
+  function refresh(restore = false) {
+    const query = ui.query.trim().toLocaleLowerCase();
+    title.textContent = ui.filter === "All" ? "Notes" : ui.filter;
+    filter.setAttribute("aria-pressed", String(ui.filter !== "All"));
+    list.replaceChildren();
+    let total = 0;
+    for (const pinned of [true, false]) {
+      let row = function(id, saved) {
+        const draft = ui.drafts.get(id), note = draft || saved;
+        if (!note || (saved || note).pinned !== pinned)
+          return;
+        const author = saved?.author === "user" ? "You" : saved?.author;
+        if (query && ![note.title, note.body, note.mood, author].some((s) => s?.toLocaleLowerCase().includes(query)))
+          return;
+        const card = button("", "lp-note-card");
+        card.dataset.clickable = "true";
+        card.dataset.pinned = String(pinned);
+        card.title = note.title || "Untitled note";
+        card.append(el("strong", "lp-title", card.title), el("span", "lp-note-preview", note.body || "Empty note"), el("span", "lp-note-meta", [draft && "Draft", saved && formatDate(saved.updatedAt), author, note.mood].filter(Boolean).join(" · ")));
+        card.onclick = () => {
+          ui.scrollTop = list.scrollTop;
+          host.open(id);
+        };
+        rows.append(card);
+        total++;
+      };
+      const label = pinned ? "Pinned" : "Private";
+      if (ui.filter !== "All" && ui.filter !== label)
+        continue;
+      const group = el("section", "lp-note-group"), rows = el("div", "lp-note-rows");
+      const heading = el("h2", "", label);
+      heading.prepend(glyph(pinned ? "pin" : "lock"));
+      row("__new__");
+      for (const note of sorted)
+        row(note.id, note);
+      if (rows.childElementCount) {
+        group.append(heading, rows);
+        list.append(group);
+      }
+    }
+    count.textContent = `${total} ${total === 1 ? "note" : "notes"}`;
+    if (!total) {
+      const empty = el("div", "lp-note-empty");
+      const filtered = query || ui.filter !== "All";
+      empty.append(el("strong", "", filtered ? "No matching notes" : "The journal is blank"));
+      const reset = button(filtered ? "Show all notes" : "Write your first note", "lp-note-link");
+      reset.onclick = () => {
+        if (!filtered)
+          return host.open("__new__");
+        search.value = ui.query = "";
+        ui.filter = "All";
+        refresh();
+        search.focus();
+      };
+      empty.append(reset);
+      list.append(empty);
+    }
+    if (!restore)
+      list.scrollTop = ui.scrollTop = 0;
+  }
+  refresh(true);
+  search.oninput = () => {
+    ui.query = search.value;
+    refresh();
+  };
+  search.onkeydown = (event) => {
+    if (event.key === "Escape" && search.value)
+      event.stopPropagation();
+  };
+  list.onscroll = () => {
+    if (page.isConnected)
+      ui.scrollTop = list.scrollTop;
+  };
+  if (ui.scrollTop)
+    requestAnimationFrame(() => {
+      if (page.isConnected)
+        list.scrollTop = ui.scrollTop;
+    });
+  host.onCleanup(() => sheet?.dismiss());
+}
+function editor2(host, page, nav, note) {
+  const { ui, selected } = host;
+  const initial = ui.drafts.get(selected) || note;
+  const pending = ui.pending === selected;
+  const content = el("div", "lp-content lp-note-editor");
+  const title = el("textarea", "lp-note-title");
+  title.value = initial?.title || "";
+  title.maxLength = 180;
+  title.rows = 1;
+  title.onkeydown = (event) => {
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      body.focus();
+    }
+  };
+  const body = el("textarea", "lp-note-body");
+  body.value = initial?.body || "";
+  body.maxLength = 40000;
+  const mood = el("input", "lp-note-mood");
+  mood.value = initial?.mood || "";
+  mood.maxLength = 80;
+  const pin = el("input");
+  pin.type = "checkbox";
+  pin.checked = !!initial?.pinned;
+  pin.setAttribute("role", "switch");
+  const pinRow = el("label", "lp-note-pin", "Pin for model memory");
+  pinRow.append(pin);
+  const pinButton = action3("pin", "Pin note", () => pin.click());
+  const privacy = el("span");
+  const about = el("div", "lp-note-meta");
+  about.append(note ? `${formatDate(note.updatedAt, true)} · ${note.author === "user" ? "You" : note.author} · ` : "New note · ", privacy);
+  const status = el("span", "lp-note-status");
+  status.setAttribute("role", "status");
+  const save = button("Save", "lp-nav-action lp-note-save");
+  const value = () => ({ title: title.value, body: body.value, mood: mood.value, pinned: pin.checked });
+  const sync = () => {
+    pinButton.setAttribute("aria-pressed", String(pin.checked));
+    privacy.textContent = pin.checked ? "Model memory" : "Private";
+    status.textContent = pending ? "Updating…" : ui.error || (ui.drafts.has(selected) ? "Unsaved draft" : "Journal entry");
+    save.disabled = !!ui.pending || !(title.value.trim() || body.value.trim()) || !ui.drafts.has(selected);
+  };
+  for (const [field, label] of [[title, "Title"], [body, "Journal entry"], [mood, "Mood or tag"]]) {
+    field.placeholder = label;
+    field.setAttribute("aria-label", label);
+    field.readOnly = pending;
+    field.dataset.appearanceFocus = field.className;
+  }
+  body.placeholder = "Write a memory, thought, or journal entry…";
+  pin.disabled = pinButton.disabled = pending;
+  content.oninput = () => {
+    ui.error = "";
+    const draft = value();
+    if (draft.title === (note?.title || "") && draft.body === (note?.body || "") && draft.mood === (note?.mood || "") && draft.pinned === !!note?.pinned)
+      ui.drafts.delete(selected);
+    else
+      ui.drafts.set(selected, draft);
+    sync();
+  };
+  save.onclick = () => {
+    if (!save.disabled)
+      host.save(value());
+  };
+  page.addEventListener("keydown", (event) => {
+    if (!event.isComposing && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      save.click();
+    }
+  });
+  const back = action3("back", "‹ Back", host.back);
+  back.classList.add("lp-nav-action");
+  nav.append(back, pinButton, save);
+  content.append(about, title, body, mood, pinRow);
+  const footer = el("div", "lp-note-dock");
+  let sheet;
+  const remove = action3("trash", note ? "Delete note" : "Discard draft", () => {
+    const confirm = button(note ? "Delete" : "Discard", "lp-button lp-button-destructive");
+    confirm.onclick = () => {
+      sheet?.dismiss();
+      if (note)
+        host.remove();
+      else {
+        ui.drafts.delete(selected);
+        host.back();
+      }
+    };
+    sheet = showPocketSheet(remove, note ? "Delete note?" : "Discard draft?", confirm, { closeLabel: "Cancel", onDismiss: () => {
+      sheet = undefined;
+    } });
+  });
+  remove.disabled = !!ui.pending;
+  footer.append(remove, status);
+  if (note)
+    footer.append(action3("compose", "New note", () => host.open("__new__")));
+  page.append(content, footer);
+  sync();
+  host.onCleanup(() => sheet?.dismiss());
+}
+function renderNotes(host) {
+  const page = el("div", "lp-page lp-journal"), nav = el("header", "lp-nav");
+  page.append(nav);
+  const note = host.notes.find((item) => item.id === host.selected);
+  if (note || host.selected === "__new__")
+    editor2(host, page, nav, note);
+  else
+    list3(host, page, nav);
+  return page;
+}
+
 // src/domain/gallery-page.ts
 var GALLERY_PAGE_SIZE = 48;
-
-// src/frontend/components/tts-connection.ts
-async function listTtsConnections(signal) {
-  const response = await fetch("/api/v1/tts-connections?limit=100", { credentials: "same-origin", signal });
-  if (!response.ok)
-    throw new Error("Could not load Lumiverse TTS connections.");
-  const payload = await response.json();
-  return (Array.isArray(payload.data) ? payload.data : []).flatMap((item) => {
-    if (!item || typeof item !== "object")
-      return [];
-    const value = item;
-    return typeof value.id === "string" && typeof value.name === "string" ? [{
-      id: value.id,
-      name: value.name,
-      model: typeof value.model === "string" ? value.model : undefined,
-      voice: typeof value.voice === "string" ? value.voice : undefined
-    }] : [];
-  });
-}
-async function listTtsChoices(connectionId, kind, signal) {
-  const response = await fetch(`/api/v1/tts-connections/${encodeURIComponent(connectionId)}/${kind}`, { credentials: "same-origin", signal });
-  if (!response.ok)
-    throw new Error("Could not load TTS choices.");
-  const payload = await response.json();
-  if (payload.error)
-    throw new Error("Could not load TTS choices.");
-  return (Array.isArray(payload[kind]) ? payload[kind] : []).flatMap((item) => {
-    if (!item || typeof item !== "object")
-      return [];
-    const value = item;
-    if (typeof value.id !== "string" || !value.id)
-      return [];
-    const name = typeof value.label === "string" ? value.label : typeof value.name === "string" ? value.name : value.id;
-    return [{ id: value.id, label: `${name}${typeof value.language === "string" && value.language ? ` (${value.language})` : ""}` }];
-  });
-}
-async function synthesizeVoiceMessage(connectionId, text, signal, options) {
-  const response = await fetch("/api/v1/tts/synthesize", {
-    method: "POST",
-    credentials: "same-origin",
-    signal,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ connectionId, text, voice: options?.voice || undefined, model: options?.model || undefined })
-  });
-  if (!response.ok)
-    throw new Error("The selected TTS connection could not generate audio. Check it in Lumiverse Connections.");
-  const blob = await response.blob();
-  if (!blob.size || !/^audio\//i.test(blob.type))
-    throw new Error("The TTS connection did not return playable audio.");
-  return blob;
-}
 
 // src/frontend/components/pocket-icons.ts
 var SVG_NS = "http://www.w3.org/2000/svg";
 var STROKE_PATHS = {
   back: ["m15 18-6-6 6-6"],
+  pencil: ["m15 5 4 4M4 20l4.9-1L21 6.9a1.6 1.6 0 0 0 0-2.3l-1.6-1.5a1.6 1.6 0 0 0-2.3 0L5 15.2 4 20Z"],
+  photo: ["M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z", "m4 17 5-5 4 4 3-3 5 5", "M16 7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"],
+  tune: ["M3 7h3m5 0h10M3 17h10m5 0h3", "M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"],
+  clock: ["M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0Z", "M12 6v6l4 2"],
+  check: ["m5 12 5 5L20 7"],
+  people: ["M12 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM2 20v-1a6.5 5 0 0 1 13 0v1", "M16 5a3.3 3.3 0 0 1 0 6m2 3q4 1 4 6"],
+  focus: ["M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3", "M9 12h6m-3-3v6"],
+  arrow: ["M5 12h14m-6-6 6 6-6 6"],
+  replay: ["M4 10a8 8 0 1 1 2 8", "M4 4v6h6"],
   video: [
     "M15 10l4.6-2.6A1 1 0 0 1 21 8.3v7.4a1 1 0 0 1-1.4.9L15 14",
     "M3 6.5h12v11H3z"
@@ -32175,6 +32517,7 @@ var STROKE_PATHS = {
   transcript: ["M4 6h16", "M4 12h16", "M4 18h10"]
 };
 var FILL_PATHS = {
+  more: "M7 12a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0Zm6.75 0a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0Zm6.75 0a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0Z",
   message: "M12 3C6.5 3 2 6.8 2 11.5c0 2.5 1.2 4.7 3.2 6.3L4 21.5l4.2-1.8c1.2.4 2.5.6 3.8.6 5.5 0 10-3.8 10-8.8S17.5 3 12 3Z",
   phoneEnd: "M22.7 15.2c-.8-.8-2-1.5-3.4-2-1.1-.4-2.3-.6-3.4-.6-.6 0-1.1.4-1.3.9l-.6 1.5c-1.3-.3-2.7-.3-4 0l-.6-1.5c-.2-.5-.7-.9-1.3-.9-1.1 0-2.3.2-3.4.6-1.4.5-2.6 1.2-3.4 2-.5.5-.6 1.3-.2 1.9l1.2 1.8c.4.6 1.2.8 1.9.5l2.5-1.1c.6-.3.9-.9.9-1.5v-.7c1.4-.2 2.8-.2 4.2 0v.7c0 .6.3 1.2.9 1.5l2.5 1.1c.7.3 1.5.1 1.9-.5l1.2-1.8c.4-.6.3-1.4-.2-1.9Z",
   play: "M7 5.2v13.6a1 1 0 0 0 1.5.85l10.6-6.8a1 1 0 0 0 0-1.7L8.5 4.35A1 1 0 0 0 7 5.2Z"
@@ -32235,6 +32578,289 @@ function pocketIcon(name, className = "") {
     svg.append(svgEl("path", { d }));
   }
   return svg;
+}
+
+// src/frontend/components/suite-controls.ts
+function iconControl(control, name) {
+  control.title = control.getAttribute("aria-label") || control.textContent || "";
+  control.classList.add("lp-suite-icon");
+  control.replaceChildren(pocketIcon(name), el("span", "lp-visually-hidden", control.textContent || control.title));
+}
+function styleSuiteAction(control) {
+  switch (control.textContent) {
+    case "New":
+    case "Add":
+      iconControl(control, "plus");
+      break;
+    case "Edit":
+      iconControl(control, "pencil");
+      break;
+    case "Refresh":
+      iconControl(control, "replay");
+      break;
+    case "⋯":
+      iconControl(control, "more");
+      break;
+    case "Save":
+      control.classList.add("lp-suite-done");
+      break;
+  }
+}
+
+// src/frontend/apps/gallery.ts
+function photoDate(item) {
+  if (!item.createdAt)
+    return "";
+  return new Date(item.createdAt * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+function galleryPhotoInfo(item) {
+  return [photoDate(item), item.width && item.height ? `${item.width} × ${item.height}` : "", item.mimeType?.split("/")[1]?.toUpperCase()].filter(Boolean).join(" · ");
+}
+function thumbnail(item, host) {
+  const tile = button("", "lp-gallery-item");
+  tile.title = item.filename || "Gallery image";
+  tile.setAttribute("aria-label", `Open photo: ${tile.title}`);
+  tile.dataset.selected = String(item.id === host.selected);
+  if (item.id === host.selected)
+    tile.setAttribute("aria-current", "true");
+  const image = el("img");
+  image.loading = "lazy";
+  image.alt = "";
+  image.addEventListener("error", () => {
+    tile.dataset.missing = "true";
+    const missing = el("span", "lp-gallery-missing");
+    missing.append(pocketIcon("photo"), "Image unavailable");
+    image.replaceWith(missing);
+  }, { once: true });
+  image.src = item.thumbnailUrl || item.url;
+  tile.append(image);
+  if (item.filename)
+    tile.append(el("span", "lp-gallery-meta", item.filename));
+  tile.addEventListener("click", () => host.open(item));
+  return tile;
+}
+function galleryLibrary(page, content, host) {
+  const { gallery, loading, scope } = host;
+  page.classList.add("lp-gallery");
+  const filters = el("div", "lp-gallery-filters");
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", "Photo source");
+  for (const [key, label] of [["chat", "This chat"], ["character", "Character"], ["phone", "Pocket"], ["all", "All"]]) {
+    const chip = button(label, "lp-chip");
+    chip.setAttribute("aria-pressed", String(key === scope));
+    chip.onclick = () => host.request(key);
+    filters.append(chip);
+  }
+  content.before(filters);
+  content.setAttribute("aria-busy", String(loading));
+  if (host.error)
+    content.append(el("p", "lp-gallery-error", host.error));
+  let group, lastDate = "";
+  for (const item of gallery.data) {
+    const date = photoDate(item);
+    if (!group || date !== lastDate) {
+      group = el("div", "lp-gallery-grid");
+      if (date)
+        content.append(el("h2", "lp-gallery-date", date));
+      content.append(group);
+      lastDate = date;
+    }
+    group.append(thumbnail(item, host));
+  }
+  if (gallery.data.length === 1)
+    content.classList.add("lp-gallery-single");
+  if (!gallery.data.length && !loading && !host.error)
+    content.append(host.empty());
+  const offset = gallery.offset || 0, limit = gallery.limit || GALLERY_PAGE_SIZE;
+  if (!offset && gallery.total <= limit && !loading)
+    return;
+  const pager = el("nav", "lp-gallery-pagination");
+  pager.setAttribute("aria-label", "Gallery pages");
+  const previous = button("Previous", "lp-gallery-page"), next = button("Next", "lp-gallery-page");
+  iconControl(previous, "back");
+  iconControl(next, "back");
+  previous.disabled = loading || offset === 0;
+  next.disabled = loading || offset + limit >= gallery.total;
+  previous.onclick = () => host.request(scope, Math.max(0, offset - limit));
+  next.onclick = () => host.request(scope, offset + limit);
+  const range = el("span", "", loading ? "Loading images…" : `${offset + 1}–${offset + gallery.data.length} of ${gallery.total}`);
+  range.setAttribute("role", "status");
+  pager.append(previous, range, next);
+  content.after(pager);
+}
+
+// src/frontend/apps/timeline.ts
+function timelineClock(state, session, update) {
+  const clock = el("details", "lp-timeline-clock");
+  const summary = el("summary");
+  const date = new Date(state.roleplayNow);
+  const stamp = el("span", "lp-timeline-stamp");
+  stamp.append(date.toLocaleDateString(undefined, { month: "short" }), el("strong", "", String(date.getDate())));
+  const source = state.roleplayClockSource;
+  const reading = source === "narrative" && state.roleplayClockPrecision !== "exact" ? clockLabel(state.roleplayClockLabel) || "Story time" : formatTime(date);
+  const text = el("span", "lp-timeline-now");
+  const open = state.events.reduce((count, event) => count + Number(!event.completed), 0);
+  text.append(el("strong", "", date.toLocaleDateString(undefined, { weekday: "long" })), el("span", "", `${session ? "Session" : "Story"} clock · ${reading}`), el("small", "", `${open} open ${open === 1 ? "beat" : "beats"} · ${state.events.length - open} resolved`));
+  summary.append(stamp, text, pocketIcon("back"));
+  const form = el("form", "lp-clock-fields");
+  const field = el("input", "lp-input");
+  field.type = "datetime-local";
+  field.value = dateTimeLocal(state.roleplayNow);
+  field.required = true;
+  field.setAttribute("aria-label", session ? "Session time" : "Roleplay time");
+  const save = button(session ? "Set session time" : "Set roleplay now", "lp-timeline-link");
+  save.type = "submit";
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const parsed = new Date(field.value);
+    if (Number.isFinite(parsed.getTime()))
+      update(parsed.toISOString());
+  };
+  const origin = source === "manual" ? "Manual" : source === "narrative" ? "Narrative" : "Legacy / fallback";
+  const precision = state.roleplayClockPrecision !== "unknown" ? state.roleplayClockPrecision : "";
+  const info = [origin, precision, state.roleplayClockLabel].filter(Boolean).join(" · ");
+  form.append(field, el("p", "", info), save);
+  clock.append(summary, form);
+  return clock;
+}
+function eventTime(event) {
+  if (event.whenText && event.whenText !== event.start)
+    return event.whenText;
+  if (event.whenKind === "unscheduled")
+    return "Unscheduled";
+  if (event.whenKind === "relative")
+    return "Relative to story";
+  return event.whenKind === "approximate" ? `Around ${formatDate(event.start, true)}` : formatDate(event.start, true);
+}
+function timelineAgenda(events, session, open) {
+  const agenda = el("div", "lp-timeline");
+  for (const resolved of [false, true]) {
+    const group = events.filter((event) => Boolean(event.completed) === resolved);
+    if (!group.length)
+      continue;
+    const direction = resolved ? -1 : 1;
+    group.sort((a, b) => direction * (Date.parse(a.start) - Date.parse(b.start)));
+    const section = el("section", "lp-timeline-section");
+    section.append(el("h2", "", resolved ? "Resolved" : session ? "In this session" : "In the story"));
+    const list = el("ol");
+    for (const event of group) {
+      const row = el("li", "lp-event");
+      row.dataset.completed = String(resolved);
+      if (event.color)
+        row.style.setProperty("--event-color", event.color);
+      const dot = el("span", "lp-event-dot");
+      if (resolved)
+        dot.append(pocketIcon("check"));
+      const card = button("", "lp-event-card");
+      const when = el("span", "lp-event-when");
+      when.append(pocketIcon("clock"), eventTime(event));
+      card.append(when, el("strong", "", event.title));
+      if (event.description)
+        card.append(el("span", "lp-event-description", event.description));
+      const meta = el("span", "lp-event-meta");
+      if (event.lane)
+        meta.append(el("span", "lp-event-lane", event.lane));
+      if (event.participantNames?.length) {
+        const people = el("span", "lp-event-guests");
+        people.append(pocketIcon("people"), el("span", "", event.participantNames.join(", ")));
+        meta.append(people);
+      }
+      if (resolved)
+        meta.append(el("span", "lp-visually-hidden", "Completed"));
+      if (meta.childElementCount)
+        card.append(meta);
+      card.onclick = () => open(event.id);
+      row.append(dot, card);
+      list.append(row);
+    }
+    section.append(list);
+    agenda.append(section);
+  }
+  return agenda;
+}
+
+// src/frontend/progress-patches.ts
+function patchCameraProgress(root, message, preview, busy) {
+  const status = root.querySelector(".lp-camera-progress");
+  if (!status)
+    return;
+  status.textContent = message;
+  const page = root.querySelector(".lp-camera");
+  if (page && busy)
+    page.dataset.captureState = "generating";
+  const finder = root.querySelector(".lp-photo-viewfinder");
+  if (finder && preview) {
+    let image = finder.querySelector(":scope > img");
+    if (!image) {
+      image = finder.ownerDocument.createElement("img");
+      image.alt = "Camera preview";
+      finder.prepend(image);
+      finder.querySelector(".lp-camera-subject")?.remove();
+    }
+    if (image.getAttribute("src") !== preview)
+      image.src = preview;
+  }
+  const shutter = root.querySelector(".lp-shutter");
+  if (shutter) {
+    shutter.dataset.busy = String(busy);
+    if (busy)
+      shutter.disabled = false;
+  }
+  const label = root.querySelector(".lp-camera-shutter-label");
+  if (label && busy)
+    label.textContent = "Tap to stop";
+  frontendPerformance.record("ui", "progress.camera", 0, 1);
+}
+
+// src/frontend/components/tts-connection.ts
+async function listTtsConnections(signal) {
+  const response = await fetch("/api/v1/tts-connections?limit=100", { credentials: "same-origin", signal });
+  if (!response.ok)
+    throw new Error("Could not load Lumiverse TTS connections.");
+  const payload = await response.json();
+  return (Array.isArray(payload.data) ? payload.data : []).flatMap((item) => {
+    if (!item || typeof item !== "object")
+      return [];
+    const value = item;
+    return typeof value.id === "string" && typeof value.name === "string" ? [{
+      id: value.id,
+      name: value.name,
+      model: typeof value.model === "string" ? value.model : undefined,
+      voice: typeof value.voice === "string" ? value.voice : undefined
+    }] : [];
+  });
+}
+async function listTtsChoices(connectionId, kind, signal) {
+  const response = await fetch(`/api/v1/tts-connections/${encodeURIComponent(connectionId)}/${kind}`, { credentials: "same-origin", signal });
+  if (!response.ok)
+    throw new Error("Could not load TTS choices.");
+  const payload = await response.json();
+  if (payload.error)
+    throw new Error("Could not load TTS choices.");
+  return (Array.isArray(payload[kind]) ? payload[kind] : []).flatMap((item) => {
+    if (!item || typeof item !== "object")
+      return [];
+    const value = item;
+    if (typeof value.id !== "string" || !value.id)
+      return [];
+    const name = typeof value.label === "string" ? value.label : typeof value.name === "string" ? value.name : value.id;
+    return [{ id: value.id, label: `${name}${typeof value.language === "string" && value.language ? ` (${value.language})` : ""}` }];
+  });
+}
+async function synthesizeVoiceMessage(connectionId, text, signal, options) {
+  const response = await fetch("/api/v1/tts/synthesize", {
+    method: "POST",
+    credentials: "same-origin",
+    signal,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ connectionId, text, voice: options?.voice || undefined, model: options?.model || undefined })
+  });
+  if (!response.ok)
+    throw new Error("The selected TTS connection could not generate audio. Check it in Lumiverse Connections.");
+  const blob = await response.blob();
+  if (!blob.size || !/^audio\//i.test(blob.type))
+    throw new Error("The TTS connection did not return playable audio.");
+  return blob;
 }
 
 // src/frontend/components/voice-pill.ts
@@ -33386,7 +34012,20 @@ function themeColorControls(palette, update) {
   const body = el("div", "lp-palette-sections");
   const bezel = control("Bezel", "bezel");
   bezel.classList.add("lp-palette-bezel");
-  body.append(bezel);
+  const finishes = el("div", "lp-bezel-finishes");
+  finishes.setAttribute("role", "group");
+  finishes.setAttribute("aria-label", "Bezel finishes");
+  for (const [name, value] of [["Natural", "#b9b5ad"], ["Graphite", "#545764"], ["Blue", "#6e8cab"], ["Lilac", "#b2a1cf"]]) {
+    const finish = button("", "lp-finish");
+    finish.dataset.finish = value;
+    finish.setAttribute("aria-label", `${name} titanium`);
+    finish.title = `${name} titanium`;
+    finish.style.setProperty("--lp-finish", value);
+    finish.setAttribute("aria-pressed", String(value === palette.bezel));
+    finish.addEventListener("click", () => update("bezel", value));
+    finishes.append(finish);
+  }
+  body.append(bezel, finishes);
   const groups = [
     ["Interface", [["Background", "background", "UI background"], ["Surface", "surface", "UI surface"], ["Text", "text", "UI text"]]],
     ["Home", [["Top", "wallpaperPrimary", "Home top"], ["Bottom", "wallpaperSecondary", "Home bottom"]]],
@@ -33409,6 +34048,8 @@ function themeColorControls(palette, update) {
     sync(next) {
       for (const [key, input] of inputs)
         input.value = next[key];
+      for (const finish of finishes.querySelectorAll("button"))
+        finish.setAttribute("aria-pressed", String(finish.dataset.finish === next.bezel));
     }
   };
 }
@@ -33602,9 +34243,7 @@ function appearance(host) {
   }));
   custom.append(css, apply);
   const preview = el("div", "lp-theme-live");
-  preview.style.background = settings.colors.background;
-  preview.style.color = settings.colors.text;
-  preview.append(el("strong", "lp-theme-preview-header", "Alex"), el("span", "lp-copy", "Messages · Online"));
+  preview.append(el("strong", "lp-theme-preview-header", "Messages preview"));
   const incoming = el("span", "lp-theme-preview-incoming", "Coffee after work?");
   preview.append(incoming);
   const sample = el("span", "lp-message-surface", "See you soon.");
@@ -33614,6 +34253,7 @@ function appearance(host) {
   const updatePreview = () => {
     preview.style.background = settings.colors.background;
     preview.style.color = settings.colors.text;
+    preview.style.setProperty("--lp-preview-finish", settings.colors.bezel);
     sample.style.background = outgoingSurface(settings.colors.accent);
     incoming.style.background = settings.colors.surface;
     paletteControls.sync(settings.colors);
@@ -33624,6 +34264,7 @@ function appearance(host) {
   const iconPacks = button("Icon packs", "lp-button");
   iconPacks.dataset.iconPackLauncher = "true";
   iconPacks.onclick = () => host.chooseIconPack?.();
+  updatePreview();
   content.append(preview, themes, paletteControls.accent, paletteControls.advanced, iconPacks, wallpapers, scaleCard, motion, scrolling, disclosure("Custom CSS", custom));
   return page;
 }
@@ -35605,7 +36246,8 @@ Recovering`;
 
 // src/frontend/apps/tracker-settings.ts
 function trackerSettings(host) {
-  const { page, content } = host.page("Tracker settings", "Saved with this roleplay");
+  const { page, content } = host.page("Tracker settings");
+  content.classList.add("lp-tracker-settings");
   const saved = normalizeTrackerContextSettings(host.state.trackerSettings);
   const settings = normalizeTrackerContextSettings(host.draft || saved);
   const delivery = el("select", "lp-select");
@@ -35626,24 +36268,38 @@ function trackerSettings(host) {
   prompt.maxLength = TRACKER_PROMPT_LIMIT;
   prompt.value = settings.prompt;
   prompt.dataset.trackerContextControl = "prompt";
-  content.append(fieldBlock("Send tracker context using", delivery, "Choose one delivery path. Automatic injection adds the tracker prompt and live state to each RP request. Macro mode lets your preset choose where they appear."), fieldBlock("Live state context prompt", prompt, "Live tracker data and write permissions are always appended. Leave this blank for data and built-in guidance only."));
-  const reset = button("Restore default prompt", "lp-button lp-button-quiet");
+  const deliveryHelp = el("p", "lp-tracker-help");
+  deliveryHelp.id = `tracker-delivery-${uuid()}`;
+  delivery.setAttribute("aria-describedby", deliveryHelp.id);
+  const deliveryGroup = el("div", "lp-tracker-group");
+  deliveryGroup.append(fieldBlock("Send tracker context using", delivery), deliveryHelp);
+  const promptGroup = el("div", "lp-tracker-group");
+  const reset = button("Restore default prompt", "lp-tracker-reset");
+  promptGroup.append(fieldBlock("Live state context prompt", prompt, "Leave blank to send only live values, write permissions and built-in guidance."), reset);
+  placementControls.classList.add("lp-tracker-group");
+  placementControls.prepend(el("h2", "", "Injection placement"));
   delivery.disabled = prompt.disabled = reset.disabled = host.pending;
   for (const control of placementControls.querySelectorAll("input,select"))
     control.disabled = host.pending;
   const macros = trackerMacroLibrary(host.state);
-  const previewLabel = el("div", "lp-eyebrow", "Live tracker context preview");
+  const previewLabel = el("h2", "", "Live tracker context preview");
   previewLabel.id = `tracker-preview-${uuid()}`;
   const preview = el("pre", "lp-tracker-context-preview");
   preview.tabIndex = 0;
   preview.setAttribute("role", "region");
   preview.setAttribute("aria-labelledby", previewLabel.id);
-  const save = button(host.pending ? "Saving…" : "Save tracker settings");
+  const save = button(host.pending ? "Saving…" : "Save tracker settings", "lp-tracker-primary");
   save.disabled = host.pending;
+  const previewGroup = el("section", "lp-tracker-context-group");
+  previewGroup.append(previewLabel, preview);
+  const syncDelivery = () => {
+    const automatic = delivery.value === "injection";
+    macros.hidden = automatic;
+    placementControls.hidden = !automatic;
+    deliveryHelp.textContent = automatic ? "Include visible trackers in every request for this roleplay." : "Use the macros below to place visible trackers in your RP preset.";
+  };
   const update = (draft = false) => {
     const next = normalizeTrackerContextSettings({ delivery: delivery.value, prompt: prompt.value, ...placement ? { placement } : {} });
-    macros.hidden = next.delivery !== "macros";
-    placementControls.hidden = next.delivery === "macros";
     const context = trackerContext(host.state, next);
     if (preview.textContent !== context)
       preview.textContent = context;
@@ -35652,14 +36308,18 @@ function trackerSettings(host) {
       save.textContent = "Save tracker settings";
     }
   };
-  delivery.addEventListener("change", () => update(true));
+  delivery.addEventListener("change", () => {
+    syncDelivery();
+    update(true);
+  });
   prompt.addEventListener("input", () => update(true));
   reset.addEventListener("click", () => {
     prompt.value = DEFAULT_TRACKER_PROMPT;
     update(true);
   });
   save.addEventListener("click", () => host.send("lumiphone:save_tracker_settings", { settings: { delivery: delivery.value, prompt: prompt.value, ...placement ? { placement } : {} } }));
-  content.append(placementControls, reset, macros, save, previewLabel, preview);
+  content.append(deliveryGroup, promptGroup, placementControls, save, macros, previewGroup);
+  syncDelivery();
   update();
   if (host.state.trackers.some((tracker) => tracker.visibleToModel && trackerUsesRealClock(tracker))) {
     const timer = window.setInterval(() => {
@@ -35731,7 +36391,7 @@ function targetLabel(target) {
 }
 function dashboard(host) {
   let dismissMenu;
-  const { page, content } = host.page("Trackers", "Live roleplay state", { label: "⋯", ariaLabel: "Tracker actions", callback: () => {
+  const { page, content } = host.page("Trackers", "", { label: "⋯", ariaLabel: "Tracker actions", callback: () => {
     if (dismissMenu) {
       dismissMenu();
       return;
@@ -35740,32 +36400,34 @@ function dashboard(host) {
       dismissMenu = undefined;
     });
   } });
-  const anchor = page.querySelector(".lp-nav-action:last-child");
+  content.classList.add("lp-tracker-dashboard");
+  const anchor = page.querySelector('.lp-nav-action[aria-label="Tracker actions"]');
   anchor.classList.add("lp-tracker-menu-toggle");
   anchor.setAttribute("aria-haspopup", "menu");
   anchor.setAttribute("aria-expanded", "false");
   host.onCleanup(() => dismissMenu?.());
   const filters = el("div", "lp-tracker-filters");
-  const all = button("All", "lp-chip");
-  all.setAttribute("aria-pressed", "true");
-  filters.appendChild(all);
-  const choices = [...new Set(host.state.trackers.flatMap((tracker) => [tracker.kind, tracker.target.type]))];
-  for (const choice of choices) {
-    const filter = button(choice[0].toUpperCase() + choice.slice(1), "lp-chip");
-    filter.dataset.filter = choice;
-    filters.appendChild(filter);
-  }
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", "Filter by tracker type or target");
   const applyFilter = (choice = "") => {
     for (const card of content.querySelectorAll(".lp-tracker-card")) {
       card.hidden = Boolean(choice && card.dataset.kind !== choice && card.dataset.target !== choice);
     }
-    for (const chip of filters.querySelectorAll(".lp-chip"))
-      chip.setAttribute("aria-pressed", String((chip.dataset.filter || "") === choice));
+    for (const chip of filters.querySelectorAll("button"))
+      chip.setAttribute("aria-pressed", String(chip.dataset.filter === choice));
   };
-  all.addEventListener("click", () => applyFilter());
-  for (const filter of filters.querySelectorAll("[data-filter]"))
-    filter.addEventListener("click", () => applyFilter(filter.dataset.filter));
-  content.appendChild(filters);
+  if (host.state.trackers.length) {
+    const kinds = new Set(host.state.trackers.map((t) => t.kind));
+    const targets = new Set(host.state.trackers.map((t) => t.target.type));
+    for (const choice of ["", ...kinds, ...targets]) {
+      const filter = button(choice ? choice[0].toUpperCase() + choice.slice(1) : "All", "lp-tracker-filter");
+      filter.dataset.filter = choice;
+      filter.setAttribute("aria-pressed", String(!choice));
+      filter.addEventListener("click", () => applyFilter(choice));
+      filters.appendChild(filter);
+    }
+    content.appendChild(filters);
+  }
   for (const tracker of host.state.trackers) {
     const card = trackerDisplay(tracker, host.state);
     card.dataset.clickable = "true";
@@ -35782,8 +36444,10 @@ function dashboard(host) {
     content.appendChild(card);
   }
   if (!host.state.trackers.length) {
-    const empty = el("div", "lp-empty");
-    empty.appendChild(el("p", "lp-copy", "Add Health, Trust, Hunger, Ammo, a roleplay countdown, a state, or a blank custom tracker."));
+    const empty = el("div", "lp-tracker-empty");
+    const add = button("Add new tracker", "lp-tracker-primary");
+    add.addEventListener("click", () => host.select("__templates", "config"));
+    empty.append(el("h2", "", "No trackers yet"), el("p", "", "Track health, trust, time or a custom value for this roleplay."), add);
     content.appendChild(empty);
   }
   const live = host.state.trackers.filter(trackerUsesRealClock);
@@ -35926,6 +36590,318 @@ function renderTrackersView(host) {
   return dashboard(host);
 }
 
+// src/backend/narrative-content.ts
+function cleanPhoneMessageText(value) {
+  return value.replace(/^\s*\[DM TURN:[^\r\n\]]*\][ \t]*(?:\r?\n)?/gm, "").replace(/^[ \t]*Saved story timestamp:[^\r\n]*(?:\r?\n[ \t]*precision not recorded\))?[ \t]*(?:\r?\n)?/gm, "").replace(/^[ \t]*Story time: (?:[0-9]{4}-[0-9]{2}-[0-9]{2}[^\r\n]*|Story time not recorded[^\r\n]*|[^\r\n]*\((?:approximate|relative|unknown)\))(?:\r?\n)?/gm, "").trim();
+}
+
+// src/frontend/apps/messages-inbox.ts
+var paths4 = {
+  back: "M15 4l-8 8 8 8",
+  next: "M9 5l7 7-7 7",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",
+  filter: "M3 6h18M6 12h12M10 18h4",
+  write: "M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M10 14l1-4 8-8 3 3-8 8-4 1Z",
+  heart: "M12 21 3.5 12.5C-2 6.5 6 0 12 6.5 18 0 26 6.5 20.5 12.5Z",
+  reply: "M10 5 2 12l8 7v-5c6 0 9 1 12 5-1-7-5-10-12-10Z"
+};
+function messageIcon(name) {
+  const icon = el("span", "lp-messages-icon");
+  icon.setAttribute("aria-hidden", "true");
+  icon.innerHTML = `<svg viewBox="0 0 24 24" fill="${name === "heart" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths4[name]}"/></svg>`;
+  return icon;
+}
+function messagePortrait(host, conversation) {
+  const members = counterpartActorIds(host.state, conversation, host.deviceOwnerActorId);
+  const portrait = el("span", "lp-messages-portrait");
+  portrait.setAttribute("aria-hidden", "true");
+  for (const id of members.slice(0, 3)) {
+    const actor = resolvePocketActor(host.state, id);
+    const face = el("span", "lp-messages-face", deviceActorName(host.state, id).slice(0, 1).toUpperCase());
+    face.style.backgroundColor = avatarColor(id);
+    if (actor?.avatarUrl) {
+      const image = el("img"), focus = actor.contact?.avatarFocus;
+      image.src = actor.avatarUrl;
+      image.alt = "";
+      image.style.objectPosition = `${focus?.x ?? 50}% ${focus?.y ?? 50}%`;
+      face.replaceChildren(image);
+    }
+    portrait.append(face);
+  }
+  if (!members.length)
+    portrait.textContent = conversation.title.slice(0, 1).toUpperCase();
+  return portrait;
+}
+function messageMenu(host, page, menu) {
+  const toggle = menu.querySelector("summary");
+  const outside = (event) => {
+    if (menu.open && !menu.contains(event.target))
+      menu.open = false;
+  };
+  const root = host.onCleanup ? page.ownerDocument : page;
+  root.addEventListener("pointerdown", outside);
+  root.addEventListener("focusin", outside);
+  host.onCleanup?.(() => {
+    root.removeEventListener("pointerdown", outside);
+    root.removeEventListener("focusin", outside);
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.open) {
+      event.preventDefault();
+      event.stopPropagation();
+      menu.open = false;
+      toggle.focus({ preventScroll: true });
+      return;
+    }
+    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key))
+      return;
+    const options = [...menu.querySelectorAll("button:enabled")];
+    if (!options.length)
+      return;
+    event.preventDefault();
+    menu.open = true;
+    const index = options.indexOf(event.target);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? -1 : event.key === "ArrowDown" ? index + 1 : Math.max(0, index) - 1;
+    options.at(next % options.length)?.focus();
+  });
+}
+function visibleChats(host) {
+  return host.state.conversations.filter((chat) => chat.channel !== "dating" && conversationVisibleOnDevice(host.state, chat, host.deviceOwnerActorId));
+}
+function changePin(host, chat, anchor) {
+  const pins = visibleChats(host).filter((item) => host.pinnedIds?.includes(item.id));
+  if (pins.length < 3 || pins.includes(chat)) {
+    host.togglePin?.(chat.id);
+    return;
+  }
+  const body = el("div", "lp-sheet-actions");
+  body.append(el("p", "lp-copy", "Choose a conversation to unpin."));
+  for (const pin of pins) {
+    const action = button(conversationTitleForDevice(host.state, pin, host.deviceOwnerActorId));
+    action.onclick = () => {
+      sheet?.dismiss();
+      host.togglePin?.(chat.id, pin.id);
+    };
+    body.append(action);
+  }
+  const sheet = showPocketSheet(anchor, "Replace a pin", body);
+  host.onCleanup?.(() => sheet?.dismiss());
+}
+function preview(message) {
+  if (message.format === "voice")
+    return "Voice message";
+  if (message.sticker)
+    return message.sticker.caption || message.sticker.description || "Sticker";
+  const text = message.sender === "contact" ? cleanPhoneMessageText(message.text) : message.text;
+  return text || (message.imageUrl ? "Photo" : message.spotifyShare ? "Music" : message.sharedCapture ? "Shared capture" : "");
+}
+function messagesInbox(host) {
+  const inbox = host.inbox ?? { query: "", filter: "All", scrollTop: 0 };
+  const selecting = !!host.selectionMode && !host.readOnlyDevice;
+  const chats = visibleChats(host).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+  const page = el("div", "lp-messages-inbox");
+  const nav = el("header", "lp-nav lp-messages-head");
+  const heading = el("h1", "lp-nav-title");
+  const list = el("div", "lp-conversation-list lp-messages-list");
+  const dock = el("div", "lp-messages-dock");
+  const count = el("span", "lp-visually-hidden");
+  count.setAttribute("role", "status");
+  nav.append(heading);
+  page.append(nav, list, dock, count);
+  if (host.readOnlyDevice) {
+    const back = button("", "lp-messages-circle");
+    back.setAttribute("aria-label", "‹ Back");
+    back.append(messageIcon("back"));
+    back.onclick = () => host.back();
+    nav.prepend(back);
+  }
+  const newChat = () => host.selectConversation("", "new-group");
+  const rows = chats.map((chat, index) => {
+    const name = conversationTitleForDevice(host.state, chat, host.deviceOwnerActorId);
+    const unread = conversationUnreadForDevice(host.state, chat, host.deviceOwnerActorId);
+    const last = chat.messages.at(-1);
+    const snippet = chat.replyFailure ? "Reply interrupted · retry in chat" : last ? (chat.kind === "group" && last.sender === "contact" ? `${last.senderName}: ` : "") + preview(last) : "No messages yet";
+    const row = selecting ? el("label", "lp-conversation-row lp-conversation-select") : button("", "lp-conversation-row");
+    row.dataset.conversationId = chat.id;
+    const marker = el("span", "lp-messages-marker");
+    if (unread)
+      marker.title = `${unread} unread`;
+    if (selecting) {
+      const check = el("input");
+      check.type = "checkbox";
+      check.checked = !!host.selectedConversationIds?.has(chat.id);
+      check.disabled = !!host.deletingConversations;
+      check.setAttribute("aria-label", `Select ${name}`);
+      check.dataset.appearanceFocus = `message-select-${index}`;
+      check.onchange = () => host.toggleConversationSelection?.(chat.id);
+      marker.append(check);
+    } else {
+      row.dataset.clickable = "true";
+      row.setAttribute("role", "button");
+      row.setAttribute("aria-label", `${name}${unread ? `, ${unread} unread` : ""}: ${snippet}`);
+      row.title = name;
+      row.onclick = () => {
+        inbox.scrollTop = list.scrollTop;
+        host.selectConversation(chat.id);
+      };
+      if (unread)
+        marker.append(el("span", "lp-messages-dot"));
+    }
+    const summary = el("span", "lp-messages-summary"), line = el("span", "lp-messages-line");
+    const stamp = el("time", "", last ? formatTime(last.createdAt) : "");
+    if (last)
+      stamp.dateTime = last.createdAt;
+    line.append(el("strong", "", name), stamp, messageIcon("next"));
+    summary.append(line, el("span", "lp-messages-preview", snippet));
+    row.append(marker, messagePortrait(host, chat), summary);
+    return { chat, row, name: name.toLocaleLowerCase(), unread };
+  });
+  const pins = el("div", "lp-messages-pins");
+  const empty = chats.length ? host.empty("No results", "Try another search or filter.") : host.empty("No conversations yet", host.readOnlyDevice ? "There are no conversations on this device." : "Start a chat with one of your contacts.");
+  if (chats.length) {
+    const clear = button("Show all conversations", "lp-button lp-button-quiet");
+    clear.onclick = () => {
+      inbox.filter = "All";
+      const search = dock.querySelector("input");
+      search.value = inbox.query = "";
+      list.scrollTop = inbox.scrollTop = 0;
+      refresh();
+      search.focus({ preventScroll: true });
+    };
+    empty.append(clear);
+  }
+  if (!chats.length && !host.readOnlyDevice) {
+    const start = button("Start a chat", "lp-button lp-button-primary");
+    start.onclick = newChat;
+    empty.append(start);
+  }
+  list.append(pins, ...rows.map((entry) => entry.row), empty);
+  const filter = el("details", "lp-messages-menu"), trigger = el("summary", "lp-messages-circle");
+  trigger.dataset.appearanceFocus = "messages-filter";
+  const choices = el("div", "lp-conversation-menu-sheet");
+  function refresh() {
+    const query = selecting ? "" : inbox.query.trim().toLocaleLowerCase();
+    const mode = selecting ? "All" : inbox.filter;
+    const pinned = !selecting && !query && mode === "All" && host.pinnedIds?.length ? host.pinnedIds : undefined;
+    trigger.dataset.active = String(mode !== "All");
+    for (const option of choices.querySelectorAll("button"))
+      option.setAttribute("aria-pressed", String(option.textContent === mode));
+    if (!selecting)
+      heading.textContent = mode === "All" ? "Messages" : mode;
+    let found = 0;
+    for (const { chat, row, name, unread } of rows) {
+      row.hidden = mode === "Unread" && !unread || mode === "Groups" && chat.kind !== "group" || !!query && !name.includes(query) && !chat.messages.some((m) => m.text.toLocaleLowerCase().includes(query) || m.sticker?.caption?.toLocaleLowerCase().includes(query));
+      if (!row.hidden)
+        found++;
+      const pin = !!pinned?.includes(chat.id);
+      row.classList.toggle("lp-messages-pin", pin);
+      if (pin && row.parentNode !== pins)
+        pins.append(row);
+    }
+    if (!pinned && pins.childElementCount) {
+      for (const { row } of rows)
+        list.insertBefore(row, empty);
+    }
+    empty.hidden = found !== 0;
+    count.textContent = `${found} conversation${found === 1 ? "" : "s"}`;
+  }
+  if (selecting) {
+    const selected = chats.filter((chat) => host.selectedConversationIds?.has(chat.id)).map((chat) => chat.id);
+    heading.textContent = `${selected.length} selected`;
+    heading.setAttribute("aria-live", "polite");
+    const cancel = button("Cancel", "lp-messages-pill");
+    cancel.onclick = () => host.setSelectionMode?.(false);
+    nav.append(cancel);
+    const all = button("Select all", "lp-messages-pill");
+    all.disabled = !chats.length || !!host.deletingConversations;
+    all.onclick = () => host.selectAllConversations?.(chats.map((chat) => chat.id));
+    const remove = button(`Delete selected (${selected.length})`, "lp-messages-pill lp-button-destructive");
+    remove.disabled = !selected.length || !!host.deletingConversations;
+    remove.onclick = () => host.deleteConversations?.(selected, remove);
+    dock.classList.add("lp-conversation-selection-tools");
+    dock.append(all, remove);
+  } else {
+    trigger.setAttribute("aria-label", "Filter messages");
+    trigger.append(messageIcon("filter"));
+    for (const mode of ["All", "Unread", "Groups"]) {
+      const option = button(mode, "lp-conversation-menu-action");
+      option.onclick = () => {
+        inbox.filter = mode;
+        list.scrollTop = inbox.scrollTop = 0;
+        refresh();
+        filter.open = false;
+        trigger.focus();
+      };
+      choices.append(option);
+    }
+    filter.append(trigger, choices);
+    nav.append(filter);
+    messageMenu(host, page, filter);
+    const search = el("input");
+    search.type = "search";
+    search.value = inbox.query;
+    search.placeholder = "Search messages";
+    search.setAttribute("aria-label", search.placeholder);
+    search.dataset.appearanceFocus = "messages-search";
+    search.onkeydown = (event) => {
+      if (event.key === "Escape" && search.value)
+        event.stopPropagation();
+    };
+    search.oninput = () => {
+      inbox.query = search.value;
+      list.scrollTop = inbox.scrollTop = 0;
+      refresh();
+    };
+    const field = el("label", "lp-messages-search");
+    field.append(messageIcon("search"), search);
+    dock.append(field);
+    if (!host.readOnlyDevice) {
+      const menu = el("details", "lp-conversation-menu lp-inbox-actions lp-messages-menu");
+      const toggle = el("summary", "lp-messages-circle", "⋯");
+      toggle.setAttribute("aria-label", "Messages actions");
+      const actions = el("div", "lp-conversation-menu-sheet");
+      const action = (label, run) => {
+        const control = button(label, "lp-conversation-menu-action");
+        control.onclick = () => {
+          menu.open = false;
+          run();
+        };
+        actions.append(control);
+        return control;
+      };
+      action("New chat", newChat);
+      action("New group", () => host.selectConversation("", "group-editor")).disabled = listPocketActors(host.state).length < 2;
+      if (host.setSelectionMode)
+        action("Select chats", () => {
+          inbox.query = "";
+          inbox.filter = "All";
+          inbox.scrollTop = 0;
+          host.setSelectionMode?.(true);
+        }).disabled = !chats.length || !!host.deletingConversations;
+      action("‹ Back", () => host.back());
+      menu.append(toggle, actions);
+      nav.append(menu);
+      messageMenu(host, page, menu);
+      const compose = button("", "lp-messages-circle");
+      compose.setAttribute("aria-label", "New message");
+      compose.append(messageIcon("write"));
+      compose.onclick = newChat;
+      dock.append(compose);
+    }
+  }
+  refresh();
+  list.onscroll = () => {
+    if (page.isConnected)
+      inbox.scrollTop = list.scrollTop;
+  };
+  if (inbox.scrollTop)
+    requestAnimationFrame(() => {
+      if (page.isConnected)
+        list.scrollTop = inbox.scrollTop;
+    });
+  return page;
+}
+
 // src/frontend/components/event-invite.ts
 function eventStripe(message, conversationId, host) {
   const invite = message.eventSuggestion, pending = invite.status === "pending", update = pending && Boolean(invite.updateEventId);
@@ -35972,11 +36948,6 @@ function eventStripe(message, conversationId, host) {
   return row;
 }
 
-// src/backend/narrative-content.ts
-function cleanPhoneMessageText(value) {
-  return value.replace(/^\s*\[DM TURN:[^\r\n\]]*\][ \t]*(?:\r?\n)?/gm, "").replace(/^[ \t]*Saved story timestamp:[^\r\n]*(?:\r?\n[ \t]*precision not recorded\))?[ \t]*(?:\r?\n)?/gm, "").replace(/^[ \t]*Story time: (?:[0-9]{4}-[0-9]{2}-[0-9]{2}[^\r\n]*|Story time not recorded[^\r\n]*|[^\r\n]*\((?:approximate|relative|unknown)\))(?:\r?\n)?/gm, "").trim();
-}
-
 // src/frontend/apps/messages.ts
 function centerMessageInThread(thread, target) {
   const frame = thread.getBoundingClientRect(), targetFrame = target.getBoundingClientRect();
@@ -36004,6 +36975,7 @@ function newConversationView(host) {
   if (host.readOnlyDevice)
     return host.empty("Inspection mode", "Switch back to the roleplay Persona device to create or send conversations.");
   const { page, content } = host.page("New Message", "Choose a contact or start a group");
+  page.classList.add("lp-messages-picker");
   const search = el("input", "lp-input");
   search.type = "search";
   search.placeholder = "Who are we texting?";
@@ -36067,13 +37039,16 @@ function newConversationView(host) {
   const noMatches = el("p", "lp-copy", "Nobody by that name yet. Try another search or add a contact.");
   noMatches.hidden = true;
   search.addEventListener("input", () => {
+    const query = search.value.trim().toLocaleLowerCase();
     let count = 0;
     for (const row of directBody.querySelectorAll("[data-search]")) {
-      row.hidden = !row.dataset.search.includes(search.value.trim().toLocaleLowerCase());
+      row.hidden = !row.dataset.search.includes(query);
       if (!row.hidden)
         count++;
     }
-    noMatches.hidden = count > 0 || !search.value.trim();
+    for (const heading of directBody.querySelectorAll(".lp-eyebrow"))
+      heading.hidden = !!query;
+    noMatches.hidden = count > 0 || !query;
   });
   directBody.appendChild(noMatches);
   content.append(directSection, groupSection);
@@ -36084,13 +37059,16 @@ function groupEditor(host, conversation) {
     return host.empty("Inspection mode", "Switch back to the roleplay Persona device to modify group membership.");
   let saveGroup = () => {};
   const { page, content } = host.page(conversation ? "Group Details" : "New Group", "Choose at least two contacts", { label: "Save", callback: () => saveGroup() });
+  page.classList.add("lp-messages-picker");
   const title = el("input", "lp-input");
   title.placeholder = "Group name";
+  title.setAttribute("aria-label", title.placeholder);
   title.value = host.groupDraft?.title ?? conversation?.title ?? "";
   const choices = el("div", "lp-contact-checklist lp-participant-picker");
   const selected = new Set(host.groupDraft?.participants ?? (conversation ? conversationActorIds(conversation) : []));
   const count = el("p", "lp-copy");
   const selectedNames = el("div", "lp-selected-members");
+  count.setAttribute("role", "status");
   const save = page.querySelector(".lp-nav-action:last-child");
   const remember = () => {
     const participants = [...choices.querySelectorAll("input:checked")].map((entry) => entry.value);
@@ -36105,9 +37083,14 @@ function groupEditor(host, conversation) {
   const search = el("input", "lp-input");
   search.type = "search";
   search.placeholder = "Search group members";
+  search.setAttribute("aria-label", search.placeholder);
+  const noMatches = el("p", "lp-copy", "No matching members.");
+  noMatches.hidden = true;
   search.addEventListener("input", () => {
+    const query = search.value.trim().toLocaleLowerCase();
     for (const row of choices.querySelectorAll(".lp-picker-row"))
-      row.hidden = !row.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
+      row.hidden = !row.textContent.toLocaleLowerCase().includes(query);
+    noMatches.hidden = !!choices.querySelector(".lp-picker-row:not([hidden])");
   });
   for (const actor of listPocketActors(host.state)) {
     const row = el("label", "lp-picker-row");
@@ -36142,7 +37125,7 @@ function groupEditor(host, conversation) {
     if (participantActorIds.length < 2)
       return;
     save.disabled = true;
-    save.textContent = "Creating…";
+    save.textContent = conversation ? "Saving…" : "Creating…";
     if (host.groupSaving)
       return;
     host.saveGroup(conversation ? "lumiphone:update_conversation" : "lumiphone:create_conversation", {
@@ -36151,11 +37134,16 @@ function groupEditor(host, conversation) {
       participantActorIds
     });
   };
-  content.append(fieldBlock("Group name", title), count, selectedNames, search, choices);
+  content.append(fieldBlock("Group name", title), count, selectedNames, search, choices, noMatches);
   remember();
   if (conversation) {
     const remove = button("Delete group", "lp-button lp-button-danger");
-    remove.addEventListener("click", () => host.send("lumiphone:delete", { kind: "conversation", id: conversation.id }));
+    remove.addEventListener("click", () => {
+      if (host.deleteConversations)
+        host.deleteConversations([conversation.id], remove);
+      else
+        host.send("lumiphone:delete", { kind: "conversation", id: conversation.id });
+    });
     content.appendChild(remove);
   }
   return page;
@@ -36246,7 +37234,8 @@ function handoffActivity(host, conversation, relay) {
   }
   more.append(summary, secondary);
   activity.appendChild(more);
-  if (host.shouldFocusHandoff(relay.id))
+  if (host.shouldFocusHandoff(relay.id)) {
+    activity.dataset.focus = "true";
     requestAnimationFrame(() => {
       if (!activity.isConnected)
         return;
@@ -36254,6 +37243,7 @@ function handoffActivity(host, conversation, relay) {
       if (thread?.isConnected)
         centerMessageInThread(thread, activity);
     });
+  }
   return activity;
 }
 function referenceAttachment(host, reference) {
@@ -36307,6 +37297,44 @@ function referenceAttachment(host, reference) {
   node.appendChild(diagnostics);
   return node;
 }
+function patchThreadReadState(shell, state, owner, conversationId) {
+  const log = shell.querySelector(".lp-messages-log");
+  if (!log || log.dataset.pocketThread !== conversationId)
+    return false;
+  const chat = state.conversations.find((c) => c.id === conversationId);
+  if (!chat || !conversationVisibleOnDevice(state, chat, owner))
+    return false;
+  const nodes = log.querySelectorAll("[data-message-id]");
+  if (nodes.length !== chat.messages.length || chat.messages.some((m, i) => nodes[i].dataset.messageId !== m.id))
+    return false;
+  const opened = shell.querySelector("dialog[open] .lp-messages-detail");
+  for (const [index, bubble] of nodes.entries()) {
+    const message = chat.messages[index];
+    if (message.call || message.timeskip || bubble.dataset.delivery === message.status)
+      continue;
+    const detail = `${messageClock(state, message).label} · ${message.status}`;
+    bubble.dataset.delivery = message.status;
+    bubble.title = detail;
+    const time = bubble.querySelector(".lp-bubble-time");
+    if (time)
+      time.textContent = detail;
+    const more = bubble.querySelector(".lp-message-more");
+    if (more)
+      more.title = `Message actions · ${detail}`;
+    if (opened?.dataset.detailFor === message.id)
+      opened.textContent = detail;
+    const receipt = bubble.querySelector(".lp-messages-receipt");
+    if (receipt) {
+      if (index !== nodes.length - 1 || bubble.dataset.sender !== "persona")
+        receipt.remove();
+      else {
+        receipt.dataset.status = message.status;
+        receipt.textContent = message.status;
+      }
+    }
+  }
+  return true;
+}
 function renderMessagesView(host) {
   const dating = typeof host.dating === "boolean" ? host.dating : host.state.conversations.some((c) => c.id === host.selectedConversationId && c.channel === "dating");
   const selectedConversation = host.state.conversations.find((item) => item.id === host.selectedConversationId && Boolean(item.channel === "dating") === Boolean(dating) && conversationVisibleOnDevice(host.state, item, host.deviceOwnerActorId)) || null;
@@ -36317,93 +37345,20 @@ function renderMessagesView(host) {
   if (selectedConversation?.kind === "group" && host.selectedView === "group-detail")
     return groupEditor(host, selectedConversation);
   if (!selectedConversation) {
+    if (!dating)
+      return messagesInbox(host);
     const conversations = host.state.conversations.filter((conversation) => !conversation.archived && Boolean(conversation.channel === "dating") === Boolean(dating) && conversationVisibleOnDevice(host.state, conversation, host.deviceOwnerActorId)).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
-    const selecting = Boolean(host.selectionMode && !host.readOnlyDevice && !dating);
-    const inboxMenu = !dating && !host.readOnlyDevice && Boolean(host.setSelectionMode);
-    const { page, content } = host.page("Messages", `${conversations.length} conversation${conversations.length === 1 ? "" : "s"}`, !host.readOnlyDevice && (selecting || !inboxMenu) ? {
-      label: selecting ? "Cancel" : "New",
-      callback: () => selecting ? host.setSelectionMode?.(false) : host.selectConversation("", "new-group")
+    const { page, content } = host.page("Messages", `${conversations.length} conversation${conversations.length === 1 ? "" : "s"}`, !host.readOnlyDevice ? {
+      label: "New",
+      callback: () => host.selectConversation("", "new-group")
     } : undefined);
     content.classList.add("lp-conversation-list");
-    if (inboxMenu && !selecting) {
-      const menu = el("details", "lp-conversation-menu lp-inbox-actions"), toggle = el("summary", "lp-nav-action", "⋯"), choices = el("div", "lp-conversation-menu-sheet");
-      toggle.setAttribute("aria-label", "Messages actions");
-      const add = button("New chat", "lp-conversation-menu-action"), select = button("Select chats", "lp-conversation-menu-action");
-      select.disabled = !conversations.length || Boolean(host.deletingConversations);
-      add.onclick = () => {
-        menu.open = false;
-        host.selectConversation("", "new-group");
-      };
-      select.onclick = () => {
-        menu.open = false;
-        host.setSelectionMode?.(true);
-      };
-      choices.append(add, select);
-      menu.append(toggle, choices);
-      const nav = page.querySelector(".lp-nav"), slot = nav?.lastElementChild;
-      if (slot)
-        slot.replaceWith(menu);
-      else
-        (nav || page).append(menu);
-      menu.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && menu.open) {
-          event.preventDefault();
-          event.stopPropagation();
-          menu.open = false;
-          toggle.focus();
-        }
-        if (event.key === "ArrowDown" && event.target === toggle) {
-          event.preventDefault();
-          menu.open = true;
-          add.focus();
-        }
-      });
-      const outside = (event) => {
-        if (menu.open && !menu.contains(event.target))
-          menu.open = false;
-      };
-      if (host.onCleanup) {
-        document.addEventListener("pointerdown", outside);
-        document.addEventListener("focusin", outside);
-        host.onCleanup(() => {
-          document.removeEventListener("pointerdown", outside);
-          document.removeEventListener("focusin", outside);
-        });
-      } else {
-        page.addEventListener("pointerdown", outside);
-        page.addEventListener("focusin", outside);
-      }
-    }
-    if (selecting) {
-      const toolbar = el("div", "lp-conversation-selection-tools");
-      const select = button("Select all", "lp-button lp-button-quiet");
-      select.disabled = !conversations.length || Boolean(host.deletingConversations);
-      select.onclick = () => host.selectAllConversations?.(conversations.map((thread) => thread.id));
-      toolbar.append(select);
-      const selected = conversations.filter((thread) => host.selectedConversationIds?.has(thread.id)).map((thread) => thread.id);
-      const remove = button(`Delete selected (${selected.length})`, "lp-button lp-button-destructive");
-      remove.disabled = !selected.length || Boolean(host.deletingConversations);
-      remove.onclick = () => host.deleteConversations?.(selected, remove);
-      toolbar.append(remove);
-      content.append(toolbar);
-    }
     for (const conversation of conversations) {
-      const row = selecting ? el("label", "lp-conversation-row lp-conversation-select") : button("", "lp-conversation-row");
-      if (!selecting) {
-        row.dataset.clickable = "true";
-        row.tabIndex = 0;
-        row.setAttribute("role", "button");
-      }
+      const row = button("", "lp-conversation-row");
+      row.dataset.clickable = "true";
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
       const titleText = conversationTitle(host.state, conversation, host.deviceOwnerActorId);
-      if (selecting) {
-        const checkbox = el("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = Boolean(host.selectedConversationIds?.has(conversation.id));
-        checkbox.disabled = Boolean(host.deletingConversations);
-        checkbox.setAttribute("aria-label", `Select ${titleText}`);
-        checkbox.onchange = () => host.toggleConversationSelection?.(conversation.id);
-        row.append(checkbox);
-      }
       const members = counterpartActorIds(host.state, conversation, host.deviceOwnerActorId);
       const avatar = el("div", "lp-avatar", conversation.kind === "group" ? String(members.length) : titleText.slice(0, 1).toUpperCase());
       const directActor = conversation.kind === "direct" ? resolvePocketActor(host.state, members[0]) : null;
@@ -36422,15 +37377,13 @@ function renderMessagesView(host) {
       if (unread)
         row.appendChild(el("span", "lp-unread", String(unread)));
       const open = () => host.selectConversation(conversation.id);
-      if (!selecting) {
-        row.addEventListener("click", open);
-        row.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            open();
-          }
-        });
-      }
+      row.addEventListener("click", open);
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          open();
+        }
+      });
       content.appendChild(row);
     }
     if (!conversations.length)
@@ -36460,16 +37413,48 @@ function renderMessagesView(host) {
     const action = button(label, "lp-conversation-menu-action");
     action.addEventListener("click", () => {
       menu.open = false;
+      if (!dating)
+        menuToggle.focus({ preventScroll: true });
       callback();
     });
     return action;
   };
-  menuSheet.appendChild(menuAction(conversation.kind === "group" ? "Participants" : "Contact info", () => {
-    if (conversation.kind === "group")
+  const viewProfile = () => {
+    if (!dating && host.readOnlyDevice) {
+      const people = el("div", "lp-sheet-actions");
+      for (const id of counterpartIds)
+        people.append(el("span", "lp-copy", deviceActorName(host.state, id)));
+      const sheet = showPocketSheet(page.ownerDocument.activeElement === menuToggle ? menuToggle : profile, titleText, people);
+      host.onCleanup?.(() => sheet?.dismiss());
+    } else if (conversation.kind === "group")
       host.selectConversation(conversation.id, "group-detail");
     else if (counterpartIds[0])
       host.openActor(counterpartIds[0]);
-  }));
+  };
+  const profile = button("", "lp-messages-person");
+  menuSheet.appendChild(menuAction(conversation.kind === "group" ? "Participants" : "Contact info", viewProfile));
+  if (!dating) {
+    page.classList.add("lp-messages-thread");
+    nav.classList.add("lp-messages-thread-head");
+    const unread = visibleChats(host).filter((chat) => chat !== conversation && conversationUnreadForDevice(host.state, chat, host.deviceOwnerActorId)).length;
+    back.classList.add("lp-messages-pill");
+    back.setAttribute("aria-label", "‹ Back");
+    back.replaceChildren(messageIcon("back"));
+    if (unread)
+      back.append(el("span", "lp-messages-count", unread > 99 ? "99+" : String(unread)));
+    profile.onclick = viewProfile;
+    profile.setAttribute("aria-label", `View ${titleText}`);
+    profile.title = titleText;
+    title.classList.add("lp-messages-nameplate");
+    title.replaceChildren(el("span", "", titleText), messageIcon("next"));
+    profile.append(messagePortrait(host, conversation), title);
+    menu.classList.add("lp-messages-menu");
+    menuToggle.classList.add("lp-messages-circle");
+    if (!host.readOnlyDevice && host.togglePin) {
+      const pinned = host.pinnedIds?.includes?.(conversation.id);
+      menuSheet.append(menuAction(pinned ? "Unpin conversation" : "Pin conversation", () => changePin(host, conversation, menuToggle)));
+    }
+  }
   const referenceAction = menuAction("Reference in roleplay", () => host.showReferenceSheet(conversation.id));
   referenceAction.disabled = host.readOnlyDevice || !conversation.messages.some((message) => message.sender !== "system");
   menuSheet.appendChild(referenceAction);
@@ -36485,10 +37470,13 @@ function renderMessagesView(host) {
   menuSheet.appendChild(menuAction("Outgoing prompt", () => host.showOutgoingPrompt(conversation.id)));
   if (!dating && !host.readOnlyDevice && host.deleteConversations) {
     const remove = menuAction("Delete conversation", () => host.deleteConversations?.([conversation.id], menuToggle));
+    remove.dataset.destructive = "true";
     menuSheet.append(remove);
   }
   menu.append(menuToggle, menuSheet);
-  nav.append(back, title, menu);
+  if (!dating)
+    messageMenu(host, page, menu);
+  nav.append(back, dating ? title : profile, menu);
   page.appendChild(nav);
   const referenceSlot = el("div", "lp-reference-slot");
   const activeReference = [...host.state.references].reverse().find((entry) => entry.conversationId === conversation.id && (entry.status === "armed" || entry.status === "injected" || entry.status === "failed"));
@@ -36501,8 +37489,19 @@ function renderMessagesView(host) {
   const directContact = directActor?.contact || null;
   const scenePresent = Boolean(directContact?.presence.inScene);
   const bubbles = el("div", "lp-bubbles");
+  if (!dating) {
+    bubbles.classList.add("lp-messages-log");
+    bubbles.tabIndex = 0;
+    bubbles.setAttribute("role", "region");
+    bubbles.setAttribute("aria-label", "Conversation");
+  }
   bubbles.dataset.pocketThread = conversation.id;
   bubbles.dataset.conversationKind = conversation.kind;
+  const availability = scenePresent && conversation.availability.state !== "local" ? { state: "local", reason: "in_scene" } : conversation.availability;
+  const canCompose = !host.readOnlyDevice && (availability.state !== "local" || host.manualOverride);
+  let dismissMessageActions;
+  if (!dating)
+    host.onCleanup?.(() => dismissMessageActions?.());
   const conversationRelays = host.readOnlyDevice ? [] : host.state.relays.filter((entry) => entry.conversationId === conversation.id && entry.status !== "dismissed");
   const renderedRelayIds = new Set;
   const eventStrip = el("section", "lp-event-strip");
@@ -36517,6 +37516,7 @@ function renderMessagesView(host) {
   }));
   let priorGroupSpeakerId = "";
   let priorBurstKey = "";
+  let priorBubble;
   let previousMessage;
   const sceneBoundary = conversationSceneBoundary(host.state, conversation);
   const daySeparator = (boundary) => {
@@ -36526,6 +37526,7 @@ function renderMessagesView(host) {
     separator.setAttribute("aria-label", `${boundary.label}. ${boundary.detail}`);
     return separator;
   };
+  const lastMessage = conversation.messages.at(-1);
   for (const message of conversation.messages) {
     if (message.timeskip) {
       const separator = el("div", "lp-conversation-status lp-story-day", message.text);
@@ -36545,6 +37546,14 @@ function renderMessagesView(host) {
       priorBurstKey = "";
       priorGroupSpeakerId = "";
     }
+    const clock = !dating && !message.call ? messageClock(host.state, message) : undefined;
+    if (clock && !previousMessage && clock.kind !== "unknown") {
+      const day = clock.day && new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${clock.day}T12:00:00Z`));
+      const stamp = day ? `${day} · ${clock.label.slice(-5)}` : clock.label;
+      bubbles.append(el("div", "lp-messages-stamp", stamp));
+    }
+    const timeLabel = clock?.label || formatTime(message.createdAt);
+    const detail = `${timeLabel} · ${message.status}`;
     previousMessage = message;
     const bubble = el("div", message.call ? "lp-conversation-status lp-call-history" : "lp-bubble lp-message-surface");
     bubble.dataset.messageId = message.id;
@@ -36560,9 +37569,16 @@ function renderMessagesView(host) {
     const resolvedAccent = senderActor?.accent || message.senderAccent || directActor?.accent || "";
     if (direction !== "outbound")
       bubble.style.setProperty("--message-accent", resolvedAccent);
-    const messageActorId = message.senderActorId || message.senderContactId || "";
+    const messageActorId = message.senderActorId || message.senderContactId || senderActor?.actorId || "";
     const burstKey = `${bubble.dataset.sender}:${messageActorId}`;
     bubble.dataset.burstContinuation = String(priorBurstKey === burstKey && message.sender !== "system");
+    if (!dating && !message.call && message.sender !== "system") {
+      if (priorBurstKey === burstKey)
+        priorBubble?.classList.remove("lp-messages-tail");
+      if (!message.sticker)
+        bubble.classList.add("lp-messages-tail");
+      priorBubble = bubble;
+    }
     priorBurstKey = message.call ? "" : burstKey;
     const continuesRun = conversation.kind === "group" && direction !== "outbound" && priorGroupSpeakerId === messageActorId;
     if (!message.call && conversation.kind === "group" && direction !== "outbound" && !continuesRun && senderActor) {
@@ -36577,10 +37593,19 @@ function renderMessagesView(host) {
       const time = el("time", "lp-call-history-time", formatTime(message.createdAt));
       time.dateTime = message.createdAt;
       bubble.append(el("span", "", message.text), time);
-    } else if (message.spotifyShare || message.sharedCapture || message.sticker)
-      bubble.append(el("span", "lp-bubble-time", `${formatTime(message.createdAt)} · ${message.status}`));
-    else
-      bubble.append(message.format === "voice" && host.renderVoiceMessage ? host.renderVoiceMessage(message) : document.createTextNode(message.sender === "contact" ? cleanPhoneMessageText(message.text) : message.text), el("span", "lp-bubble-time", `${formatTime(message.createdAt)} · ${message.status}`));
+    } else {
+      if (!message.spotifyShare && !message.sharedCapture && !message.sticker) {
+        bubble.append(message.format === "voice" && host.renderVoiceMessage ? host.renderVoiceMessage(message) : document.createTextNode(message.sender === "contact" ? cleanPhoneMessageText(message.text) : message.text));
+      }
+      const time = el("span", "lp-bubble-time", detail);
+      if (!dating) {
+        bubble.title = detail;
+        bubble.dataset.delivery = message.status;
+        if (!host.readOnlyDevice || message.generation || message.origin)
+          time.classList.add("lp-visually-hidden");
+      }
+      bubble.append(time);
+    }
     if (message.spotifyShare)
       bubble.prepend(renderSpotifyShareCard(message.spotifyShare));
     if (message.sharedCapture)
@@ -36630,47 +37655,95 @@ function renderMessagesView(host) {
       }
       bubble.append(status);
     }
+    const loved = !dating && !message.call && message.sender !== "system" && host.lovedIds?.has?.(message.id);
+    if (loved) {
+      const reaction = el("span", "lp-messages-love");
+      reaction.setAttribute("role", "img");
+      reaction.setAttribute("aria-label", "Loved");
+      reaction.append(messageIcon("heart"));
+      bubble.append(reaction);
+    }
+    if (!dating && conversation.kind === "group") {
+      const sender = bubble.querySelector(".lp-bubble-sender");
+      if (sender && sender !== bubble.firstChild)
+        bubble.prepend(sender);
+    }
     if (!message.call && (message.generation || message.origin || !host.readOnlyDevice)) {
-      const tools = el("div", "lp-bubble-tools");
-      let dismissActions;
-      tools.addEventListener("click", (event) => {
-        if (event.target.closest("button"))
-          dismissActions?.();
-      }, { capture: true });
-      if (message.generation && !host.readOnlyDevice) {
-        const retry = button("↻", "lp-bubble-action");
-        retry.textContent = "Retry message";
-        retry.type = "button";
-        retry.title = "Retry";
-        retry.setAttribute("aria-label", `Retry message from ${message.senderName}`);
-        retry.addEventListener("click", () => host.send("lumiphone:retry_message", { conversationId: conversation.id, messageId: message.id }));
-        tools.appendChild(retry);
-      }
-      if (message.generation || message.origin) {
-        const generationInfo = button("ⓘ", "lp-bubble-action");
-        generationInfo.textContent = "Generation info";
-        generationInfo.type = "button";
-        generationInfo.title = "Generation info";
-        generationInfo.setAttribute("aria-label", "Generation info");
-        generationInfo.addEventListener("click", () => host.showGenerationInfo(message));
-        tools.appendChild(generationInfo);
-      }
-      if (!host.readOnlyDevice) {
-        const remove = button("×", "lp-bubble-action");
-        remove.textContent = "Delete message";
-        remove.type = "button";
-        remove.title = "Delete message";
-        remove.setAttribute("aria-label", "Delete message");
-        remove.dataset.destructive = "true";
-        remove.addEventListener("click", () => host.send("lumiphone:delete", { kind: "message", conversationId: conversation.id, id: message.id }));
-        tools.appendChild(remove);
-      }
       const more = button("⋯", "lp-message-more");
       more.setAttribute("aria-label", "Message actions");
+      more.setAttribute("aria-haspopup", "dialog");
+      if (!dating)
+        more.dataset.appearanceFocus = `bubble-${message.id}`;
       more.addEventListener("click", () => {
-        dismissActions = showPocketSheet(more, "Message actions", tools)?.dismiss;
+        const tools = el("div", "lp-bubble-tools");
+        if (!dating) {
+          const metadata = el("div", "lp-messages-detail", bubble.title);
+          metadata.dataset.detailFor = message.id;
+          tools.append(metadata);
+        }
+        const action = (label, run) => {
+          const control = button(label, "lp-bubble-action");
+          control.onclick = () => {
+            dismissMessageActions = undefined;
+            sheet?.dismiss();
+            run();
+          };
+          tools.append(control);
+          return control;
+        };
+        if (!dating && message.sender !== "system" && !host.readOnlyDevice) {
+          if (host.toggleLove) {
+            const love = action(loved ? "Remove heart" : "Love", () => host.toggleLove?.(conversation.id, message.id));
+            love.classList.add("lp-messages-action");
+            love.prepend(messageIcon("heart"));
+          }
+          if (canCompose && message.text) {
+            const reply = action("Reply", () => {
+              const field = page.querySelector("[data-pocket-composer]");
+              field.value = `“${message.sender === "contact" ? cleanPhoneMessageText(message.text) : message.text}”
+${field.value}`;
+              field.dispatchEvent(new field.ownerDocument.defaultView.Event("input", { bubbles: true }));
+              field.focus({ preventScroll: true });
+            });
+            reply.classList.add("lp-messages-action");
+            reply.prepend(messageIcon("reply"));
+          }
+        }
+        if (message.generation && !host.readOnlyDevice) {
+          const retry = action("Retry message", () => host.send("lumiphone:retry_message", { conversationId: conversation.id, messageId: message.id }));
+          retry.title = "Retry";
+          retry.setAttribute("aria-label", `Retry message from ${message.senderName}`);
+        }
+        if (message.generation || message.origin) {
+          const info = action("Generation info", () => host.showGenerationInfo(message));
+          info.title = "Generation info";
+          info.setAttribute("aria-label", "Generation info");
+        }
+        if (!host.readOnlyDevice) {
+          const remove = action("Delete message", () => host.send("lumiphone:delete", { kind: "message", conversationId: conversation.id, id: message.id }));
+          remove.title = "Delete message";
+          remove.setAttribute("aria-label", "Delete message");
+          remove.dataset.destructive = "true";
+        }
+        const sheet = showPocketSheet(more, "Message actions", tools, {
+          onDismiss: () => {
+            if (dismissMessageActions === sheet?.dismiss)
+              dismissMessageActions = undefined;
+          }
+        });
+        dismissMessageActions = sheet?.dismiss;
       });
-      bubble.appendChild(more);
+      if (dating)
+        bubble.appendChild(more);
+      else {
+        more.title = `Message actions · ${detail}`;
+        bubble.append(more);
+        bubble.addEventListener("click", (event) => {
+          if (event.target.closest('button,a,input,audio,summary,[role="button"],.lp-voice-message') || page.ownerDocument.getSelection()?.toString())
+            return;
+          more.click();
+        });
+      }
     }
     if (!message.call && conversation.kind === "group" && direction !== "outbound" && senderActor) {
       const row = el("div", "lp-group-message");
@@ -36681,6 +37754,7 @@ function renderMessagesView(host) {
         avatar.dataset.clickable = "true";
         avatar.tabIndex = 0;
         avatar.setAttribute("role", "button");
+        avatar.setAttribute("aria-label", `View ${senderActor.name}`);
         avatar.addEventListener("click", () => host.openActor(messageActorId));
         avatar.addEventListener("keydown", (event) => {
           if (event.key === "Enter" || event.key === " ") {
@@ -36695,6 +37769,11 @@ function renderMessagesView(host) {
     } else {
       bubbles.appendChild(bubble);
       priorGroupSpeakerId = "";
+    }
+    if (!dating && !message.call && message.sender !== "system" && (message.status === "failed" || message.status === "pending" || message === lastMessage && direction === "outbound")) {
+      const receipt = el("span", "lp-messages-receipt", message.status);
+      receipt.dataset.status = message.status;
+      bubble.append(receipt);
     }
     const invite = message.eventSuggestion;
     if (!host.readOnlyDevice && invite) {
@@ -36712,6 +37791,7 @@ function renderMessagesView(host) {
       bubbles.appendChild(handoffActivity(host, conversation, relay));
       renderedRelayIds.add(relay.id);
       priorBurstKey = "";
+      priorGroupSpeakerId = "";
     }
     if (sceneBoundary && conversation.messages[sceneBoundary.index].id === message.id) {
       const separator = daySeparator(sceneBoundary);
@@ -36771,7 +37851,6 @@ function renderMessagesView(host) {
     pending.appendChild(dots);
     bubbles.appendChild(pending);
   }
-  const availability = scenePresent && conversation.availability.state !== "local" ? { state: "local", reason: "in_scene" } : conversation.availability;
   if (!replyBusy && (availability.state === "arriving" || availability.state === "paused" || conversation.pause)) {
     const reason = availability.state === "local" ? LOCAL_COPY[availability.reason] : availability.state === "arriving" ? "is on the way." : PAUSE_COPY[availability.state === "paused" ? availability.reason : conversation.pause.reason];
     const banner = el("div", availability.state === "arriving" ? "lp-conversation-status lp-arrival-status" : "lp-conversation-status");
@@ -36790,6 +37869,18 @@ function renderMessagesView(host) {
   }
   if (!conversation.messages.length && !conversation.replyFailure)
     bubbles.appendChild(host.empty("Say hello", "This thread is private to this Pocket roleplay state."));
+  const reveal = () => {
+    if (!page.isConnected || !bubbles.isConnected)
+      return;
+    const targetId = host.scrollToMessageId === undefined ? host.selectedMessageId : host.scrollToMessageId;
+    const selected = targetId ? [...bubbles.querySelectorAll("[data-message-id]")].find((node) => node.dataset.messageId === targetId) : undefined;
+    if (selected)
+      centerMessageInThread(bubbles, selected);
+    else if (!host.preserveThreadScroll && !bubbles.querySelector("[data-relay-id][data-focus]"))
+      bubbles.scrollTop = bubbles.scrollHeight;
+  };
+  if (!dating && !canCompose)
+    requestAnimationFrame(reveal);
   if (host.readOnlyDevice) {
     const inspect = el("div", "lp-conversation-status", `Viewing ${resolvePocketActor(host.state, host.deviceOwnerActorId)?.name || "this actor"}'s Pocket · inspection mode`);
     page.append(bubbles, inspect);
@@ -36816,10 +37907,16 @@ function renderMessagesView(host) {
   sparkle.disabled = !host.generationAvailable && !replyBusy;
   const speakerMenu = el("details", "lp-speaker-menu");
   if (conversation.kind === "group") {
-    const summary = el("summary", "", selectedGroupActor ? `Next reply: ${selectedGroupActor.name} ×` : `${memberActorIds.length} participants · Auto speaker`);
+    const summary = el("summary", "", selectedGroupActor ? `Next reply: ${selectedGroupActor.name}` : `${memberActorIds.length} participants · Auto speaker`);
+    if (!dating) {
+      summary.title = summary.textContent || "Who replies?";
+      summary.append(messageIcon("next"));
+      summary.dataset.appearanceFocus = "messages-speaker";
+    }
     const sheet = el("div", "lp-speaker-sheet");
     sheet.appendChild(el("strong", "", "Who replies?"));
     const auto = button(`${selectedGroupSpeaker === "auto" ? "✓ " : ""}Auto`, "lp-speaker-option");
+    auto.setAttribute("aria-pressed", String(selectedGroupSpeaker === "auto"));
     auto.addEventListener("click", () => {
       speakerMenu.open = false;
       host.selectGroupSpeaker(conversation.id, "auto");
@@ -36830,6 +37927,7 @@ function renderMessagesView(host) {
       if (!actor)
         continue;
       const option = button(`${selectedGroupSpeaker === actor.actorId ? "✓ " : ""}${actor.name}`, "lp-speaker-option");
+      option.setAttribute("aria-pressed", String(selectedGroupSpeaker === actor.actorId));
       option.addEventListener("click", () => {
         speakerMenu.open = false;
         host.selectGroupSpeaker(conversation.id, actor.actorId);
@@ -36837,6 +37935,10 @@ function renderMessagesView(host) {
       sheet.appendChild(option);
     }
     speakerMenu.append(summary, sheet);
+    if (!dating) {
+      messageMenu(host, page, speakerMenu);
+      sheet.addEventListener("click", () => summary.focus({ preventScroll: true }), { capture: true });
+    }
   } else
     speakerMenu.hidden = true;
   sparkle.addEventListener("click", () => replyBusy ? host.cancelReply(conversation.id) : host.generateReply(conversation.id, conversation.kind === "group" ? selectedGroupSpeaker : counterpartIds[0]));
@@ -36875,10 +37977,25 @@ function renderMessagesView(host) {
     attach.title = "Attach to conversation";
     attach.setAttribute("aria-haspopup", "menu");
     attach.setAttribute("aria-expanded", "false");
+    if (!dating)
+      attach.classList.add("lp-messages-attach");
     attach.onclick = () => host.attach(conversation.id);
     inputShell.append(attach);
   }
-  inputShell.append(textarea, submit);
+  if (!dating) {
+    compose.classList.add("lp-messages-composer");
+    sparkle.classList.add("lp-messages-generate");
+    submit.classList.add("lp-messages-send");
+    submit.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>';
+    submit.disabled = !textarea.value.trim();
+    textarea.addEventListener("input", () => {
+      submit.disabled = !textarea.value.trim();
+    });
+    const bar = el("div", "lp-messages-inputbar");
+    bar.append(textarea, submit);
+    inputShell.append(bar);
+  } else
+    inputShell.append(textarea, submit);
   compose.append(sparkle, inputShell);
   compose.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -36887,6 +38004,8 @@ function renderMessagesView(host) {
       return;
     host.send("lumiphone:action", { action: "message", payload: { conversationId: conversation.id, text: message, sender: "persona", explicitRemoteOverride: host.manualOverride } });
     textarea.value = "";
+    if (!dating)
+      submit.disabled = true;
     host.updateDraft(conversation.id, "");
     resizeComposer();
   });
@@ -36901,12 +38020,7 @@ function renderMessagesView(host) {
     if (!page.isConnected || !bubbles.isConnected)
       return;
     resizeComposer();
-    const targetId = host.scrollToMessageId === undefined ? host.selectedMessageId : host.scrollToMessageId;
-    const selected = targetId ? [...bubbles.querySelectorAll("[data-message-id]")].find((node) => node.dataset.messageId === targetId) : undefined;
-    if (selected)
-      centerMessageInThread(bubbles, selected);
-    else if (!host.preserveThreadScroll)
-      bubbles.scrollTop = bubbles.scrollHeight;
+    reveal();
   });
   return page;
 }
@@ -36917,17 +38031,33 @@ var normalized = (text) => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""
 var matches = (text, query) => normalized(query).trim().split(/\s+/).every((word) => normalized(text).includes(word));
 var byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
 var linkedNpc = (host, id) => host.state.contacts.find((contact) => contact.source.kind === "npc" && contact.source.bankId === id);
-function face(name, url = "", accent = "#8b7dff") {
-  const root = el("span", "lp-directory-avatar", name.slice(0, 1).toUpperCase());
+function contactInitials(name) {
+  const parts = name.trim().split(/\s+/);
+  const initials = (Array.from(parts[0])[0] || "") + (parts.length > 1 ? Array.from(parts[parts.length - 1])[0] : "");
+  return initials.toLocaleUpperCase() || "?";
+}
+function face(name, url = "", accent = "#8b7dff", focus) {
+  const root = el("span", "lp-directory-avatar", contactInitials(name));
   root.style.setProperty("--person-color", accent);
   if (url) {
     const image = el("img");
-    image.src = url;
     image.alt = "";
-    root.replaceChildren(image);
+    image.loading = "lazy";
+    if (focus)
+      image.style.objectPosition = `${focus.x}% ${focus.y}%`;
+    image.onerror = () => image.remove();
+    image.src = url;
+    root.append(image);
   }
   root.setAttribute("aria-hidden", "true");
   return root;
+}
+function contactFace(contact) {
+  return face(contact.name, contactAvatar(contact), contactAccent(contact), contact.avatarFocus);
+}
+function initial(name) {
+  const char = Array.from(normalized(name.trimStart()))[0];
+  return char && /\p{L}/u.test(char) ? char.toLocaleUpperCase() : "#";
 }
 function identity(name, role) {
   const text = el("span", "lp-directory-identity");
@@ -36954,17 +38084,20 @@ function rememberScroll(content, ui, key) {
     ui[key] = content.scrollTop;
   }, { capture: true });
   const saved = ui[key] || 0;
-  requestAnimationFrame(() => {
-    if (content.isConnected)
+  content.ownerDocument.defaultView?.requestAnimationFrame?.(() => {
+    if (content.isConnected && saved === (ui[key] || 0))
       content.scrollTop = saved;
   });
 }
 function localBack(page, label, action) {
   const old = page.querySelector(".lp-nav-action");
-  const back = button("‹ Back", "lp-nav-action");
-  back.setAttribute("aria-label", label);
-  back.onclick = action;
-  old?.replaceWith(back);
+  if (old) {
+    const back = old.cloneNode(true);
+    back.setAttribute("aria-label", label);
+    back.title = label;
+    back.onclick = action;
+    old.replaceWith(back);
+  }
   page.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !event.target.closest("dialog")) {
       event.preventDefault();
@@ -36982,18 +38115,26 @@ function rerenderBank(host) {
 function recentContactTimes(host) {
   const result = new Map;
   for (const conversation of host.state.conversations) {
-    const times = conversation.messages.filter((message) => message.sender !== "system").map((message) => Date.parse(message.createdAt)).filter(Number.isFinite);
-    if (!times.length)
+    let at = -Infinity;
+    for (const message of conversation.messages) {
+      if (message.sender === "system")
+        continue;
+      const time = Date.parse(message.createdAt);
+      if (time > at)
+        at = time;
+    }
+    if (!Number.isFinite(at))
       continue;
-    const at = Math.max(...times);
-    for (const id of conversation.participantContactIds)
-      result.set(id, Math.max(result.get(id) || 0, at));
+    for (const id of conversation.participantContactIds) {
+      if (at > (result.get(id) ?? -Infinity))
+        result.set(id, at);
+    }
   }
   return result;
 }
 function renderContactDirectory(host) {
-  const ui = session(host), { page, content } = host.page("Contacts", `${host.state.contacts.length} people`, { label: "Add", callback: () => host.select("", "import") });
-  page.classList.add("lp-directory");
+  const ui = session(host), { page, content } = host.page("Contacts", `${host.state.contacts.length} ${host.state.contacts.length === 1 ? "person" : "people"}`, { label: "Add", callback: () => host.select("", "import") });
+  page.classList.add("lp-contacts", "lp-directory", "lp-directory-browser");
   const top = el("div", "lp-directory-sticky"), search = searchBox("Search contacts", ui.query || ""), filters = el("div", "lp-directory-pills");
   filters.setAttribute("role", "group");
   filters.setAttribute("aria-label", "Filter contacts");
@@ -37002,12 +38143,11 @@ function renderContactDirectory(host) {
   group.append(new Option("All groups", ""));
   for (const item of host.state.contactGroups || [])
     group.append(new Option(item.name, item.id));
-  group.value = ui.groupId || "";
-  group.hidden = ui.filter !== "groups";
+  group.value = (host.state.contactGroups || []).some((item) => item.id === ui.groupId) ? ui.groupId : "";
   const list = el("div", "lp-directory-list"), index = el("nav", "lp-directory-index");
   index.setAttribute("aria-label", "Contacts alphabet");
-  const body = el("div", "lp-directory-body");
-  body.append(list, index);
+  const total = el("p", "lp-directory-count");
+  total.setAttribute("role", "status");
   const recent = recentContactTimes(host);
   const render = () => {
     list.replaceChildren();
@@ -37015,32 +38155,43 @@ function renderContactDirectory(host) {
     group.hidden = ui.filter !== "groups";
     const selected = (host.state.contactGroups || []).find((item) => item.id === ui.groupId);
     const contacts = host.state.contacts.filter((entry) => matches(entry.name + " " + entry.role, search.value) && (ui.filter !== "here" || entry.presence.inScene) && (ui.filter !== "recent" || recent.has(entry.id)) && (ui.filter !== "groups" || !selected || selected.memberIds.includes(entry.id))).sort(ui.filter === "recent" ? (a, b) => (recent.get(b.id) || 0) - (recent.get(a.id) || 0) || byName(a, b) : byName);
-    let lastLetter = "";
-    const letters = new Map;
+    const sections = new Map;
     for (const entry of contacts) {
-      const letter = normalized(entry.name).charAt(0).toUpperCase().replace(/[^A-Z]/, "#") || "#";
-      if (ui.filter !== "recent" && letter !== lastLetter) {
-        const heading = el("h2", "lp-directory-letter", letter);
-        list.append(heading);
-        letters.set(letter, heading);
-        lastLetter = letter;
-      }
       const row = button("", "lp-directory-row");
-      row.append(face(entry.name, contactAvatar(entry), contactAccent(entry)), identity(entry.name, entry.role));
+      row.append(contactFace(entry), identity(entry.name, entry.role));
       if (entry.presence.inScene)
         row.append(el("span", "lp-directory-here", "Here"));
       row.onclick = () => host.select(entry.id, "detail");
-      list.append(row);
+      if (ui.filter === "recent") {
+        row.append(el("small", "lp-directory-date", formatDate(recent.get(entry.id))));
+        list.append(row);
+        continue;
+      }
+      const letter = initial(entry.name);
+      let section = sections.get(letter);
+      if (!section) {
+        section = el("section", "lp-directory-section");
+        section.append(el("h2", "lp-directory-letter", letter));
+        sections.set(letter, section);
+        list.append(section);
+      }
+      section.append(row);
     }
-    if (contacts.length > 18 && ui.filter !== "recent")
-      for (const [letter, node] of letters) {
+    if (sections.size > 1)
+      for (const [letter, section] of sections) {
         const jump = button(letter, "lp-directory-jump");
         jump.setAttribute("aria-label", `Jump to ${letter} contacts`);
-        jump.onclick = () => node.scrollIntoView({ block: "start" });
+        jump.onclick = () => {
+          content.scrollTop = section.offsetTop;
+        };
         index.append(jump);
       }
-    if (!contacts.length)
-      list.append(host.empty("No matching contacts", ui.filter === "recent" ? "Your recent conversations will appear here." : "Try another search or add someone new."));
+    total.textContent = contacts.length ? `${contacts.length} ${contacts.length === 1 ? "contact" : "contacts"}` : "";
+    if (!contacts.length) {
+      const empty = !host.state.contacts.length;
+      const help = empty ? "Tap Add to create a contact or import someone." : search.value ? "Try a different name or role." : ui.filter === "recent" ? "Your recent conversations will appear here." : ui.filter === "here" ? "Check scene presence or mark someone Here on their profile." : "Try another group or add someone new.";
+      list.append(host.empty(empty ? "No contacts yet" : "No matching contacts", help));
+    }
     index.hidden = !index.childElementCount;
   };
   for (const [key, label] of [["all", "All"], ["recent", "Recent"], ["here", "Here"], ["groups", "Groups"]]) {
@@ -37058,11 +38209,12 @@ function renderContactDirectory(host) {
   }
   search.oninput = () => {
     ui.query = search.value;
-    ui.scroll = 0;
+    ui.scroll = content.scrollTop = 0;
     render();
   };
   group.onchange = () => {
     ui.groupId = group.value;
+    ui.scroll = content.scrollTop = 0;
     render();
   };
   const library = el("div", "lp-directory-library");
@@ -37071,12 +38223,14 @@ function renderContactDirectory(host) {
   const groups = button("Manage groups", "lp-directory-link");
   groups.onclick = () => host.selectGroup("", "groups");
   library.append(bank, groups);
-  top.append(search, filters, group, library);
-  content.append(top);
+  top.append(search, filters, group);
+  content.before(top);
+  content.after(index);
+  content.append(library);
   if (host.npcDraft) {
     const draft = host.npcDraft, resume = button("", "lp-directory-resume");
     resume.setAttribute("aria-label", `Continue ${draft.name} profile`);
-    resume.append(face(draft.name, draft.avatarUrl), identity(draft.name, "Unsaved profile · continue"));
+    resume.append(face(draft.name, draft.avatarUrl, draft.accent, draft.avatarFocus), identity(draft.name, "Unsaved profile · continue"));
     resume.onclick = () => host.select("", "quick-gen");
     content.append(resume);
   }
@@ -37087,7 +38241,7 @@ function renderContactDirectory(host) {
   const snapshot = host.state.sceneSnapshot;
   const scene = disclosure("Scene presence", el("p", "lp-copy", operation?.message || (!snapshot ? "Sync to update who is here." : `${snapshot.stale ? "Snapshot needs a refresh" : "Snapshot up to date"} · ${snapshot.actors.length} people`)), sync);
   scene.classList.add("lp-directory-scene");
-  content.append(scene, body);
+  content.append(scene, list, total);
   render();
   rememberScroll(content, ui, "scroll");
   return page;
@@ -37095,7 +38249,7 @@ function renderContactDirectory(host) {
 function sourceRow(host, entry) {
   const bank = "aliases" in entry, linked = bank ? linkedNpc(host, entry.id) : host.state.contacts.find((contact) => contact.id === entry.importedContactId);
   const row = el("div", "lp-directory-row");
-  row.append(face(entry.name, entry.avatarUrl, entry.accent), identity(entry.name, entry.role));
+  row.append(face(entry.name, entry.avatarUrl, entry.accent, bank ? entry.avatarFocus : undefined), identity(entry.name, entry.role));
   const add = button(linked ? "Added" : "Add", "lp-directory-add");
   add.disabled = Boolean(linked);
   add.setAttribute("aria-label", `${linked ? "Already added" : "Add"} ${entry.name}`);
@@ -37110,13 +38264,14 @@ function sourceRow(host, entry) {
 function renderContactImport(host) {
   const ui = session(host), labels = { casts: "Portable casts", bank: "NPC Bank", character: "Characters", council: "Council", search: "Search all sources" };
   const source = ui.source, { page, content } = host.page(source ? labels[source] : "Add Contact", source ? "Choose someone for this chat" : "Someone new, or a familiar face");
-  page.classList.add("lp-directory", "lp-contact-import-browser");
+  page.classList.add("lp-contacts", "lp-directory", "lp-contact-import-browser");
   if (source) {
+    page.classList.add("lp-directory-browser");
     localBack(page, "Back to contact sources", () => {
-      const previous = ui.source;
+      const selector = ui.source === "search" ? ".lp-directory-global-search input" : `[data-contact-source="${ui.source}"]`;
       ui.source = undefined;
       rerenderImport(host);
-      requestAnimationFrame(() => document.querySelector(`[data-contact-source="${previous}"]`)?.focus({ preventScroll: true }));
+      requestAnimationFrame(() => document.querySelector(selector)?.focus({ preventScroll: true }));
     });
     const top = el("div", "lp-directory-sticky"), search = searchBox(source === "search" ? "Search all sources" : `Search ${labels[source].toLowerCase()}`, source === "search" ? ui.importQuery || "" : ui.sourceQuery || "");
     const list = el("div", "lp-directory-list"), letters = el("div", "lp-directory-alphabet"), count = el("p", "lp-directory-count"), pages = el("div", "lp-directory-pagination");
@@ -37138,7 +38293,7 @@ function renderContactImport(host) {
           entries.push({ name: cast.name, role: `${people.length} people · portable cast`, terms: people.map((item) => item.name).join(" "), render: () => {
             const row = el("div", "lp-directory-row"), stack = el("span", "lp-directory-stack");
             for (const item of people.slice(0, 3))
-              stack.append(face(item.name, item.avatarUrl, item.accent));
+              stack.append(face(item.name, item.avatarUrl, item.accent, item.avatarFocus));
             const add = button("Choose…", "lp-directory-add");
             add.setAttribute("aria-label", `Choose members from ${cast.name}`);
             add.onclick = () => host.selectGroup(cast.id, "cast-import");
@@ -37155,13 +38310,14 @@ function renderContactImport(host) {
       if (!found.length)
         list.append(host.empty("No matches", "Try a name, role, tag, or cast member."));
       if (found.length > 36) {
-        for (const letter of [...new Set(found.map((item) => normalized(item.name)[0]?.toUpperCase() || "#"))]) {
+        for (const letter of new Set(found.map((item) => initial(item.name)))) {
           const jump = button(letter, "lp-directory-jump");
           jump.setAttribute("aria-label", `Browse ${letter} names`);
           jump.onclick = () => {
-            ui.sourcePage = Math.floor(found.findIndex((item) => (normalized(item.name)[0]?.toUpperCase() || "#") === letter) / 36);
+            const first = found.findIndex((item) => initial(item.name) === letter);
+            ui.sourcePage = Math.floor(first / 36);
             render();
-            content.scrollTop = 0;
+            content.scrollTop = list.children[first % 36].offsetTop;
           };
           letters.append(jump);
         }
@@ -37187,11 +38343,13 @@ function renderContactImport(host) {
       else
         ui.sourceQuery = search.value;
       ui.sourcePage = 0;
-      ui.sourceScroll = 0;
+      ui.sourceScroll = content.scrollTop = 0;
       render();
     };
+    count.setAttribute("role", "status");
     top.append(search, count, letters);
-    content.append(top, list, pages);
+    content.before(top);
+    content.append(list, pages);
     render();
     rememberScroll(content, ui, "sourceScroll");
     return page;
@@ -37235,6 +38393,7 @@ function renderContactImport(host) {
     ui.importQuery = search.value;
     ui.source = "search";
     ui.sourcePage = 0;
+    ui.sourceScroll = 0;
     rerenderImport(host);
   };
   search.oninput = () => {
@@ -37279,7 +38438,7 @@ function renderContactImport(host) {
 function renderNpcBank(host) {
   const ui = session(host), entry = host.npcBank.find((item) => item.id === ui.bankDetail), cast = host.bankGroups.find((item) => item.id === ui.castDetail);
   const { page, content } = host.page(entry?.name || cast?.name || "NPC Bank", entry ? "Reusable profile" : cast ? "Portable cast" : `${host.npcBank.length} people · ${host.bankGroups.length} casts`, entry ? { label: "Edit", callback: () => host.select(entry.id, "bank-entry") } : cast ? { label: "Edit", callback: () => host.selectGroup(cast.id, "cast-config") } : ui.bankTab === "casts" ? { label: "New cast", callback: () => host.selectGroup("", "cast-config") } : undefined);
-  page.classList.add("lp-directory", "lp-npc-library");
+  page.classList.add("lp-contacts", "lp-directory", "lp-npc-library");
   if (entry || cast) {
     page.querySelector(".lp-nav-title")?.setAttribute("tabindex", "-1");
     localBack(page, "Back to NPC Bank", () => {
@@ -37287,12 +38446,21 @@ function renderNpcBank(host) {
       ui.bankDetail = undefined;
       ui.castDetail = undefined;
       rerenderBank(host);
-      requestAnimationFrame(() => [...document.querySelectorAll("[data-bank-entry]")].find((node) => node.dataset.bankEntry === id)?.focus({ preventScroll: true }));
+      requestAnimationFrame(() => {
+        const input = document.querySelector('.lp-npc-library input[aria-label="Search NPC Bank"]');
+        input?.focus({ preventScroll: true });
+        if (input && ui.bankQuery) {
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
+        [...document.querySelectorAll("[data-bank-entry]")].find((node) => node.dataset.bankEntry === id)?.focus({ preventScroll: true });
+      });
     });
     if (entry) {
       const hero = el("div", "lp-bank-hero");
-      hero.append(face(entry.name, entry.avatarUrl, entry.accent), el("h2", "", entry.name), el("p", "lp-copy", entry.role));
-      content.append(hero, el("p", "lp-bank-bio", entry.identityBrief));
+      hero.append(face(entry.name, entry.avatarUrl, entry.accent, entry.avatarFocus), el("h2", "", entry.name), el("p", "lp-copy", entry.role));
+      content.append(hero);
+      if (entry.identityBrief)
+        content.append(el("p", "lp-bank-bio", entry.identityBrief));
       if (entry.tags.length)
         content.append(el("p", "lp-bank-tags", entry.tags.map((tag) => "#" + tag).join(" ")));
       for (const [label, text] of [["Personality", entry.phoneProfile?.personality], ["Appearance", entry.phoneProfile?.appearance], ["Texting style", entry.phoneProfile?.textingStyle]])
@@ -37310,7 +38478,8 @@ function renderNpcBank(host) {
           host.send("lumiphone:npc_bank_delete", { bankId: entry.id });
         }
       };
-      content.append(add, remove);
+      hero.after(add);
+      content.append(remove);
     } else if (cast) {
       const people = host.npcBank.filter((item) => cast.memberIds.includes(item.id)), add = button("Add cast", "lp-button lp-button-primary");
       add.disabled = !people.length;
@@ -37318,7 +38487,7 @@ function renderNpcBank(host) {
       content.append(add);
       for (const person of people) {
         const row = button("", "lp-directory-row");
-        row.append(face(person.name, person.avatarUrl, person.accent), identity(person.name, person.role));
+        row.append(face(person.name, person.avatarUrl, person.accent, person.avatarFocus), identity(person.name, person.role));
         row.onclick = () => {
           ui.castDetail = undefined;
           ui.bankDetail = person.id;
@@ -37349,7 +38518,7 @@ function renderNpcBank(host) {
           continue;
         const row = button("", "lp-directory-row"), stack = el("span", "lp-directory-stack");
         for (const person of people.slice(0, 3))
-          stack.append(face(person.name, person.avatarUrl, person.accent));
+          stack.append(face(person.name, person.avatarUrl, person.accent, person.avatarFocus));
         row.dataset.bankEntry = item.id;
         row.append(stack, identity(item.name, `${people.length} people`), el("span", "lp-directory-chevron", "›"));
         row.onclick = () => {
@@ -37366,7 +38535,7 @@ function renderNpcBank(host) {
         const row = button("", "lp-directory-row"), text = identity(person.name, person.role);
         if (person.tags.length)
           text.append(el("span", "lp-bank-tags", person.tags.slice(0, 3).map((tag) => "#" + tag).join(" ")));
-        row.append(face(person.name, person.avatarUrl, person.accent), text);
+        row.append(face(person.name, person.avatarUrl, person.accent, person.avatarFocus), text);
         if (linkedNpc(host, person.id))
           row.append(el("span", "lp-directory-here", "Added"));
         row.dataset.bankEntry = person.id;
@@ -37392,6 +38561,7 @@ function renderNpcBank(host) {
     tab.tabIndex = (ui.bankTab || "npcs") === key ? 0 : -1;
     tab.onclick = () => {
       ui.bankTab = key;
+      ui.bankQuery = "";
       ui.bankScroll = 0;
       rerenderBank(host);
       requestAnimationFrame(() => document.getElementById("lp-bank-tab-" + key)?.focus({ preventScroll: true }));
@@ -37401,6 +38571,7 @@ function renderNpcBank(host) {
         event.preventDefault();
         const next = key === "npcs" ? "casts" : "npcs";
         ui.bankTab = event.key === "Home" ? "npcs" : event.key === "End" ? "casts" : next;
+        ui.bankQuery = "";
         rerenderBank(host);
         requestAnimationFrame(() => document.getElementById("lp-bank-tab-" + ui.bankTab)?.focus());
       }
@@ -37408,13 +38579,15 @@ function renderNpcBank(host) {
     tabs.append(tab);
   }
   list.setAttribute("aria-labelledby", "lp-bank-tab-" + (ui.bankTab || "npcs"));
+  page.classList.add("lp-directory-browser");
   search.oninput = () => {
     ui.bankQuery = search.value;
-    ui.bankScroll = 0;
+    ui.bankScroll = content.scrollTop = 0;
     render();
   };
-  top.append(tabs, search);
-  content.append(top, list);
+  top.append(search, tabs);
+  content.before(top);
+  content.append(list);
   render();
   rememberScroll(content, ui, "bankScroll");
   return page;
@@ -37446,15 +38619,17 @@ function groupEditor2(host, bank, importing = false) {
   if (host.selectedGroupId && !group)
     return host.empty("Group unavailable", "This group has been removed.");
   const { page, content } = host.page(importing ? "Import Cast" : group ? `Edit ${group.name}` : bank ? "New Portable Cast" : "New Contact Group", bank ? "Saved NPC identities across chats" : "Contacts in this roleplay");
+  page.classList.add("lp-contacts", "lp-contact-members");
   const name = el("input", "lp-input");
   name.value = host.collectionDraft?.name ?? group?.name ?? "";
   name.placeholder = "Group name";
   const selected = new Set(host.collectionDraft?.memberIds ?? group?.memberIds ?? []);
-  const choices = el("div", "lp-contact-checklist lp-participant-picker");
+  const choices = el("div", "lp-contact-members-list");
   const available = members(host, bank).filter((entry) => !importing || group?.memberIds.includes(entry.id));
   const count = el("p", "lp-copy");
+  count.setAttribute("role", "status");
   const actions = actionGroup();
-  const save = button(host.collectionSaving ? "Saving…" : importing ? "Import selected" : "Save group", "lp-button");
+  const save = button(host.collectionSaving ? "Saving…" : importing ? "Import selected" : "Save group", "lp-button lp-button-primary");
   const remember = () => {
     const memberIds = [...choices.querySelectorAll("input:checked")].map((input) => input.value);
     host.updateCollectionDraft({ name: name.value, memberIds });
@@ -37462,13 +38637,14 @@ function groupEditor2(host, bank, importing = false) {
     save.disabled = host.collectionSaving || !memberIds.length || !importing && !name.value.trim();
   };
   for (const entry of available) {
-    const row = el("label", "lp-picker-row");
+    const row = el("label", "lp-directory-row");
     const check = el("input");
     check.type = "checkbox";
     check.value = entry.id;
     check.checked = selected.has(entry.id);
     const linked = bank && host.state.contacts.some((contact) => contact.source.kind === "npc" && contact.source.bankId === entry.id);
-    row.append(check, identityBlock({ name: entry.name, meta: `${entry.role}${linked ? " · already in this chat" : ""}` }));
+    const avatar = "source" in entry ? contactFace(entry) : face(entry.name, entry.avatarUrl, entry.accent, entry.avatarFocus);
+    row.append(avatar, identityBlock({ name: entry.name, meta: [entry.role, linked && "Already in this chat"].filter(Boolean).join(" · ") }), check);
     check.addEventListener("change", remember);
     choices.append(row);
   }
@@ -37494,7 +38670,8 @@ function groupEditor2(host, bank, importing = false) {
     content.append(fieldBlock("Name", name));
   else
     content.append(el("p", "lp-copy", "Import stable profiles and photos. Presence, relationships, messages, and tracker values stay in their original chats."));
-  content.append(count, actions, choices, save);
+  actions.prepend(count);
+  content.append(actions, choices, save);
   if (!available.length)
     content.append(el("p", "lp-copy", bank ? "Save some NPC profiles to the Bank first." : "Add contacts first."));
   remember();
@@ -37505,6 +38682,9 @@ function bankEditor(host) {
   if (!entry)
     return host.empty("Profile unavailable", "This NPC Bank profile has been removed.");
   const { page, content } = host.page("Edit Bank Profile", "Changes affect future imports");
+  page.classList.add("lp-contacts", "lp-bank-editor");
+  const form = el("div", "lp-contact-fields");
+  content.append(face(entry.name, entry.avatarUrl, entry.accent, entry.avatarFocus), form);
   const source = { ...entry, ...host.collectionDraft };
   const fields = {};
   for (const [key, label, multiline, value] of [
@@ -37522,13 +38702,13 @@ function bankEditor(host) {
     const input = multiline ? el("textarea", "lp-textarea") : el("input", "lp-input");
     input.value = String(value || "");
     fields[key] = input;
-    content.append(fieldBlock(label, input));
+    form.append(fieldBlock(label, input));
   }
   const collect = () => ({ name: fields.name.value, role: fields.role.value, identityBrief: fields.identityBrief.value, phoneProfile: { personality: fields.personality.value, appearance: fields.appearance.value, textingStyle: fields.textingStyle.value }, aliases: fields.aliases.value.split(`
 `).filter(Boolean), tags: fields.tags.value.split(`
 `).filter(Boolean) });
   content.addEventListener("input", () => host.updateCollectionDraft(collect()));
-  const save = button(host.collectionSaving ? "Saving…" : "Save Bank profile");
+  const save = button(host.collectionSaving ? "Saving…" : "Save Bank profile", "lp-button lp-button-primary");
   save.disabled = host.collectionSaving;
   save.addEventListener("click", () => host.saveCollection("lumiphone:npc_bank_edit", { bankId: entry.id, entry: collect() }));
   content.append(save);
@@ -37546,11 +38726,8 @@ function renderContactGroups(host) {
   if (host.selectedView === "bank")
     return renderNpcBank(host);
   const { page, content } = host.page("Contact Groups", "Collections for this roleplay", { label: "New", callback: () => host.selectGroup("", "group-config") });
-  page.classList.add("lp-bank-organized");
-  const groups = host.state.contactGroups || [], search = el("input", "lp-input");
-  search.type = "search";
-  search.placeholder = "Search contact groups";
-  search.setAttribute("aria-label", "Search contact groups");
+  page.classList.add("lp-contacts", "lp-bank-organized");
+  const groups = host.state.contactGroups || [], search = searchBox("Search contact groups", "");
   const cards = [];
   const bank = button("NPC Bank & portable casts", "lp-button lp-button-quiet");
   bank.onclick = () => host.selectGroup("", "bank");
@@ -37558,7 +38735,14 @@ function renderContactGroups(host) {
   for (const group of groups) {
     const people = group.memberIds.map((id) => host.state.contacts.find((entry) => entry.id === id)).filter((entry) => Boolean(entry));
     const { section, body } = sectionBlock(group.name, `${people.length} members`, "lp-card lp-contact-group");
-    body.append(el("p", "lp-copy", people.map((entry) => entry.name).join(" · ") || "No members left. Edit this group to add people."));
+    const roster = el("div", "lp-contact-roster");
+    const stack = el("span", "lp-directory-stack");
+    for (const person of people.slice(0, 3))
+      stack.append(contactFace(person));
+    if (people.length)
+      roster.append(stack);
+    roster.append(el("p", "lp-copy", people.map((entry) => entry.name).join(" · ") || "No members left. Edit this group to add people."));
+    body.append(roster);
     const actions = actionGroup(), edit = button("Edit", "lp-button lp-button-quiet"), chat = button("Start group chat"), save = button(group.bankGroupId ? "Update saved cast" : "Save as portable cast", "lp-button lp-button-quiet"), remove = button("Remove group", "lp-button lp-button-danger");
     edit.onclick = () => host.selectGroup(group.id, "group-config");
     chat.disabled = group.memberIds.length < 2;
@@ -37569,7 +38753,8 @@ function renderContactGroups(host) {
       body.append(el("p", "lp-copy", "Portable casts contain Pocket NPCs. Linked Characters stay local."));
     remove.disabled = host.collectionSaving;
     remove.onclick = () => host.saveCollection("lumiphone:contact_group_delete", { groupId: group.id });
-    actions.append(edit, chat, save, remove);
+    chat.classList.add("lp-button-primary");
+    actions.append(chat, edit, save, remove);
     body.append(actions);
     content.append(section);
     cards.push({ node: section, name: group.name, terms: group.name + " " + people.map((entry) => entry.name).join(" ") });
@@ -37586,17 +38771,10 @@ function renderContactGroups(host) {
 }
 
 // src/frontend/apps/contacts.ts
-function avatar2(contact) {
-  const node = el("div", "lp-avatar", contact.name.slice(0, 1).toUpperCase());
-  node.style.setProperty("--contact-accent", contactAccent(contact));
-  if (contactAvatar(contact)) {
-    const image = el("img");
-    image.src = contactAvatar(contact);
-    image.alt = "";
-    image.style.objectPosition = `${contact.avatarFocus?.x ?? 50}% ${contact.avatarFocus?.y ?? 50}%`;
-    node.replaceChildren(image);
-  }
-  return node;
+function formGroup(...fields) {
+  const group = el("div", "lp-contact-fields");
+  group.append(...fields);
+  return group;
 }
 function draftPayload(draft) {
   return {
@@ -37621,7 +38799,7 @@ function draftPayload(draft) {
 function contactEditor(host, contact, draft = null) {
   let saveContact = () => {};
   const { page, content } = host.page(contact ? "Contact Settings" : draft ? "Edit Draft" : "New Contact", contact?.source.kind || (draft ? "Generated preview · unsaved" : "Pocket NPC"), { label: "Save", callback: () => saveContact() });
-  page.classList.add("lp-contact-create");
+  page.classList.add("lp-contacts", "lp-contact-create");
   const name = el("input", "lp-input");
   name.placeholder = "Name";
   name.value = contact?.name || draft?.name || "";
@@ -37721,9 +38899,24 @@ function contactEditor(host, contact, draft = null) {
   fragmentEnds.append(el("span", "", "Compact"), el("span", "", "Bursty"));
   const fragmentRow = el("label", "lp-style-control");
   fragmentRow.append(fragmentHead, fragmentation, fragmentEnds);
-  let photoCard = null;
+  const photoCard = el("div", "lp-contact-photo-editor");
+  const portrait = contact ? contactFace(contact) : face(name.value, draft?.avatarUrl, accent.value, draft?.avatarFocus);
+  photoCard.append(portrait);
+  const preview = () => {
+    if (!portrait.querySelector("img"))
+      portrait.textContent = contactInitials(name.value);
+    portrait.style.setProperty("--person-color", colorMode.value === "source" && contact?.sourceAccent || accent.value);
+  };
+  for (const control of [name, accent, colorMode])
+    control.addEventListener("input", preview);
+  queueMicrotask(() => {
+    if (!page.isConnected)
+      return;
+    preview();
+    talkValue.textContent = `${talkativeness.value}%`;
+    fragmentValue.textContent = `${fragmentation.value}%`;
+  });
   if (contact) {
-    const { section, body } = sectionBlock("Contact photo", contact.sourceAvatarUrl ? "Uses the linked source image unless you choose a Pocket override." : "Choose any Pocket/Lumiverse gallery image as a local override.", "lp-card lp-contact-photo-editor");
     const actions = actionGroup();
     const choosePhoto = button("Choose from Gallery", "lp-button lp-button-quiet");
     choosePhoto.addEventListener("click", () => host.choosePhoto(contact.id));
@@ -37740,11 +38933,11 @@ function contactEditor(host, contact, draft = null) {
       sourcePhoto.addEventListener("click", () => host.useSourcePhoto(contact.id));
       actions.appendChild(sourcePhoto);
     }
-    body.append(avatar2(contact), actions);
-    photoCard = section;
+    photoCard.append(actions);
   }
   saveContact = () => {
     if (!name.value.trim()) {
+      name.focus();
       host.showError("A contact needs a name.");
       return;
     }
@@ -37778,17 +38971,10 @@ function contactEditor(host, contact, draft = null) {
       source: contact?.source || (draft ? { kind: "npc", origin: "generated", description: description.value.trim() } : { kind: "npc", origin: "manual", description: description.value.trim() })
     } });
   };
-  if (photoCard)
-    content.appendChild(photoCard);
-  content.append(fieldBlock("Name", name), fieldBlock("Role", role), fieldBlock("Compact profile", description, "Stable identity, role, and relationship summary."), fieldBlock("Personality", personality, "Stable social and temperamental traits that shape conversation."), fieldBlock("Minimal appearance", appearance, "Only recognizable details worth occasional reference in texts."), fieldBlock("Texting quirks", textingStyle, "Casing, punctuation, slang/register, dialect when established, emoji or kaomoji habits, abbreviations, and message rhythm."), fieldBlock("Current scene note", sceneNote, "Temporary state, objective, or reason they are here."), colorRow, colorModeLabel, relationshipLabel, talkRow, fragmentRow, sceneRow, pinRow, relevantRow, remoteRow, ambientHereRow);
+  content.append(photoCard, formGroup(fieldBlock("Name", name), fieldBlock("Role", role), fieldBlock("Compact profile", description), relationshipLabel), disclosure("Phone voice & appearance", formGroup(fieldBlock("Personality", personality), fieldBlock("Minimal appearance", appearance), fieldBlock("Texting quirks", textingStyle), talkRow, fragmentRow)), disclosure("Scene & context", formGroup(sceneRow, fieldBlock("Current scene note", sceneNote), pinRow, relevantRow)), disclosure("Messaging permissions", formGroup(remoteRow, ambientHereRow)), disclosure("Contact color", formGroup(colorRow, colorModeLabel)));
   if (contact) {
     if (contact.source.kind === "character")
       content.append(identityProfileControls(host.identityProfiles || [], "character", contact.id, host.send, () => ({ name: name.value, role: role.value, identityBrief: description.value, phoneProfile: { personality: personality.value, appearance: appearance.value, textingStyle: textingStyle.value } })));
-    if (contact.avatarOverrideUrl && contact.sourceAvatarUrl) {
-      const sourcePhoto = button("Use source photo", "lp-button lp-button-quiet");
-      sourcePhoto.addEventListener("click", () => host.send("lumiphone:set_contact_photo", { contactId: contact.id, useSource: true }));
-      content.appendChild(sourcePhoto);
-    }
     const remove = button("Delete contact", "lp-button lp-button-danger");
     remove.addEventListener("click", () => {
       host.send("lumiphone:delete", { kind: "contact", id: contact.id });
@@ -37805,7 +38991,7 @@ function quickGenerateView(host) {
   const active = [...host.operations.values()].find((entry) => entry.task === "npc-contact" && !["complete", "error"].includes(entry.phase));
   const draft = host.npcDraft;
   const { page, content } = host.page(draft ? "Review contact" : "Quick Generate", active ? "Writing profile…" : draft ? "Unsaved profile" : "Make someone for this story");
-  page.classList.add("lp-npc-review");
+  page.classList.add("lp-contacts", "lp-npc-review");
   if (draft) {
     if (draft.avatarUrl) {
       const image = el("img", "lp-npc-review-photo");
@@ -37907,15 +39093,33 @@ function renderContactsView(host) {
   if (contact && host.selectedView === "config")
     return contactEditor(host, contact);
   if (contact && host.selectedView === "detail") {
-    const { page, content } = host.page(contact.name, contact.role, { label: "Edit", callback: () => host.select(contact.id, "config") });
-    const hero = el("div", "lp-card lp-contact-detail");
-    hero.append(avatar2(contact), identityBlock({ name: contact.name, description: contact.identityBrief || contact.description || "No compact identity brief.", prominent: true, centered: true }));
-    if (contact.sceneNote)
-      hero.append(el("p", "lp-scene-note", contact.sceneNote));
+    const { page, content } = host.page("Contact", "", { label: "Edit", callback: () => host.select(contact.id, "config") });
+    page.classList.add("lp-contacts", "lp-contact-profile");
+    const hero = el("div", "lp-contact-detail");
+    hero.append(contactFace(contact), el("h2", "", contact.name));
+    if (contact.role)
+      hero.append(el("p", "lp-copy", contact.role));
+    const actions = actionGroup("lp-contact-shortcuts");
+    const message = button("Message", "lp-button lp-button-primary");
+    message.prepend(pocketIcon("message"));
+    message.onclick = () => host.openDirect(contact.id);
+    const photo = button("Photo", "lp-button lp-button-quiet");
+    photo.title = "Choose from Gallery";
+    photo.setAttribute("aria-label", "Photo: Choose from Gallery");
+    photo.prepend(pocketIcon("plus"));
+    photo.onclick = () => host.choosePhoto(contact.id);
+    actions.append(message, photo);
+    if (contact.avatarOverrideUrl && contact.sourceAvatarUrl) {
+      const sourcePhoto = button("Use source photo", "lp-button lp-button-quiet");
+      sourcePhoto.onclick = () => host.useSourcePhoto(contact.id);
+      actions.append(sourcePhoto);
+    }
+    const info = el("section", "lp-bank-info");
+    info.append(el("h3", "", "About"), el("p", "", contact.identityBrief || contact.description || "No compact identity brief."));
+    content.append(hero, actions, info);
     const phoneProfile = contact.phoneProfile;
     if (phoneProfile && (phoneProfile.personality || phoneProfile.appearance || phoneProfile.textingStyle)) {
-      const profileCard = el("div", "lp-card lp-contact-phone-profile");
-      profileCard.appendChild(el("div", "lp-eyebrow", "Phone profile"));
+      const profileCard = el("div", "lp-contact-phone-profile");
       if (phoneProfile.personality)
         profileCard.appendChild(el("p", "lp-copy", `Personality: ${phoneProfile.personality}`));
       if (phoneProfile.appearance)
@@ -37925,7 +39129,7 @@ function renderContactsView(host) {
       content.appendChild(disclosure("Phone voice & appearance", profileCard));
     }
     const source = contact.source.kind === "character" ? "Linked Character" : contact.source.kind === "council" ? "Linked Council member" : `Pocket NPC · ${contact.source.origin}`;
-    hero.append(el("span", "lp-eyebrow", `${source} · ${contact.relationship === "close" ? "Close connection" : "Background actor"}`));
+    info.append(el("small", "lp-copy", `${source} · ${contact.relationship === "close" ? "Close connection" : "Background actor"}`));
     const profileMode = el("select", "lp-select");
     for (const [value, label] of [["default", "Use Context setting"], ["compact", "Compact profile"], ["full", "Full profile"]]) {
       const option = el("option", "", label);
@@ -37934,20 +39138,21 @@ function renderContactsView(host) {
     }
     profileMode.value = contact.contextPolicy.profileMode || "default";
     profileMode.onchange = () => host.send("lumiphone:set_contact_profile_mode", { contactId: contact.id, mode: profileMode.value });
-    content.append(fieldBlock("Profile used for replies", profileMode));
-    const presence = el("div", "lp-card");
-    presence.append(el("div", "lp-title", contact.presence.inScene ? "Here now" : "Not in current scene"), el("p", "lp-copy", `${contact.contextPolicy.pinned ? "Pinned to model context" : "Included only while in scene"}${contact.presence.lastSceneAt ? ` · last scene ${formatDate(contact.presence.lastSceneAt)}` : ""}`), el("p", "lp-copy", `${contact.generationPolicy.relevant ? "Generation-relevant" : "Excluded from Pocket generation"} · ${contact.messagingPolicy.remoteEligible ? "Remote-message eligible" : "No remote messages"}${contact.messagingPolicy.allowAmbientInScene ? " · ambient override while here" : ""}`));
-    const presenceControls = el("div", "lp-row");
+    const presence = el("div", "lp-card lp-contact-presence");
+    presence.append(el("div", "lp-title", contact.presence.inScene ? "Here now" : "Not in current scene"));
+    if (contact.sceneNote)
+      presence.append(el("p", "lp-copy", contact.sceneNote));
+    const presenceControls = el("div", "lp-directory-pills");
     presenceControls.setAttribute("role", "group");
     presenceControls.setAttribute("aria-label", "Current scene presence");
     for (const [label, inScene] of [["Here", true], ["Away", false]]) {
-      const choice = button(label, "lp-button lp-button-quiet");
+      const choice = button(label, "lp-directory-pill");
       choice.setAttribute("aria-pressed", String(contact.presence.inScene === inScene));
       choice.disabled = contact.presence.inScene === inScene;
       choice.addEventListener("click", () => host.send("lumiphone:set_presence", { contactId: contact.id, inScene }));
       presenceControls.appendChild(choice);
     }
-    presence.append(presenceControls);
+    presence.append(presenceControls, el("p", "lp-copy", "Story updates can change this location."));
     if (host.state.chatId.startsWith("_freeform_")) {
       presence.append(el("p", "lp-copy", "Ambient chats are session-bound in Freeform. Use Settings → Freeform to enroll or silence this whole session."));
     } else {
@@ -37955,13 +39160,11 @@ function renderContactsView(host) {
       ambient.type = "checkbox";
       ambient.checked = contact.messagingPolicy.ambientEnabled === true;
       ambient.addEventListener("change", () => host.send("lumiphone:set_ambient_contact", { contactId: contact.id, enabled: ambient.checked }));
-      presence.append(controlRow("Ambient chats", ambient), el("p", "lp-copy", "Let this profile independently start DMs and scheduled notifications for this Pocket conversation. Other contacts stay out unless you enable them too."));
+      presence.append(controlRow("Ambient chats", ambient, "Let this contact start DMs and scheduled notifications in this conversation."));
     }
-    presence.append(el("p", "lp-copy", "Correct their location now. Later story updates can change it."));
-    const message = button("Message");
-    message.addEventListener("click", () => host.openDirect(contact.id));
-    content.prepend(hero);
-    content.append(presence);
+    info.after(presence);
+    const context = formGroup(fieldBlock("Profile used for replies", profileMode), el("p", "lp-copy", `${contact.contextPolicy.pinned ? "Pinned to model context" : "Included only while in scene"}${contact.presence.lastSceneAt ? ` · last scene ${formatDate(contact.presence.lastSceneAt)}` : ""}`), el("p", "lp-copy", `${contact.generationPolicy.relevant ? "Generation-relevant" : "Excluded from Pocket generation"} · ${contact.messagingPolicy.remoteEligible ? "Remote-message eligible" : "No remote messages"}${contact.messagingPolicy.allowAmbientInScene ? " · ambient override while here" : ""}`));
+    content.append(context);
     if (contact.source.kind === "npc") {
       const bankId = contact.source.bankId;
       const bankEntry = bankId ? host.npcBank.find((entry) => entry.id === bankId) || null : null;
@@ -37988,7 +39191,6 @@ function renderContactsView(host) {
         content.appendChild(progress);
       }
     }
-    content.append(message);
     return page;
   }
   return renderContactDirectory(host);
@@ -38036,38 +39238,43 @@ function weatherConditionKind(condition) {
     return "cloud";
   return "clear";
 }
+var cloud = `<path fill="currentColor" d="M17 41a12 12 0 0 1-1-24A16 16 0 0 1 47 19a11 11 0 1 1 1 22Z"/>
+  <path fill="#6894c6" opacity=".16" d="M5 29q4 8 13 7h29q9 0 12-8a11 11 0 0 1-11 13H17A12 12 0 0 1 5 29Z"/>`;
+var sun = `<circle fill="#ffb330" cx="32" cy="32" r="18"/><circle fill="#ffdf65" cx="32" cy="29" r="16"/>
+  <path stroke="#ffd453" stroke-width="5" d="M32 4v4m0 48v4M4 32h4m48 0h4M12 12l3 3m34 34 3 3M12 52l3-3m34-34 3-3"/>`;
 function glyphMarkup(kind) {
-  if (kind === "storm")
-    return '<path class="lp-weather-soft" d="M14 35c-4.8 0-8.6-3.5-8.6-8 0-4.1 3.3-7.5 7.5-7.9C14.5 12.8 20 8 26.8 8c7.5 0 13.7 5.7 14.5 13 5.8.5 10.3 5.2 10.3 10.9 0 6.1-5 11.1-11.1 11.1H14Z"/><path d="M14 35c-4.8 0-8.6-3.5-8.6-8 0-4.1 3.3-7.5 7.5-7.9C14.5 12.8 20 8 26.8 8c7.5 0 13.7 5.7 14.5 13 5.8.5 10.3 5.2 10.3 10.9 0 6.1-5 11.1-11.1 11.1H14Z"/><path class="lp-weather-bolt" d="m30 39-7 12h7l-3 8 13-16h-8l3-4Z"/><path d="M13 49l-2 6m31-6-2 6"/>';
-  if (kind === "snow")
-    return '<path class="lp-weather-soft" d="M15 34c-4.8 0-8.7-3.5-8.7-8 0-4.2 3.3-7.6 7.6-8C15.4 11.9 21 7.4 27.6 7.4c7.3 0 13.3 5.4 14.3 12.4 5.3.8 9.4 5.2 9.4 10.6 0 5.9-4.8 10.7-10.7 10.7H15Z"/><path d="M15 34c-4.8 0-8.7-3.5-8.7-8 0-4.2 3.3-7.6 7.6-8C15.4 11.9 21 7.4 27.6 7.4c7.3 0 13.3 5.4 14.3 12.4 5.3.8 9.4 5.2 9.4 10.6 0 5.9-4.8 10.7-10.7 10.7H15Z"/><path d="M18 47v10m-4-8 8 6m0-6-8 6m24-8v10m-4-8 8 6m0-6-8 6"/>';
-  if (kind === "rain")
-    return '<path class="lp-weather-soft" d="M14 36c-4.8 0-8.6-3.5-8.6-8 0-4.2 3.3-7.6 7.6-8C14.5 13.7 20 9 26.8 9c7.5 0 13.7 5.7 14.5 13 5.8.5 10.3 5.2 10.3 10.9 0 6.1-5 11.1-11.1 11.1H14Z"/><path d="M14 36c-4.8 0-8.6-3.5-8.6-8 0-4.2 3.3-7.6 7.6-8C14.5 13.7 20 9 26.8 9c7.5 0 13.7 5.7 14.5 13 5.8.5 10.3 5.2 10.3 10.9 0 6.1-5 11.1-11.1 11.1H14Z"/><path d="m15 49-2 7m14-7-2 7m15-7-2 7"/>';
-  if (kind === "fog")
-    return '<path class="lp-weather-soft" d="M16 31c-4.4 0-8-3.2-8-7.3 0-3.8 3-6.9 7-7.3C16.4 10.9 21.3 7 27.2 7c6.8 0 12.5 5 13.5 11.6 5 .7 8.8 4.8 8.8 9.9 0 .9-.1 1.7-.3 2.5H16Z"/><path d="M16 31c-4.4 0-8-3.2-8-7.3 0-3.8 3-6.9 7-7.3C16.4 10.9 21.3 7 27.2 7c6.8 0 12.5 5 13.5 11.6 5 .7 8.8 4.8 8.8 9.9 0 .9-.1 1.7-.3 2.5H16ZM10 39h42M15 47h34M21 55h24"/>';
-  if (kind === "wind")
-    return '<path class="lp-weather-soft" d="M13 17h25c5.4 0 8.6-7.1 4.3-10.5"/><path d="M8 18h30c5.4 0 8.6-7.1 4.3-10.5M5 30h42c6.5 0 9.8 8.3 4.5 12.3M11 42h25c4.8 0 7.4 6 3.6 9"/>';
-  if (kind === "partly")
-    return '<circle class="lp-weather-soft" cx="23" cy="21" r="12"/><circle cx="23" cy="21" r="9"/><path d="M23 5v4m0 24v4M7 21h4m24 0h4M12 10l3 3m16 16 3 3M12 32l3-3M31 13l3-3"/><path class="lp-weather-cloud-fill" d="M25 47c-4.7 0-8.5-3.4-8.5-7.7 0-4 3.1-7.3 7.3-7.7 1.5-5.7 6.5-9.9 12.6-9.9 6.8 0 12.4 5 13.2 11.4 5 .5 8.9 4.6 8.9 9.5 0 5.3-4.4 9.7-9.7 9.7H25Z"/><path d="M25 47c-4.7 0-8.5-3.4-8.5-7.7 0-4 3.1-7.3 7.3-7.7 1.5-5.7 6.5-9.9 12.6-9.9 6.8 0 12.4 5 13.2 11.4 5 .5 8.9 4.6 8.9 9.5 0 5.3-4.4 9.7-9.7 9.7H25Z"/>';
-  if (kind === "cloud")
-    return '<path class="lp-weather-soft" d="M14 39c-5.1 0-9.2-3.7-9.2-8.4 0-4.3 3.4-7.8 7.9-8.3C14.3 15.8 20.1 11 27.1 11c7.8 0 14.2 5.8 15.1 13.2 6 .6 10.7 5.4 10.7 11.3 0 6.3-5.2 11.5-11.5 11.5H14Z"/><path d="M14 39c-5.1 0-9.2-3.7-9.2-8.4 0-4.3 3.4-7.8 7.9-8.3C14.3 15.8 20.1 11 27.1 11c7.8 0 14.2 5.8 15.1 13.2 6 .6 10.7 5.4 10.7 11.3 0 6.3-5.2 11.5-11.5 11.5H14Z"/>';
-  return '<circle class="lp-weather-soft" cx="32" cy="32" r="14"/><circle cx="32" cy="32" r="11"/><path d="M32 5v8m0 38v8M5 32h8m38 0h8M13 13l6 6m26 26 6 6M13 51l6-6m26-26 6-6"/>';
+  switch (kind) {
+    case "clear":
+      return sun;
+    case "partly":
+      return `<g transform="scale(.75)">${sun}</g><g transform="translate(10 20) scale(.9)">${cloud}</g>`;
+    case "cloud":
+      return `<g transform="translate(13 4) scale(.82)" opacity=".56">${cloud}</g><g transform="translate(0 17) scale(.9)">${cloud}</g>`;
+    case "rain":
+      return `${cloud}<path stroke="#53c4ff" stroke-width="5" d="m20 47-3 7m16-7-5 12m18-12-3 7"/>`;
+    case "storm":
+      return `${cloud}<path fill="#ffce46" d="M33 30h12L33 43h9L22 63l6-16h-9Z"/>`;
+    case "snow":
+      return `${cloud}<path stroke="currentColor" stroke-width="3" d="M20 46v14m-6-10 12 6m0-6-12 6m30-10v14m-6-10 12 6m0-6-12 6"/>`;
+    case "fog":
+      return `<g transform="translate(4 0) scale(.87)">${cloud}</g><path stroke="currentColor" stroke-width="5" d="M7 44h50M17 54h30"/>`;
+    case "wind":
+      return '<path stroke="currentColor" stroke-width="6" d="M10 22h19a8 8 0 1 0-8-9M5 33h44a9 9 0 1 0-9-10M12 44h21a7 7 0 1 1-7 8"/>';
+  }
 }
 function weatherGlyph(condition) {
   const kind = weatherConditionKind(condition);
   const node = el("span", "lp-weather-glyph");
   node.dataset.weatherKind = kind;
   node.setAttribute("aria-hidden", "true");
-  node.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${glyphMarkup(kind)}</svg>`;
+  node.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke-linecap="round">${glyphMarkup(kind)}</svg>`;
   return node;
 }
 function weatherOutlook(weather, now, offset = 0) {
   const panel = el("section", "lp-weather-week");
   panel.setAttribute("aria-label", "Seven-day story forecast");
   const head = el("header", "lp-weather-week-head");
-  const heading = el("div", "lp-weather-week-heading");
-  heading.append(el("span", "lp-eyebrow", "Story forecast"), el("h3", "lp-title", "The week ahead"));
-  head.append(heading, el("span", "lp-weather-week-badge", `7 days · °${weather.unit}`));
+  head.append(el("h3", "", "7-day forecast"), el("span", "", `°${weather.unit}`));
   panel.append(head);
   const outlook = usableWeatherOutlook(weather, now, offset);
   if (!outlook) {
@@ -38076,23 +39283,38 @@ function weatherOutlook(weather, now, offset = 0) {
     panel.append(empty);
     return panel;
   }
-  const min = Math.min(...outlook.days.map((day) => day.low)), max = Math.max(...outlook.days.map((day) => day.high)), span = Math.max(1, max - min);
+  const min = Math.min(...outlook.days.map((day) => day.low));
+  const max = Math.max(...outlook.days.map((day) => day.high));
+  const position = (value) => max === min ? 50 : (value - min) / (max - min) * 100;
   for (const [i, day] of outlook.days.entries()) {
-    const row = el("div", "lp-weather-day");
+    const row = el("details", "lp-weather-day");
     row.dataset.condition = weatherConditionKind(day.condition);
     if (i === 0)
       row.dataset.today = "true";
+    const summary = el("summary", "lp-weather-summary");
     const date = new Date(day.date + "T12:00:00Z");
-    const dayName = el("strong", "lp-weather-day-name", i === 0 ? "Today" : date.toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }));
-    const body = el("div", "lp-weather-day-copy");
-    body.append(el("strong", "lp-weather-day-condition", day.condition), el("small", "lp-copy", day.details));
-    const range = el("div", "lp-weather-day-range"), rail = el("span", "lp-weather-range-rail"), fill = el("span");
+    const name = i === 0 ? "Today" : date.toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" });
+    const range = el("span", "lp-weather-day-range"), rail = el("span", "lp-weather-range-rail"), fill = el("span");
     range.setAttribute("aria-label", `Low ${day.low} degrees, high ${day.high} degrees`);
-    fill.style.left = `${(day.low - min) / span * 100}%`;
-    fill.style.width = `${Math.max(3, (day.high - day.low) / span * 100)}%`;
+    const left = position(day.low), right = position(day.high);
+    fill.style.left = `${left}%`;
+    fill.style.right = `${100 - right}%`;
+    fill.style.background = `linear-gradient(90deg,hsl(${206 - left * 1.76} 85% 63%),hsl(${206 - right * 1.76} 90% 62%))`;
     rail.append(fill);
-    range.append(el("span", "lp-weather-low", `${day.low}°`), rail, el("strong", "lp-weather-high", `${day.high}°`));
-    row.append(dayName, weatherGlyph(day.condition), body, range);
+    if (i === 0 && weather.temperature >= day.low && weather.temperature <= day.high) {
+      const marker = el("span", "lp-weather-now");
+      marker.style.left = `${position(weather.temperature)}%`;
+      rail.append(marker);
+    }
+    range.append(el("span", "lp-weather-low", `${day.low}°`), rail, el("strong", "", `${day.high}°`));
+    summary.append(el("strong", "lp-weather-day-name", name), weatherGlyph(day.condition), range);
+    summary.setAttribute("aria-label", `${name}, ${day.condition}. ${range.getAttribute("aria-label")}`);
+    summary.title = day.condition;
+    const copy = el("div", "lp-weather-day-copy");
+    copy.append(el("strong", "", day.condition));
+    if (day.details)
+      copy.append(el("p", "", day.details));
+    row.append(summary, copy);
     panel.append(row);
   }
   return panel;
@@ -38182,8 +39404,11 @@ function showLorebookContactPicker(anchor, request) {
     closed = true;
     revision++;
     window.clearInterval(progressTimer);
-    if (!anchor.isConnected && document.activeElement === document.body)
-      surface?.querySelector("[data-lorebook-import]")?.focus({ preventScroll: true });
+    queueMicrotask(() => {
+      const opener = surface?.querySelector("[data-lorebook-import]") || anchor;
+      if (opener?.isConnected)
+        opener.focus({ preventScroll: true });
+    });
   } });
   if (!sheet)
     return;
@@ -38642,6 +39867,10 @@ function portrait2(name, className, url, color) {
   avatar.style.setProperty("--av-color", color || avatarColor(name));
   if (url) {
     const image = document.createElement("img");
+    const initial = avatar.textContent;
+    image.addEventListener("error", () => {
+      avatar.textContent = initial;
+    }, { once: true });
     image.src = url;
     image.alt = "";
     avatar.replaceChildren(image);
@@ -38673,21 +39902,100 @@ function waveformTrack(quiet = false) {
 }
 function applyFrameTokens(frame, options) {
   frame.dataset.theme = options.theme || "midnight";
+  frame.dataset.reducedMotion = String(Boolean(options.reducedMotion));
+  const style = frame.style;
   if (options.accent) {
-    frame.style.setProperty("--pocket-inline-accent", options.accent);
-    frame.style.setProperty("--pk-accent", options.accent);
-    frame.style.setProperty("--pk-outgoing", outgoingSurface(options.accent));
+    style.setProperty("--pocket-inline-accent", options.accent);
+    style.setProperty("--pk-outgoing", outgoingSurface(options.accent));
   }
+  if (options.bezel)
+    style.setProperty("--lp-bezel", options.bezel);
   if (options.background)
-    frame.style.setProperty("--pocket-inline-bg", options.background);
+    style.setProperty("--pocket-inline-bg", options.background);
   if (options.backgroundSize)
-    frame.style.backgroundSize = options.backgroundSize;
+    style.setProperty("--pk-wall-size", options.backgroundSize);
   if (options.backgroundPosition)
-    frame.style.backgroundPosition = options.backgroundPosition;
+    style.setProperty("--pk-wall-position", options.backgroundPosition);
+  if (options.baseColor)
+    style.setProperty("--pk-screen-bg", options.baseColor);
   if (options.textColor)
-    frame.style.setProperty("--pocket-inline-text", options.textColor);
+    style.setProperty("--pk-screen-text", options.textColor);
   if (options.surfaceColor)
-    frame.style.setProperty("--pocket-inline-surface", options.surfaceColor);
+    style.setProperty("--pk-surface-solid", options.surfaceColor);
+  if (options.iconBackground)
+    style.setProperty("--pk-icon-bg", options.iconBackground);
+  if (options.iconForeground)
+    style.setProperty("--pk-icon-fg", options.iconForeground);
+  if (options.uiScale != null)
+    style.setProperty("--pocket-ui-scale", String(options.uiScale));
+  if (options.bubblePadding != null)
+    style.setProperty("--lp-bubble-padding", `${options.bubblePadding}px`);
+  if (options.bubbleRadius != null)
+    style.setProperty("--lp-bubble-radius", `${options.bubbleRadius}px`);
+}
+function action4(className, label, run) {
+  const button = el2("button", className);
+  button.type = "button";
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", run);
+  return button;
+}
+function inlineTile(app) {
+  const tile = launcherIcon(app);
+  tile.className = "pk-inline-tile";
+  tile.dataset.app = app;
+  return tile;
+}
+function readingApp(activity) {
+  const app = activity.route.app;
+  if (activity.kind === "tracker-change")
+    return;
+  if (app === "notes" || app === "appstore")
+    return app;
+}
+function readingCopy(activity, options, full) {
+  const copy = el2("span", "pk-reading-copy");
+  const note = activity.route.app === "notes" && options.note?.pinned && options.note.id === activity.route.noteId ? options.note : undefined;
+  copy.append(el2("strong", "", note?.title || activity.title));
+  if (note)
+    copy.append(el2("span", "pk-note-meta", `Pinned · ${note.author}`));
+  const text = note ? (full ? note.body : note.body.trimStart().split(`
+`, 1)[0]) || "Empty note" : activity.summary;
+  if (text)
+    copy.append(el2("span", "pk-reading-text", text));
+  return copy;
+}
+function messageRow(item, previous, route, openRoute, options, full) {
+  const sent = item.direction === "sent";
+  const voice = item.format === "voice";
+  const row = el2("div", full ? "pocket-phone-message pk-msg-row" : "pocket-inline-transcript-row pk-msg-row");
+  row.dataset.direction = item.direction;
+  const key = item.senderActorId || item.senderName;
+  const continuation = previous?.direction === item.direction && (previous.senderActorId || previous.senderName) === key;
+  row.dataset.continuation = String(continuation);
+  const col = el2("div", full ? "pocket-phone-message-content pk-msg-col" : "pocket-inline-transcript-content pk-msg-col");
+  if (!sent) {
+    const hue = avatarColor(key);
+    row.append(portrait2(item.senderName, full ? "pocket-phone-avatar" : "pocket-inline-avatar", options.avatars?.[item.senderActorId || ""], hue));
+    if (!continuation)
+      col.append(el2("strong", full ? "pocket-phone-sender pk-msg-sender" : "pocket-inline-transcript-sender pk-msg-sender", item.senderName));
+  }
+  const open = () => openRoute(item.messageId && route.app === "messages" ? { ...route, messageId: item.messageId } : route);
+  const classes = full ? "pocket-phone-bubble pk-bubble" : "pocket-inline-transcript-bubble pocket-inline-chat-bubble pk-bubble";
+  if (voice) {
+    const bubble = el2("div", `${classes} is-voice`);
+    bubble.append(renderInlineVoiceNode(item, options.renderInlineVoice));
+    const link = action4("pk-voice-route", `Open voice message from ${item.senderName} in Messages`, open);
+    link.append(pocketIcon("arrow"));
+    bubble.append(link);
+    col.append(bubble);
+  } else {
+    const bubble = action4(classes, `Open message from ${item.senderName}: ${item.text}`, open);
+    bubble.textContent = item.text;
+    col.append(bubble);
+  }
+  row.append(col);
+  return row;
 }
 function formatCallDuration(durationSeconds) {
   if (typeof durationSeconds !== "number" || !Number.isFinite(durationSeconds))
@@ -38705,6 +40013,7 @@ function renderInlineVoiceNode(message, renderInlineVoice) {
     expanded: true
   });
   pill.playButton.disabled = true;
+  pill.statusEl.textContent = "Speech playback unavailable.";
   return pill.root;
 }
 
@@ -38727,13 +40036,8 @@ function phoneStatus(time, callStatus = "") {
   status.append(el2("span", "pocket-phone-status-time", time || "Pocket"), island, indicators);
   return status;
 }
-function appHeader(title, subtitle, openRoute, avatarUrl, groupSpeakers) {
-  const header = el2("button", "pocket-phone-app-header");
-  header.type = "button";
-  header.setAttribute("aria-label", `Open ${title} in Pocket`);
-  header.addEventListener("click", openRoute);
-  const back = el2("span", "pocket-phone-header-back");
-  back.append(pocketIcon("back"));
+function appHeader(title, openRoute, avatarUrl, groupSpeakers) {
+  const header = action4("pocket-phone-app-header", `Open ${title} in Pocket`, openRoute);
   const identity = el2("span", "pocket-phone-header-identity");
   if (groupSpeakers && groupSpeakers.length >= 2) {
     const stack = el2("span", "pk-group-stack");
@@ -38745,24 +40049,21 @@ function appHeader(title, subtitle, openRoute, avatarUrl, groupSpeakers) {
   } else {
     identity.append(portrait2(title, "pocket-phone-avatar", avatarUrl));
   }
-  identity.append(el2("strong", "pocket-phone-conversation-title", title));
-  if (subtitle)
-    identity.append(el2("span", "pocket-phone-subtitle", subtitle));
-  const video = el2("span", "pocket-phone-header-action");
-  video.append(pocketIcon("video"));
-  header.append(back, identity, video);
+  const name = el2("strong", "pocket-phone-conversation-title", title);
+  name.append(pocketIcon("arrow"));
+  identity.append(name);
+  header.append(identity);
   return header;
 }
-function composer() {
-  const bar = el2("span", "pocket-mock-composer pocket-phone-composer");
-  bar.setAttribute("aria-hidden", "true");
-  const add = el2("span", "pocket-phone-composer-action");
-  add.append(pocketIcon("plus"));
-  const field = el2("span", "pocket-phone-composer-field", "Message");
-  const send = el2("span", "pocket-phone-composer-send");
-  send.append(pocketIcon("send"));
-  bar.append(add, field, send);
-  return bar;
+function routeFooter(title, open) {
+  const button = action4("pocket-phone-open-route", `Open in ${title}`, open);
+  button.textContent = `Open in ${title}`;
+  const arrow = el2("span", "pocket-phone-composer-send");
+  arrow.append(pocketIcon("arrow"));
+  if (title === "Messages")
+    button.classList.add("pocket-mock-composer");
+  button.append(arrow);
+  return button;
 }
 function makeCallControl(iconName, label, options = {}) {
   const wrap = el2("div", `pocket-phone-call-control${options.danger ? " pocket-phone-call-danger" : ""}`);
@@ -38785,92 +40086,91 @@ function makeCallControl(iconName, label, options = {}) {
 }
 function buildPhoneScreen(activity, openRoute, options) {
   const presentation = activity.presentation;
-  if (!presentation || !["received", "observed", "sent", "batch"].includes(presentation.kind))
+  const app = readingApp(activity);
+  if (!app && (!presentation || !["received", "observed", "sent", "batch"].includes(presentation.kind)))
     return null;
-  const type = presentation.call ? "call" : presentation.kind === "batch" ? "group" : presentation.kind === "sent" ? "chat" : "lock";
   const phone = el2("div", "pocket-inline-frame pocket-phone-device");
   phone.dataset.pocketUi = "true";
   phone.dataset.appearance = "phone";
-  phone.dataset.screen = type;
   applyFrameTokens(phone, options);
   const clock = options.clock || activityClock(activity);
   const time = clock.precision === "exact" ? clock.time : "";
   const screen = el2("div", "pocket-phone-screen");
-  screen.append(phoneStatus(time, type === "call" ? presentation.call.status : ""));
+  screen.append(phoneStatus(time, presentation?.call?.status));
   phone.append(screen);
-  const routeButton = (label, className, aria) => {
-    const button = el2("button", className, label);
-    button.type = "button";
-    button.setAttribute("aria-label", aria);
-    button.addEventListener("click", () => openRoute(activity.route));
-    return button;
-  };
+  const open = () => openRoute(activity.route);
+  if (app) {
+    phone.dataset.screen = app;
+    const label = app === "notes" ? "Notes" : "App Store";
+    const heading = el2("div", "pk-reading-head", label);
+    heading.append(inlineTile(app));
+    const content = el2("div", "pk-reading-scroll");
+    content.tabIndex = 0;
+    content.setAttribute("role", "region");
+    content.setAttribute("aria-label", activity.title || label);
+    content.append(readingCopy(activity, options, true));
+    screen.append(heading, content, routeFooter(label, open), el2("span", "pocket-phone-home-indicator"));
+    return phone;
+  }
+  if (!presentation)
+    return null;
+  const type = presentation.call ? "call" : presentation.kind === "batch" ? "group" : presentation.kind === "sent" ? "chat" : "lock";
+  phone.dataset.screen = type;
   const recipients = presentation.recipientNames?.filter(Boolean).join(", ") || "";
   const title = presentation.conversationTitle || (type === "lock" ? presentation.senderName : recipients) || activity.title || "Messages";
   if (type === "lock") {
     screen.classList.add("pocket-phone-lock");
-    const hasCustomWallpaper = Boolean(options.background && /url\(/i.test(options.background));
-    if (hasCustomWallpaper && options.background) {
-      screen.dataset.customWallpaper = "true";
-      screen.style.backgroundImage = `linear-gradient(rgba(12, 10, 18, .18), rgba(12, 10, 18, .36)), ${options.background}`;
-      screen.style.backgroundSize = options.backgroundSize || "cover";
-      screen.style.backgroundPosition = options.backgroundPosition || "center";
-    }
     const lockHero = el2("div", "pocket-phone-lock-hero");
-    const deviceLabel = presentation.kind === "observed" ? `${recipients || "Another actor"}'s phone` : recipients ? `${recipients}'s phone` : "Pocket";
+    const observed = presentation.kind === "observed";
+    const deviceLabel = observed ? recipients ? `${recipients}'s phone` : "Another phone" : "Your phone";
+    const owner = el2("span", "pocket-phone-lock-label");
+    owner.append(pocketIcon("lock"), el2("span", "", deviceLabel));
     const display = el2("span", "pocket-phone-clock", clock.time || "New message");
     display.dataset.precision = clock.precision;
-    lockHero.append(el2("span", "pocket-phone-lock-label", deviceLabel), display);
+    lockHero.append(owner);
     if (clock.date)
       lockHero.append(el2("span", "pocket-phone-lock-caption", clock.date));
+    lockHero.append(display);
     const isVoice = presentation.format === "voice";
-    const openAria = `Open ${presentation.kind === "observed" ? `${recipients}'s phone · ` : ""}${title} in Pocket`;
-    const notification = isVoice ? el2("div", "pocket-phone-notification") : routeButton("", "pocket-phone-notification", openAria);
-    if (isVoice)
-      notification.setAttribute("role", "region");
-    const app = el2("span", "pocket-phone-notification-app");
-    app.append(pocketIcon("message"), el2("span", "pocket-phone-app-label", "Messages"));
-    if (isVoice) {
-      const openChip = routeButton("Open", "pk-notif-open-chip", openAria);
-      app.append(openChip);
-    } else if (time) {
-      app.append(el2("span", "pk-notif-time", time));
-    }
-    const body = el2("span", "pocket-phone-notification-body");
+    const sender = presentation.senderName || title;
+    const preview = isVoice ? "Voice message" : activity.summary || "";
+    const openAria = `Open ${observed ? `${deviceLabel} · ` : ""}${sender} in Messages: ${preview}`;
+    const details = action4(isVoice ? "pocket-phone-notification-body" : "pocket-phone-notification pocket-phone-notification-body", openAria, open);
+    const notification = isVoice ? el2("div", "pocket-phone-notification") : details;
     const avatarWrap = el2("span", "pk-avatar-wrap");
-    avatarWrap.append(portrait2(presentation.senderName || "?", "pocket-phone-avatar", options.avatarUrl));
-    const badge = el2("span", "pk-app-corner-badge");
-    badge.dataset.app = "messages";
-    badge.setAttribute("aria-hidden", "true");
-    badge.append(pocketIcon("message"));
-    avatarWrap.append(badge);
+    const badge = inlineTile("messages");
+    badge.classList.add("pocket-phone-notification-app");
+    avatarWrap.append(portrait2(sender, "pocket-phone-avatar", options.avatarUrl), badge);
     const copy = el2("span", "pocket-phone-notification-content");
-    copy.append(el2("strong", "pocket-phone-notification-sender", presentation.senderName || "Message"));
+    const byline = el2("span", "pk-notification-byline");
+    byline.append(el2("strong", "pocket-phone-notification-sender", sender));
+    if (time)
+      byline.append(el2("span", "pk-notif-time", time));
+    copy.append(byline, el2("span", "pocket-phone-notification-copy", preview));
+    details.append(avatarWrap, copy);
     if (isVoice) {
-      copy.append(renderInlineVoiceNode({
+      notification.append(details, renderInlineVoiceNode({
         text: activity.summary || "",
-        senderName: presentation.senderName || "Message",
+        senderName: sender,
         senderActorId: presentation.senderActorId
       }, options.renderInlineVoice));
-    } else {
-      copy.append(el2("span", "pocket-phone-notification-copy", activity.summary || ""));
     }
-    body.append(avatarWrap, copy);
-    notification.append(app, body);
-    screen.append(lockHero, notification, el2("span", "pocket-phone-home-indicator"));
+    const alerts = el2("div", "pocket-phone-notifications");
+    alerts.append(notification);
+    screen.append(lockHero, alerts, el2("span", "pocket-phone-home-indicator"));
   } else if (type === "call") {
     const call = presentation.call;
     screen.classList.add("pocket-phone-call");
     screen.dataset.callStatus = call.status;
-    const callerName = presentation.senderName || recipients || activity.title || "Call";
     const isSent = presentation.kind === "sent";
+    const callerName = (isSent ? recipients : presentation.senderName) || activity.title || "Call";
     const isObserved = presentation.kind === "observed";
     const displayName = isSent ? `To ${callerName}` : callerName;
     const durationText = formatCallDuration(call.durationSeconds);
-    const glowColor = avatarColor(presentation.senderActorId || callerName);
+    const glowColor = avatarColor(isSent ? callerName : presentation.senderActorId || callerName);
     screen.style.setProperty("--caller-glow", glowColor);
     const topbar = el2("div", "pk-ios-topbar");
-    const callHeader = routeButton("", "pocket-phone-app-header pocket-phone-call-header", "Open call history in Pocket");
+    const callHeader = action4("pocket-phone-app-header pocket-phone-call-header", "Open call history in Pocket", open);
     const back = el2("span", "pocket-phone-header-back");
     back.append(pocketIcon("back"));
     callHeader.append(back, el2("span", "pocket-phone-app-label", "Phone"));
@@ -38891,7 +40191,7 @@ function buildPhoneScreen(activity, openRoute, options) {
     const name = el2("strong", "pocket-phone-call-name pk-ios-name", displayName);
     const portraitBox = el2("div", "pk-ios-portrait");
     const halo = el2("span", "pk-call-avatar-ring");
-    halo.append(portrait2(callerName, "pocket-phone-avatar", options.avatarUrl, glowColor));
+    halo.append(portrait2(callerName, "pocket-phone-avatar", isSent ? options.recipientAvatarUrl : options.avatarUrl, glowColor));
     portraitBox.append(halo);
     poster.append(kicker, name, portraitBox);
     if (call.speakerphone && call.status === "connected") {
@@ -38961,43 +40261,20 @@ function buildPhoneScreen(activity, openRoute, options) {
           break;
       }
     }
-    const subtitle = type === "group" ? `${rawMessages.length} messages` : recipients ? "Messages" : "";
-    screen.append(appHeader(title, subtitle, () => openRoute(activity.route), type === "chat" ? options.avatarUrl : undefined, groupSpeakers));
+    screen.append(appHeader(title, open, type === "chat" ? options.recipientAvatarUrl : undefined, groupSpeakers));
     const thread = el2("div", "pocket-phone-thread");
     thread.tabIndex = 0;
     thread.setAttribute("role", "region");
     thread.setAttribute("aria-label", `${title} conversation`);
+    const stamp = [clock.date, clock.time].filter(Boolean).join(" · ");
+    if (stamp)
+      thread.append(el2("span", "pk-thread-stamp", stamp));
     for (const [index, message] of rawMessages.entries()) {
-      const row = el2("div", "pocket-phone-message");
-      row.dataset.direction = message.direction;
-      const previous = rawMessages[index - 1];
-      row.dataset.continuation = String(Boolean(previous && (previous.senderActorId || previous.senderName) === (message.senderActorId || message.senderName)));
-      const isVoice = message.format === "voice";
-      const content = el2("span", "pocket-phone-message-content");
-      const bubble = el2("span", `pocket-phone-bubble${isVoice ? " is-voice" : ""}`);
-      if (isVoice) {
-        bubble.append(renderInlineVoiceNode({
-          text: message.text,
-          senderName: message.senderName,
-          senderActorId: message.senderActorId
-        }, options.renderInlineVoice));
-      } else {
-        bubble.textContent = message.text;
-      }
-      if (message.direction !== "sent") {
-        const hue = avatarColor(message.senderActorId || message.senderName);
-        row.style.setProperty("--speaker-accent", hue);
-        row.append(portrait2(message.senderName, "pocket-phone-avatar", options.avatars?.[message.senderActorId || ""], hue));
-        if (row.dataset.continuation !== "true")
-          content.append(el2("strong", "pocket-phone-sender", message.senderName));
-      }
-      content.append(bubble);
-      row.append(content);
-      thread.append(row);
+      thread.append(messageRow(message, presentation.batchMessages?.[index - 1], activity.route, openRoute, options, true));
     }
     if (type === "chat")
       thread.append(el2("span", "pocket-phone-delivery", "Delivered"));
-    screen.append(thread, composer(), el2("span", "pocket-phone-home-indicator"));
+    screen.append(thread, routeFooter("Messages", open), el2("span", "pocket-phone-home-indicator"));
   }
   return phone;
 }
@@ -39034,820 +40311,264 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
 .pocket-receipt-host[data-pocket-host="true"]::after { content: none; }
 .pocket-artifact-stack[data-pocket-ui="true"] > .pocket-inline-frame[data-pocket-ui="true"] { margin-inline: auto; }
 
-/* Pocket owns its inline UI; host prose/theme rules must not become phone chrome. */
+/* Isolated typography and palette. The frame, not the host page, owns the scale. */
 .pocket-inline-frame[data-pocket-ui="true"] {
   all: revert;
   display: block;
-  isolation: isolate;
   color-scheme: dark;
-  font: 400 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--pk-screen-text, #f7f5fb);
-  text-align: left;
-  text-transform: none;
-  letter-spacing: normal;
-  text-shadow: none;
-  white-space: normal;
-  word-break: normal;
-  overflow-wrap: anywhere;
-  --pk-accent: var(--pocket-inline-accent, #8b7dff);
-  --pk-outgoing: var(--pocket-inline-accent, #6a5ce0);
-  --pk-on-accent: #ffffff;
-  --pk-bezel-a: #44404c;
-  --pk-bezel-b: #16141b;
-  --pk-bezel-border: rgba(255, 255, 255, .14);
+  --lp-bezel: #766e84;
+  --lp-bubble-radius: 21px;
+  --lp-bubble-padding: 9px;
+  --pocket-ui-scale: 1;
+  --pk-accent: var(--pocket-inline-accent, #9284ff);
+  --pk-outgoing: #6251d6;
   --pk-screen-bg: #111016;
   --pk-screen-text: #f7f5fb;
-  --pk-screen-muted: #9b95a8;
-  --pk-surface: rgba(29, 26, 36, .88);
-  --pk-surface-solid: #1e1b26;
-  --pk-surface-2: #2b2735;
-  --pk-bubble-in: #272330;
-  --pk-bubble-in-text: #f3eff9;
-  --pk-border: rgba(255, 255, 255, .09);
-  --pk-border-strong: rgba(255, 255, 255, .15);
-  --pk-glass: rgba(31, 28, 40, .74);
-  --pk-glass-highlight: rgba(255, 255, 255, .09);
-  --pk-wallpaper-1: #1a1630;
-  --pk-wallpaper-2: #123a4a;
-  --pk-chat-1: #13111c;
-  --pk-chat-2: #0a090e;
-  --pk-island: #050507;
-  --pk-status-color: rgba(255, 255, 255, .92);
-  --pk-home-bar: rgba(255, 255, 255, .58);
-  --pk-shadow: 0 18px 44px rgba(0, 0, 0, .38), 0 4px 14px rgba(0, 0, 0, .24);
+  --pk-surface-solid: #211f29;
+  --pk-screen-muted: color-mix(in srgb, var(--pk-screen-text) 69%, var(--pk-screen-bg));
+  --pk-border: color-mix(in srgb, var(--pk-screen-text) 12%, transparent);
+  --pk-border-strong: color-mix(in srgb, var(--pk-screen-text) 19%, transparent);
+  --pk-glass: color-mix(in srgb, var(--pk-surface-solid) 83%, transparent);
+  --pk-glass-highlight: #ffffff20;
+  --pk-wallpaper-1: #44395f;
+  --pk-home-bar: color-mix(in srgb, currentColor 68%, transparent);
   --pk-live: #3ce086;
-  --pk-missed: #ff697e;
-  --pk-danger: #d94c5f;
+  --pk-missed: #ff8291;
+  font: 400 calc(16px * var(--pocket-ui-scale))/1.32 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color: var(--pk-screen-text);
+  text-align: left;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
-
 .pocket-inline-frame[data-pocket-ui="true"][data-theme="porcelain"] {
-  color-scheme: light;
-  --pk-bezel-a: #e3deda;
-  --pk-bezel-b: #b9b2ab;
-  --pk-bezel-border: rgba(255, 255, 255, .72);
+  --lp-bezel: #dacfc6;
   --pk-screen-bg: #f4f2ef;
   --pk-screen-text: #1f1c25;
-  --pk-screen-muted: #6c6674;
-  --pk-surface: rgba(255, 255, 255, .88);
-  --pk-surface-solid: #ffffff;
-  --pk-surface-2: #e7e2dc;
-  --pk-bubble-in: #ffffff;
-  --pk-bubble-in-text: #221f29;
-  --pk-border: rgba(35, 28, 46, .1);
-  --pk-border-strong: rgba(35, 28, 46, .16);
-  --pk-glass: rgba(255, 255, 255, .78);
-  --pk-glass-highlight: rgba(255, 255, 255, .85);
-  --pk-wallpaper-1: #e5dfd9;
-  --pk-wallpaper-2: #c6d4e6;
-  --pk-chat-1: #eae5f7;
-  --pk-chat-2: #f7f5f2;
-  --pk-island: #16141a;
-  --pk-status-color: rgba(28, 24, 34, .9);
-  --pk-home-bar: rgba(28, 24, 34, .36);
-  --pk-shadow: 0 16px 38px rgba(10, 8, 18, .24), 0 4px 12px rgba(0, 0, 0, .14);
-  --pk-live: #159b52;
-  --pk-missed: #d63651;
-  --pk-danger: #d63651;
+  --pk-surface-solid: white;
 }
-
 .pocket-inline-frame[data-pocket-ui="true"][data-theme="rose"] {
-  --pk-bezel-a: #543e46;
-  --pk-bezel-b: #1e1518;
-  --pk-bezel-border: rgba(255, 206, 173, .18);
+  --lp-bezel: #bb8576;
   --pk-screen-bg: #171216;
   --pk-screen-text: #fff5ec;
-  --pk-screen-muted: #cbb1a7;
-  --pk-surface: rgba(41, 30, 37, .9);
   --pk-surface-solid: #281e25;
-  --pk-surface-2: #3b2c33;
-  --pk-bubble-in: #34262e;
-  --pk-bubble-in-text: #fff4ea;
-  --pk-border: rgba(255, 201, 160, .14);
-  --pk-border-strong: rgba(255, 201, 160, .24);
-  --pk-glass: rgba(48, 34, 42, .74);
-  --pk-glass-highlight: rgba(255, 224, 200, .1);
-  --pk-wallpaper-1: #5a4663;
-  --pk-wallpaper-2: #8a5648;
-  --pk-chat-1: #2f2128;
-  --pk-chat-2: #171216;
-  --pk-island: #080608;
-  --pk-status-color: rgba(255, 245, 236, .92);
-  --pk-home-bar: rgba(255, 245, 236, .48);
-  --pk-live: #76e3a8;
-  --pk-missed: #ff7c8e;
-  --pk-danger: #d95264;
 }
-
 .pocket-inline-frame[data-pocket-ui="true"][data-theme="forest"] {
-  --pk-bezel-a: #2c473a;
-  --pk-bezel-b: #080f0b;
-  --pk-bezel-border: rgba(187, 255, 224, .16);
+  --lp-bezel: #538368;
   --pk-screen-bg: #0a130e;
   --pk-screen-text: #f0fff7;
-  --pk-screen-muted: #93b3a2;
-  --pk-surface: rgba(18, 35, 27, .9);
   --pk-surface-solid: #12241b;
-  --pk-surface-2: #1c382b;
-  --pk-bubble-in: #183024;
-  --pk-bubble-in-text: #eefcf5;
-  --pk-border: rgba(190, 255, 222, .11);
-  --pk-border-strong: rgba(190, 255, 222, .2);
-  --pk-glass: rgba(20, 42, 32, .74);
-  --pk-glass-highlight: rgba(204, 255, 224, .08);
-  --pk-wallpaper-1: #133829;
-  --pk-wallpaper-2: #1c5b43;
-  --pk-chat-1: #0c2117;
-  --pk-chat-2: #060d09;
-  --pk-island: #030705;
-  --pk-status-color: rgba(240, 255, 247, .92);
-  --pk-home-bar: rgba(240, 255, 247, .45);
-  --pk-live: #63d8a4;
-  --pk-missed: #ff7a8f;
-  --pk-danger: #d64e62;
 }
-
 .pocket-inline-frame[data-pocket-ui="true"][data-theme="pink"] {
-  color-scheme: light;
-  --pk-bezel-a: #ff9dd2;
-  --pk-bezel-b: #df69a8;
-  --pk-bezel-border: rgba(255, 255, 255, .65);
+  --lp-bezel: #ff9dd2;
   --pk-screen-bg: #fff2f8;
   --pk-screen-text: #3a122c;
-  --pk-screen-muted: #7d4c68;
-  --pk-surface: rgba(255, 255, 255, .88);
-  --pk-surface-solid: #ffffff;
-  --pk-surface-2: #fbdced;
-  --pk-bubble-in: #ffffff;
-  --pk-bubble-in-text: #3a122c;
-  --pk-border: rgba(74, 20, 54, .11);
-  --pk-border-strong: rgba(74, 20, 54, .18);
-  --pk-glass: rgba(255, 244, 250, .82);
-  --pk-glass-highlight: rgba(255, 255, 255, .9);
-  --pk-wallpaper-1: #ffabd7;
-  --pk-wallpaper-2: #ffd9ec;
-  --pk-chat-1: #ffe2f1;
-  --pk-chat-2: #fff6fa;
-  --pk-island: #281020;
-  --pk-status-color: rgba(58, 18, 44, .9);
-  --pk-home-bar: rgba(58, 18, 44, .34);
-  --pk-shadow: 0 18px 40px rgba(32, 8, 24, .22);
-  --pk-live: #159b52;
-  --pk-missed: #cf2850;
-  --pk-danger: #cf2850;
+  --pk-surface-solid: white;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"] :where(div, span, strong, button, input, textarea, img, time, p, i) {
-  all: revert;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-style: normal;
-  color: inherit;
-  letter-spacing: inherit;
-  text-transform: none;
-  text-shadow: none;
-  text-align: inherit;
-  white-space: normal;
-  overflow-wrap: inherit;
+.pocket-inline-frame[data-pocket-ui="true"]:is([data-theme="pink"], [data-theme="porcelain"]) {
+  color-scheme: light;
+  --pk-live: #087c40;
+  --pk-missed: #b31b3b;
+  --pk-glass-highlight: #ffffffc0;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"],
-.pocket-inline-frame[data-pocket-ui="true"] *,
-.pocket-inline-frame[data-pocket-ui="true"] *::before,
-.pocket-inline-frame[data-pocket-ui="true"] *::after {
+.pocket-inline-frame[data-pocket-ui="true"], .pocket-inline-frame[data-pocket-ui="true"] *, .pocket-inline-frame[data-pocket-ui="true"] *::before, .pocket-inline-frame[data-pocket-ui="true"] *::after {
   box-sizing: border-box;
+  min-inline-size: 0;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"]::before,
-.pocket-inline-frame[data-pocket-ui="true"]::after,
-.pocket-inline-frame[data-pocket-ui="true"] *::before,
-.pocket-inline-frame[data-pocket-ui="true"] *::after {
-  all: revert;
-  content: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] :where(button, input, textarea) {
+.pocket-inline-frame[data-pocket-ui="true"] button {
   appearance: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] :where(svg) {
-  display: inline-block;
-  position: static;
-  margin: 0;
-  padding: 0;
   border: 0;
   background: none;
-  filter: none;
-  text-transform: none;
+  color: inherit;
+  font: inherit;
   letter-spacing: inherit;
-  text-shadow: none;
-  transform: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--pk-accent) 72%, white 12%);
-  outline-offset: 2px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"][data-appearance="cards"] {
-  width: min(100%, 440px);
-  color: var(--pk-screen-text);
-  border-radius: 17px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
-  overflow: hidden;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"][data-appearance="cards"] .pk-screen {
-  position: relative;
-  overflow: hidden;
-  border-radius: 17px;
-  background: var(--pk-screen-bg);
-  border: 1px solid var(--pk-border-strong);
-  color: var(--pk-screen-text);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-screen[data-wallpaper="lock"] {
-  background:
-    radial-gradient(circle at 82% 12%, color-mix(in srgb, var(--pk-accent) 28%, transparent), transparent 45%),
-    radial-gradient(circle at 12% 88%, color-mix(in srgb, var(--pk-wallpaper-2) 60%, transparent), transparent 55%),
-    linear-gradient(150deg, var(--pk-wallpaper-1) 0%, var(--pk-screen-bg) 78%);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-screen[data-wallpaper="chat"] {
-  background:
-    radial-gradient(circle at 75% 0%, color-mix(in srgb, var(--pk-accent) 12%, transparent), transparent 42%),
-    linear-gradient(175deg, var(--pk-chat-1) 0%, var(--pk-chat-2) 100%);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pocket-inline-artifact,
-.pocket-inline-frame[data-pocket-ui="true"] .pocket-inline-batch {
-  width: 100%;
-  min-width: 0;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] button.pocket-inline-artifact {
-  cursor: pointer;
-}
-
-/* Shared avatars & micro app tiles */
-.pocket-inline-frame[data-pocket-ui="true"] .pk-avatar-wrap {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pocket-inline-avatar,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-avatar {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  overflow: hidden;
-  border-radius: 50%;
-  color: #fff;
-  font-weight: 760;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--av-color, var(--pk-accent)) 84%, #fff), color-mix(in srgb, var(--av-color, var(--pk-accent)) 62%, #14111c));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 3px 10px rgba(0, 0, 0, .18);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pocket-inline-avatar {
-  width: 36px;
-  height: 36px;
-  font-size: 13px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pocket-inline-avatar img,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-app-corner-badge {
-  position: absolute;
-  right: -3px;
-  bottom: -2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 5px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(145deg, #4ee580, #12aa4b);
-  color: #fff;
-  border: 1.5px solid var(--pk-surface-solid);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, .28);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-app-corner-badge svg {
-  width: 9px;
-  height: 9px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-app-corner-badge[data-app="phone"] {
-  background: linear-gradient(145deg, #4ae188, #149d52);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-app-corner-badge[data-app="missed"] {
-  background: linear-gradient(145deg, #ff7086, #cc2f48);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-app-tile {
-  width: 16px;
-  height: 16px;
-  border-radius: 4.5px;
-  display: inline-grid;
-  place-items: center;
-  background: linear-gradient(145deg, #4ae188, #149d52);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
-  flex: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-app-tile svg {
-  width: 10px;
-  height: 10px;
-}
-
-/* Lock-screen notification strip (received & observed scene cards) */
-.pocket-inline-frame[data-pocket-ui="true"] .pk-lock-body {
+  text-align: inherit;
   padding: 0;
-  display: grid;
-  gap: 0;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-lock-device-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 12px 6px;
-  background: color-mix(in srgb, var(--pk-surface) 70%, transparent);
-  border-bottom: 1px solid var(--pk-border);
-  font-size: 11px;
-  color: var(--pk-screen-muted);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-lock-owner-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--pk-glass);
-  border: 1px solid var(--pk-border);
-  color: var(--pk-screen-text);
-  font-size: 10.5px;
-  font-weight: 650;
-  backdrop-filter: blur(10px);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-lock-owner-pill svg {
-  width: 10px;
-  height: 10px;
-  opacity: .78;
-  flex: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-lock-clock-mini {
-  font-size: 11px;
-  font-weight: 650;
-  color: var(--pk-screen-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-notif-card {
-  width: 100%;
-  text-align: left;
-  padding: 11px 12px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] button.pk-notif-card:hover {
-  background: color-mix(in srgb, var(--pk-accent) 7%, transparent);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-notif-main {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-notif-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-notif-open-sender {
-  order: 1;
-  min-width: 0;
   cursor: pointer;
-  display: inline-flex;
-  align-items: baseline;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-notif-sender {
-  order: 1;
-  font-size: 13px;
-  font-weight: 740;
-  color: var(--pk-screen-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-notif-meta {
-  order: 2;
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--pk-screen-muted);
-  white-space: nowrap;
-  flex: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-notif-text {
-  font-size: 12.5px;
-  line-height: 1.42;
-  color: color-mix(in srgb, var(--pk-screen-text) 90%, transparent);
   overflow-wrap: anywhere;
 }
-
-/* Cropped Messages Viewport (sent & batch scene cards) */
-.pocket-inline-frame[data-pocket-ui="true"] .pk-app-nav {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 28px;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 6px 10px;
-  background: color-mix(in srgb, var(--pk-surface) 92%, transparent);
-  border-bottom: 1px solid var(--pk-border);
-  backdrop-filter: blur(16px);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-app-nav-button {
-  cursor: pointer;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-nav-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
+.pocket-inline-frame[data-pocket-ui="true"] button:enabled:hover { filter: brightness(1.09); }
+.pocket-inline-frame[data-pocket-ui="true"] button:enabled:active { opacity: .8; }
+.pocket-inline-frame[data-pocket-ui="true"] :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.pocket-inline-frame[data-pocket-ui="true"] svg { display: block; width: 18px; height: 18px; flex: none; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-avatar-wrap { position: relative; flex: none; display: inline-flex; }
+.pocket-inline-frame[data-pocket-ui="true"] :is(.pocket-inline-avatar, .pocket-phone-avatar) {
+  display: inline-grid;
   place-items: center;
-  color: var(--pk-accent);
-  padding: 0;
+  flex: none;
+  overflow: hidden;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: white;
+  font: 630 18px/1 system-ui;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--av-color) 75%, white), color-mix(in srgb, var(--av-color) 65%, #151329));
+  box-shadow: inset 0 1px 0 #ffffff30, 0 2px 6px #0001;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-nav-btn svg {
-  width: 17px;
-  height: 17px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-nav-btn.is-action {
-  background: var(--pk-surface-2);
-  width: 26px;
-  height: 26px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-nav-btn.is-action svg {
-  width: 14px;
-  height: 14px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-nav-identity {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  text-align: left;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-nav-identity .pocket-inline-avatar {
-  width: 26px;
-  height: 26px;
-  font-size: 11px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-group-stack {
-  position: relative;
-  width: 32px;
-  height: 26px;
+.pocket-inline-frame[data-pocket-ui="true"] :is(.pocket-inline-avatar, .pocket-phone-avatar) img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-app-tile, .pocket-inline-frame[data-pocket-ui="true"] .pk-inline-tile {
+  width: var(--tile, 16px);
+  height: var(--tile, 16px);
+  border-radius: 26%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--pk-icon-bg, linear-gradient(155deg, color-mix(in srgb, var(--tile-color, #24c653) 78%, white), var(--tile-color, #24c653)));
+  color: var(--pk-icon-fg, white);
+  box-shadow: inset 0 1px 1px #ffffff42, 0 1px 3px #0001;
   flex: none;
 }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-inline-tile[data-app="notes"] { --tile-color: #ecae1b; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-inline-tile[data-app="appstore"] { --tile-color: #1783fb; }
+.pocket-inline-frame[data-pocket-ui="true"] :is(.pk-app-tile, .pk-inline-tile) svg { width: 69%; height: 69%; stroke-width: 1.8; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-inline-tile svg [stroke^="#"] { stroke: var(--pk-icon-bg, var(--tile-color, #24c653)); }
 
-.pocket-inline-frame[data-pocket-ui="true"] .pk-group-stack .pocket-inline-avatar,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pk-group-stack .pocket-phone-avatar {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  font-size: 9px;
-  border: 1.5px solid var(--pk-surface-solid);
+/* Compact scene cards */
+.pocket-inline-frame[data-pocket-ui="true"][data-appearance="cards"] {
+  width: min(100%, 414px);
+  border-radius: 26px;
+  background: var(--pk-glass);
+  backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow: 0 12px 30px #04040a32, inset 0 0 0 1px color-mix(in srgb, var(--lp-bezel) 47%, transparent);
+  container: card / inline-size;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-group-stack .pocket-inline-avatar:first-child,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pk-group-stack .pocket-phone-avatar:first-child {
-  left: 0;
-  top: 0;
-  z-index: 2;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-group-stack .pocket-inline-avatar:last-child,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pk-group-stack .pocket-phone-avatar:last-child {
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-nav-titles {
-  min-width: 0;
-  display: grid;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-nav-name {
-  font-size: 12.5px;
-  font-weight: 740;
-  line-height: 1.2;
-  color: var(--pk-screen-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-nav-sub {
-  font-size: 9.5px;
-  font-weight: 560;
-  color: var(--pk-screen-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-sent-card,
-.pocket-inline-frame[data-pocket-ui="true"] .pocket-inline-chat-transcript {
+.pocket-inline-frame[data-pocket-ui="true"][data-appearance="cards"] > .pocket-inline-artifact { padding: clamp(11px, 4cqw, 16px); }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-screen { border-radius: inherit; overflow: hidden; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-inline-artifact, .pocket-inline-frame[data-pocket-ui="true"] .pk-card-open { display: block; width: 100%; border-radius: inherit; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-card-head {
+  --tile: 33px;
   display: flex;
-  flex-direction: column;
+  gap: 10px;
+  min-height: 40px;
+  align-items: center;
+  font-size: .9em;
 }
-
+.pocket-inline-frame[data-pocket-ui="true"] .pk-card-head strong { flex: 1; line-height: 1.26; font-weight: 650; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-card-clock { color: var(--pk-screen-muted); max-width: 34%; font-size: .88em; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-inline-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 2px 0;
+  margin-top: 10px;
+  border-top: 1px solid var(--pk-border);
+  font-size: .94em;
+}
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-inline-artifact-copy { white-space: pre-wrap; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-reading-copy { display: grid; gap: 8px; padding-top: 14px; line-height: 1.45; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-reading-copy strong { font-size: 1.14em; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-reading-text { white-space: pre-wrap; }
+.pocket-inline-frame[data-pocket-ui="true"][data-appearance="cards"] .pk-reading-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-note-meta { color: var(--pk-screen-muted); font-size: .84em; text-transform: capitalize; }
 .pocket-inline-frame[data-pocket-ui="true"] .pk-thread-canvas {
-  padding: 9px 10px 10px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
+  margin: 13px 0 6px;
+  max-height: 330px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0 7px;
+}
+.pocket-inline-frame[data-pocket-ui="true"] .pk-thread-more-btn {
+  display: block;
+  margin: 8px auto 0;
+  min-height: 40px;
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: var(--pk-border);
+  font-size: .84em;
+  font-weight: 600;
 }
 
+/* Shared message runs */
 .pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row {
+  --fill: color-mix(in srgb, var(--pk-screen-text) 10%, var(--pk-surface-solid));
   display: flex;
-  align-items: flex-end;
+  align-items: end;
   gap: 7px;
   width: 100%;
+  flex: none;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"] {
-  justify-content: flex-end;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-continuation="false"]:not(:first-child) {
-  margin-top: 4px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-continuation="true"] .pocket-inline-avatar {
-  visibility: hidden;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row .pocket-inline-avatar {
-  width: 24px;
-  height: 24px;
-  font-size: 10px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-col {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-width: 82%;
-  min-width: 0;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"] .pk-msg-col {
-  align-items: flex-end;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-sender {
-  font-size: 10px;
-  font-weight: 700;
-  margin-left: 4px;
-  color: var(--speaker-accent, var(--pk-screen-muted));
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-bubble {
-  padding: 8px 11px;
-  font-size: 12.5px;
-  line-height: 1.42;
-  border-radius: 16px 16px 16px 4px;
-  background: var(--pk-bubble-in);
-  color: var(--pk-bubble-in-text);
-  border: 1px solid var(--pk-border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
-  overflow-wrap: anywhere;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-continuation="true"] .pk-bubble {
-  border-radius: 6px 16px 16px 16px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"] .pk-bubble {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--pk-outgoing, var(--pk-accent)) 92%, #fff 8%), var(--pk-outgoing, var(--pk-accent)));
-  color: #ffffff;
-  border-color: transparent;
-  border-radius: 16px 16px 5px 16px;
-  box-shadow: 0 5px 14px color-mix(in srgb, var(--pk-accent) 26%, transparent), inset 0 1px 0 rgba(255, 255, 255, .18);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"][data-continuation="true"] .pk-bubble {
-  border-radius: 16px 6px 16px 16px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-delivery-receipt {
-  align-self: flex-end;
-  font-size: 9.5px;
-  font-weight: 660;
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"] { justify-content: flex-end; --fill: var(--pk-outgoing); }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-continuation="false"]:not(:first-child) { margin-top: 9px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-continuation="true"] :is(.pocket-inline-avatar, .pocket-phone-avatar) { visibility: hidden; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row :is(.pocket-inline-avatar, .pocket-phone-avatar) { width: 26px; height: 26px; font-size: 12px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-col { display: flex; flex-direction: column; gap: 4px; max-width: 82%; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-col:has(.is-voice) { width: 260px; max-width: calc(100% - 33px); }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"] .pk-msg-col:has(.is-voice) { max-width: 100%; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-sender, .pocket-inline-frame[data-pocket-ui="true"] :is(.pk-delivery-receipt, .pocket-phone-delivery, .pk-thread-stamp) {
+  font-size: .78em;
+  font-weight: 540;
   color: var(--pk-screen-muted);
-  margin: 1px 3px 0;
+  margin-inline: 5px;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"] .pocket-inline-batch {
-  display: flex;
-  flex-direction: column;
+.pocket-inline-frame[data-pocket-ui="true"] :is(.pk-delivery-receipt, .pocket-phone-delivery) { align-self: flex-end; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-bubble {
+  display: block;
+  position: relative;
+  padding: var(--lp-bubble-padding) calc(var(--lp-bubble-padding) + 5px);
+  border-radius: var(--lp-bubble-radius);
+  line-height: 1.28;
+  font-weight: 420;
+  white-space: pre-wrap;
+  background: var(--fill);
+  min-height: 38px;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-thread-more-btn {
-  align-self: center;
-  margin: 2px auto 10px;
-  padding: 5px 13px;
-  border-radius: 999px;
-  background: var(--pk-surface);
-  border: 1px solid var(--pk-border-strong);
-  color: var(--pk-accent);
-  font-size: 10.5px;
-  font-weight: 680;
-  cursor: pointer;
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"] .pk-bubble { color: white; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row:where(:not(:has(+ [data-continuation="true"]:not([hidden])))) .pk-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -5px;
+  width: min(17px, var(--lp-bubble-radius));
+  height: 18px;
+  background: var(--fill);
+  clip-path: path('M 6 0 Q 7 13 0 18 Q 12 18 16 10 Z');
+  pointer-events: none;
 }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"] .pk-bubble::after { left: auto; right: -5px; transform: scaleX(-1); }
 
-.pocket-inline-frame[data-pocket-ui="true"] .pk-thread-more-btn:hover {
-  background: var(--pk-surface-2);
-}
-
-/* Inline Audio Pill (shared across scene cards & full phone inserts) */
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-pill {
+/* Inline Audio Pill */
+.pocket-inline-frame[data-pocket-ui="true"] .pk-bubble.is-voice { padding: 7px 10px; white-space: normal; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-route {
+  position: absolute;
+  right: 7px;
+  top: 7px;
   display: grid;
-  gap: 6px;
-  width: 100%;
-  min-width: min(176px, 100%);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-play {
-  width: 26px;
-  height: 26px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: var(--pk-outgoing, var(--pk-accent));
-  color: #ffffff;
+  background: #0001;
+}
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-pill { display: grid; gap: 3px; width: 100%; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-bar { display: flex; align-items: center; gap: 7px; }
+.pocket-inline-frame[data-pocket-ui="true"] .is-voice .pk-voice-bar { margin-right: 38px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-play {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--pk-outgoing);
+  color: white;
   display: grid;
   place-items: center;
   flex: none;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
 }
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-play:disabled {
-  opacity: .58;
-  cursor: default;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"] .pk-voice-play,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-message[data-direction="sent"] .pk-voice-play {
-  background: rgba(255, 255, 255, .24);
-  color: #ffffff;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-play svg {
-  width: 11px;
-  height: 11px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-wave {
-  flex: 1 1 auto;
-  min-width: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 3px;
-  height: 20px;
-  overflow: hidden;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-wave i {
-  display: block;
-  flex: 0 0 3px;
-  width: 3px;
-  border-radius: 99px;
-  background: currentColor;
-  opacity: .38;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-pill.is-playing .pk-voice-wave i {
-  opacity: .94;
-  animation: pk-voice-pulse .7s ease-in-out infinite alternate;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-pill.is-playing .pk-voice-wave i:nth-child(odd) {
-  animation-delay: .15s;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-pill.is-playing .pk-voice-wave i:nth-child(3n) {
-  animation-delay: .3s;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-dur {
-  font-size: 10px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  opacity: .78;
-  flex: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-status {
-  font-size: 10px;
-  font-weight: 620;
-  color: var(--pk-missed);
-  padding: 3px 7px;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--pk-missed) 12%, transparent);
-  width: max-content;
-  max-width: 100%;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-status:empty {
-  display: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-transcript-toggle {
-  padding: 2px 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10.5px;
-  font-weight: 660;
-  color: inherit;
-  opacity: .78;
-  text-align: left;
-  width: max-content;
-  cursor: pointer;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-transcript-toggle:hover {
-  opacity: 1;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-transcript-toggle svg {
-  width: 11px;
-  height: 11px;
-  opacity: .85;
-  flex: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-transcript {
-  padding-top: 6px;
-  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  font-size: 12px;
-  line-height: 1.44;
-  opacity: .94;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-transcript p {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-play:disabled { opacity: .65; cursor: default; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[data-direction="sent"] .pk-voice-play { background: white; color: var(--pk-outgoing); }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-wave { flex: 1; display: flex; align-items: center; gap: 2px; height: 27px; overflow: hidden; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-wave i { display: block; flex: 1; border-radius: 99px; background: currentColor; opacity: .48; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-pill.is-playing .pk-voice-wave i { opacity: .94; animation: pk-voice-pulse .7s ease-in-out infinite alternate; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-pill.is-playing .pk-voice-wave i:nth-child(odd) { animation-delay: .15s; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-pill.is-playing .pk-voice-wave i:nth-child(3n) { animation-delay: .3s; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-dur { font-size: .8em; font-weight: 580; font-variant-numeric: tabular-nums; flex: none; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-status { font-size: .85em; font-weight: 600; padding: 4px 7px; border-radius: 7px; background: #0001; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-status:empty { display: none; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-transcript-toggle { display: flex; align-items: center; gap: 5px; min-height: 36px; font-size: .83em; font-weight: 600; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-transcript { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); font-size: .9em; line-height: 1.4; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-transcript p { margin: 5px 0; white-space: pre-wrap; }
 
 /* Live Activity Standby Call Card (scene cards) & shared Call Screen tokens */
 .pocket-inline-frame[data-pocket-ui="true"] .pk-call-screen {
@@ -39917,16 +40638,13 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
 }
 
 .pocket-inline-frame[data-pocket-ui="true"] .pk-callkit-name {
-  font-size: 14px;
-  font-weight: 760;
+  font-size: 1em;
+  font-weight: 680;
   color: var(--pk-screen-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .pocket-inline-frame[data-pocket-ui="true"] .pk-standby-sub {
-  font-size: 11px;
+  font-size: .83em;
   color: var(--pk-screen-muted);
 }
 
@@ -40051,6 +40769,7 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
 }
 
 .pocket-inline-frame[data-pocket-ui="true"] .pk-call-hud-dock {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -40090,7 +40809,7 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
 }
 
 .pocket-inline-frame[data-pocket-ui="true"] .pk-call-btn.is-pill {
-  height: 30px;
+  min-height: 32px;
   padding: 0 11px;
   border-radius: 999px;
 }
@@ -40115,502 +40834,203 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
   box-shadow: 0 6px 16px rgba(19, 150, 80, .3);
 }
 
-/* Full-phone renderer */
+/* The shared handset frame paints the hardware; only its child clips. */
 .pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device {
-  box-sizing: border-box;
-  width: min(360px, 92vw);
-  aspect-ratio: 9 / 18.4;
-  padding: 5px;
-  color: var(--pk-screen-text);
-  background: linear-gradient(145deg, var(--pk-bezel-a) 0%, var(--pk-bezel-b) 55%, var(--pk-bezel-a) 100%);
-  border: 1px solid var(--pk-bezel-border);
-  border-radius: 42px;
-  box-shadow: var(--pk-shadow), inset 0 1px 0 rgba(255, 255, 255, .18);
-  overflow: hidden;
+  --lp-edge: 11px;
+  --lp-corner: 52px;
+  width: min(394px, calc(100% - 8px));
+  aspect-ratio: 394 / 759;
+  min-height: 448px;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-screen {
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-screen {
+  width: 100%;
+  height: 100%;
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
   min-height: 0;
   overflow: hidden;
-  color: var(--pk-screen-text);
+  border-radius: calc(var(--lp-corner) - var(--lp-edge));
   background: var(--pk-screen-bg);
-  border-radius: 36px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04);
+  container: inline-phone / size;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-status {
-  position: relative;
-  z-index: 5;
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-status {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  flex: 0 0 35px;
-  padding: 0 17px;
-  color: var(--pk-status-color);
-  font-size: 10px;
-  font-weight: 720;
+  flex: 0 0 52px;
+  padding: 0 7cqw;
+  font-size: 14px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-status-time {
-  justify-self: start;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-island {
-  min-width: 76px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--pk-island);
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-status-time { justify-self: center; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-island {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 2px rgba(0, 0, 0, .2);
+  width: min(33cqw, 123px);
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: #050505;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-island[data-call="connected"] {
-  min-width: 92px;
-  background: #060908;
-  border: 1px solid rgba(60, 224, 134, .35);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-island[data-call="missed"] {
-  min-width: 84px;
-  border: 1px solid rgba(255, 105, 126, .35);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-island-dot {
-  width: 4px;
-  height: 4px;
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-island-dot {
+  width: 10px;
+  height: 10px;
   margin-left: auto;
   border-radius: 50%;
-  background: #1c284f;
-  box-shadow: inset 0 0 0 1px #2f4585;
+  background: radial-gradient(circle at 40% 35%, #334567, #0d1020 42%, #19191e);
+  box-shadow: inset 0 0 0 1px #ffffff0d;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-island-wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.5px;
-  height: 9px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-island-wave i {
-  display: block;
-  width: 1.5px;
-  border-radius: 99px;
-  background: #3ce086;
-  animation: pk-eq .9s ease-in-out infinite alternate;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-island-wave i:nth-child(1) { height: 4px; animation-delay: 0s; }
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-island-wave i:nth-child(2) { height: 8px; animation-delay: .18s; }
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-island-wave i:nth-child(3) { height: 5px; animation-delay: .35s; }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-indicators {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 5px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-indicators svg {
-  width: 13px;
-  height: 13px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-indicators svg:last-child {
-  width: 18px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-home-indicator {
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-island-wave { display: inline-flex; align-items: center; gap: 2px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-island-wave i { width: 2px; height: 6px; border-radius: 99px; background: #3ce086; animation: pk-eq .9s ease-in-out infinite alternate; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-island-wave i:nth-child(2) { height: 12px; animation-delay: .18s; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-island-wave i:nth-child(3) { animation-delay: .35s; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-indicators { display: flex; align-items: center; justify-self: end; gap: 3px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-indicators svg { width: min(5cqw, 18px); }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-indicators svg:last-child { width: min(7cqw, 25px); }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-home-indicator {
   position: absolute;
-  left: 50%;
-  bottom: 7px;
-  transform: translateX(-50%);
-  z-index: 4;
+  bottom: 8px;
+  align-self: center;
   pointer-events: none;
-  width: 92px;
-  height: 4px;
-  border-radius: 999px;
+  width: 35%;
+  height: 5px;
+  border-radius: 99px;
   background: var(--pk-home-bar);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .2);
 }
 
 /* Lock screen */
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock {
-  background:
-    radial-gradient(circle at 68% 8%, color-mix(in srgb, var(--pk-accent) 28%, transparent), transparent 34%),
-    radial-gradient(circle at 18% 44%, color-mix(in srgb, var(--pk-wallpaper-2) 55%, transparent), transparent 44%),
-    linear-gradient(155deg, var(--pk-wallpaper-1) 0%, var(--pk-screen-bg) 82%);
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-lock {
+  color: white;
+  --pk-home-bar: #ffffffbf;
+  background-image: linear-gradient(#0b0c1e55, #10111d16 55%, #090a14a1), var(--pocket-inline-bg, linear-gradient(155deg, var(--pk-wallpaper-1), var(--pk-screen-bg)));
+  background-position: center, var(--pk-wall-position, center);
+  background-size: cover, var(--pk-wall-size, cover);
+  background-repeat: no-repeat;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock[data-custom-wallpaper="true"] {
-  color: #ffffff;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock[data-custom-wallpaper="true"] .pocket-phone-status,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock[data-custom-wallpaper="true"] .pocket-phone-clock {
-  color: #ffffff;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock[data-custom-wallpaper="true"] .pocket-phone-lock-label,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock[data-custom-wallpaper="true"] .pocket-phone-lock-caption {
-  color: rgba(255, 255, 255, .78);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock-hero {
-  position: relative;
-  z-index: 1;
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-lock-hero {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 36px 18px 22px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock-label {
-  color: var(--pk-screen-muted);
-  font-size: 11px;
-  font-weight: 580;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-clock {
-  color: var(--pk-screen-text);
-  font-size: 54px;
-  font-weight: 280;
-  line-height: 1;
-  letter-spacing: -.045em;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-clock[data-precision="approximate"],
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-clock[data-precision="unknown"] {
-  font-size: 28px;
-  line-height: 1.2;
-  letter-spacing: -.02em;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock-caption {
-  color: var(--pk-screen-muted);
-  font-size: 12px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-notification {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  width: calc(100% - 26px);
-  margin: 0 13px;
-  padding: 12px 13px;
-  color: var(--pk-screen-text);
-  text-align: left;
-  font: inherit;
-  background: var(--pk-glass);
-  border: 1px solid var(--pk-border-strong);
-  border-radius: 18px;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, .18), inset 0 1px 0 var(--pk-glass-highlight);
-  backdrop-filter: blur(16px) saturate(1.2);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device button.pocket-phone-notification {
-  cursor: pointer;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-notification-app {
-  display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--pk-screen-muted);
-  font-size: 10px;
-  font-weight: 650;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-notification-app svg {
-  width: 14px;
-  height: 14px;
-  color: var(--pk-accent);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pk-notif-time {
-  margin-left: auto;
-  font-size: 10px;
-  color: var(--pk-screen-muted);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pk-notif-open-chip {
-  margin-left: auto;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--pk-border-strong);
-  background: var(--pk-surface);
-  color: var(--pk-accent);
-  font-size: 9.5px;
-  font-weight: 680;
-  cursor: pointer;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-notification-body {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-notification-content {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-avatar {
-  width: 34px;
-  height: 34px;
-  font-size: 12px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-notification-sender {
-  font-size: 13px;
-  font-weight: 760;
-  color: var(--pk-screen-text);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-notification-copy {
-  display: -webkit-box;
-  overflow: hidden;
-  color: color-mix(in srgb, var(--pk-screen-text) 90%, transparent);
-  font-size: 12px;
-  line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-}
-
-/* Open chat inside Full Phone */
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-chat {
-  background:
-    radial-gradient(circle at 75% 0%, color-mix(in srgb, var(--pk-accent) 12%, transparent), transparent 42%),
-    linear-gradient(175deg, var(--pk-chat-1) 0%, var(--pk-chat-2) 100%);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-app-header {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 36px;
-  align-items: center;
-  flex: 0 0 60px;
-  width: 100%;
-  padding: 6px 10px;
-  color: var(--pk-screen-text);
   text-align: center;
-  font: inherit;
-  background: color-mix(in srgb, var(--pk-surface) 92%, transparent);
-  border-bottom: 1px solid var(--pk-border);
-  backdrop-filter: blur(16px);
-  cursor: pointer;
+  margin: 7cqh 12px 0;
+  max-height: 39%;
+  overflow-y: auto;
+  flex: none;
+  text-shadow: 0 1px 5px #11111f66;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-header-back,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-header-action {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  color: var(--pk-accent);
-  border-radius: 50%;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-header-back svg,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-header-action svg {
-  width: 19px;
-  height: 19px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-header-action {
-  background: var(--pk-surface-2);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-header-identity {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-items: center;
-  justify-self: center;
-  column-gap: 8px;
-  min-width: 0;
-  text-align: left;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-header-identity .pocket-phone-avatar,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-header-identity .pk-group-stack {
-  grid-row: 1 / 3;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-conversation-title {
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 760;
-  line-height: 1.2;
-  color: var(--pk-screen-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-subtitle {
-  color: var(--pk-screen-muted);
-  font-size: 9.5px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-thread {
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-lock-hero > * { flex: none; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-lock-label, .pocket-inline-frame[data-pocket-ui="true"] .pk-lock-owner-pill {
   display: flex;
-  flex: 1 1 auto;
+  gap: 6px;
+  align-items: center;
+  border-radius: 19px;
+  padding: 5px 12px;
+  background: #16172566;
+  color: white;
+  font-size: .94em;
+  max-width: 95%;
+}
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-lock-label svg, .pocket-inline-frame[data-pocket-ui="true"] .pk-lock-owner-pill svg { width: 15px; height: 15px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-clock { font-size: min(23cqw, 89px); font-weight: 640; letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-clock:not([data-precision="exact"]) { font-size: 1.8em; line-height: 1.2; letter-spacing: -.03em; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notifications {
   min-height: 0;
-  overflow: auto;
+  margin-top: auto;
+  padding: 16px 12px 26px;
+  display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 12px 18px;
-  scrollbar-color: var(--pk-border-strong) transparent;
+  gap: 7px;
+  overflow-y: auto;
   scrollbar-width: thin;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-thread::-webkit-scrollbar {
-  width: 5px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-thread::-webkit-scrollbar-thumb {
-  background: var(--pk-border-strong);
-  border-radius: 999px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-thread::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-message {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notifications:has(+ .pocket-phone-playback) { padding-bottom: 12px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notification {
+  flex: none;
   width: 100%;
+  padding: 13px;
+  line-height: 1.28;
+  font-size: .94em;
+  border-radius: 24px;
+  background: #242334a6;
+  box-shadow: 0 5px 20px #0001, inset 0 0 0 1px #ffffff42, inset 0 1px 2px #ffffff38;
+  backdrop-filter: blur(35px) saturate(155%);
 }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notification-body { display: flex; align-items: center; gap: 11px; width: 100%; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notification-app { --tile: 19px; position: absolute; right: -3px; bottom: -2px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notification-content { flex: 1; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-notification-byline { display: flex; align-items: baseline; gap: 6px; margin-bottom: 3px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-notif-time { margin-left: auto; flex: none; color: #efedf5; font-size: .84em; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notification-copy { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: pre-wrap; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notification .pk-voice-pill { margin-top: 8px; }
 
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-message[data-continuation="false"] {
-  margin-top: 4px;
+/* Open conversation and app cutaways */
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-chat {
+  background-image: var(--pocket-inline-bg, none);
+  background-position: var(--pk-wall-position, center);
+  background-size: var(--pk-wall-size, cover);
+  background-repeat: no-repeat;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-message[data-direction="sent"] {
-  justify-content: flex-end;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-message[data-continuation="true"] .pocket-phone-avatar {
-  visibility: hidden;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-message .pocket-phone-avatar {
-  width: 26px;
-  height: 26px;
-  font-size: 10px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-message-content {
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-chat .pocket-phone-app-header { align-self: center; border-radius: 22px; margin: 4px 14px 8px; max-width: 90%; flex: none; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-header-identity { display: flex; flex-direction: column; align-items: center; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-header-identity > .pocket-phone-avatar { width: 56px; height: 56px; font-size: 22px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-group-stack { position: relative; width: 64px; height: 56px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-group-stack .pocket-phone-avatar { position: absolute; width: 39px; height: 39px; border: 2px solid var(--pk-screen-bg); }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-group-stack .pocket-phone-avatar:first-child { left: 0; top: 0; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-group-stack .pocket-phone-avatar:last-child { right: 0; bottom: 0; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-conversation-title {
   display: flex;
-  max-width: 78%;
-  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  max-height: 4em;
+  overflow-y: auto;
+  font-size: .9em;
+  font-weight: 620;
+  padding: 6px 10px 6px 12px;
+  margin-top: -3px;
+  border-radius: 22px;
+  background: var(--pk-glass);
+  box-shadow: inset 0 0 0 1px var(--pk-glass-highlight), 0 2px 6px #0001;
+  position: relative;
+}
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-conversation-title svg { width: 15px; height: 15px; opacity: .65; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-thread, .pocket-inline-frame[data-pocket-ui="true"] .pk-reading-scroll {
+  display: flex;
   flex-direction: column;
-  gap: 3px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  gap: 4px;
+  padding: 14px 16px;
+  scrollbar-width: thin;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-sender {
-  margin-left: 4px;
-  color: var(--speaker-accent, var(--pk-screen-muted));
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: .01em;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-bubble {
-  display: block;
-  padding: 9px 12px;
-  color: var(--pk-bubble-in-text);
-  font-size: 12px;
-  line-height: 1.42;
-  background: var(--pk-bubble-in);
-  border: 1px solid var(--pk-border);
-  border-radius: 6px 15px 15px 15px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-message[data-direction="sent"] .pocket-phone-bubble {
-  color: #ffffff;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--pk-outgoing, var(--pk-accent)) 92%, #fff 8%), var(--pk-outgoing, var(--pk-accent)));
-  border-color: transparent;
-  border-radius: 15px 15px 5px 15px;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--pk-accent) 26%, transparent), inset 0 1px 0 rgba(255, 255, 255, .16);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-delivery {
-  align-self: flex-end;
-  margin: -3px 3px 0 0;
-  color: var(--pk-screen-muted);
-  font-size: 8.5px;
-  font-weight: 680;
-  text-transform: uppercase;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-composer {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 30px;
-  align-items: center;
-  flex: 0 0 58px;
-  gap: 7px;
-  padding: 7px 10px 18px;
-  background: color-mix(in srgb, var(--pk-surface) 88%, transparent);
-  border-top: 1px solid var(--pk-border);
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-composer-action,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-composer-send {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  color: var(--pk-screen-muted);
-  background: var(--pk-surface-2);
-  border: 1px solid var(--pk-border);
-  border-radius: 50%;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-composer-send {
-  color: #ffffff;
-  background: var(--pk-outgoing, var(--pk-accent));
-  border-color: transparent;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-composer-action svg,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-composer-send svg {
-  width: 14px;
-  height: 14px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-composer-field {
+.pocket-inline-frame[data-pocket-ui="true"] .pk-thread-stamp { text-align: center; margin: 12px 0 20px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-open-route {
   display: flex;
+  justify-content: center;
   align-items: center;
-  min-width: 0;
-  height: 30px;
-  padding: 0 11px;
-  color: var(--pk-screen-muted);
-  font-size: 11px;
-  background: var(--pk-screen-bg);
-  border: 1px solid var(--pk-border-strong);
-  border-radius: 999px;
+  gap: 8px;
+  padding: 8px 12px;
+  margin: 12px 18px 25px;
+  border-radius: 99px;
+  min-height: 45px;
+  flex: none;
+  background: var(--pk-outgoing);
+  color: white;
+  font-size: .95em;
+  font-weight: 620;
+}
+.pocket-inline-frame[data-pocket-ui="true"] .pk-reading-head { --tile: 39px; display: flex; justify-content: space-between; align-items: center; padding: 8px 20px; font-size: 1.9em; font-weight: 720; }
+.pocket-inline-frame[data-pocket-ui="true"] .pk-reading-scroll .pk-reading-copy { padding: 16px; background: var(--pk-surface-solid); border-radius: 20px; flex: none; }
+.pocket-inline-frame[data-pocket-ui="true"][data-screen="appstore"] .pk-reading-copy {
+  background: linear-gradient(135deg, color-mix(in srgb, #1783fb 18%, var(--pk-surface-solid)), var(--pk-surface-solid));
+  box-shadow: inset 0 0 0 1px var(--pk-border);
 }
 
 /* Full Phone Call Screen: iOS Contact Poster + Adapted Live Activity Dock */
@@ -40646,6 +41066,7 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
 }
 
 .pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pk-ios-call {
+  overflow-y: auto;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -40800,7 +41221,7 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
   gap: 0;
   border: 1px solid var(--pk-border);
   border-radius: 12px;
-  background: var(--pocket-inline-surface, var(--pk-surface-solid));
+  background: var(--pk-surface-solid);
   overflow: hidden;
   box-shadow: 0 3px 12px #0002;
 }
@@ -40810,7 +41231,7 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
   width: 100%;
   padding: 9px 12px;
   text-align: left;
-  color: var(--pocket-inline-text, var(--pk-screen-text));
+  color: var(--pk-screen-text);
   font-size: 11px;
   font-weight: 650;
   border-bottom: 1px solid var(--pk-border);
@@ -40829,7 +41250,8 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
   cursor: pointer;
 }
 
-.pocket-inline-frame[data-pocket-ui="true"] .pocket-connector-row + .pocket-connector-row {
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-connector .pk-voice-pill { padding: 0 12px 10px; }
+.pocket-inline-frame[data-pocket-ui="true"] :is(.pocket-connector-row, .pk-voice-pill) + .pocket-connector-row {
   border-top: 1px solid var(--pk-border);
 }
 
@@ -40851,7 +41273,7 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
 }
 
 .pocket-inline-frame[data-pocket-ui="true"] .pocket-connector-row:hover {
-  background: color-mix(in srgb, var(--pocket-inline-text, #fff) 4%, transparent);
+  background: color-mix(in srgb, var(--pk-screen-text) 4%, transparent);
 }
 
 .pocket-inline-frame[data-pocket-ui="true"] .pocket-connector-row:focus-visible,
@@ -40861,54 +41283,27 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
 }
 
 /* Sequence notifications & playback */
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-notifications {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  min-height: 0;
-  overflow-y: auto;
-  flex: 1;
-  padding: 0 0 12px;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-playback {
-  position: relative;
-  z-index: 2;
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-playback { display: flex; justify-content: center; gap: 6px; flex: none; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-lock .pocket-phone-playback { padding-bottom: 25px; }
+.pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-playback button {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 12px;
-  flex-shrink: 0;
-  margin-top: auto;
-  padding: 8px 14px 10px;
+  gap: 5px;
+  min-height: 42px;
+  background: #161621b0;
+  box-shadow: inset 0 0 0 1px #ffffff30;
+  color: white;
+  font-size: .88em;
+  border-radius: 99px;
+  padding: 6px 13px;
 }
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-lock .pocket-phone-playback {
-  padding: 8px 14px 24px;
+.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[hidden], .pocket-inline-frame[data-pocket-ui="true"] [hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pocket-inline-frame[data-pocket-ui="true"][data-playback="playing"][data-reduced-motion="false"] :is(.pocket-phone-step, .pocket-phone-delivery) {
+    animation: pocket-phone-arrival .35s ease-out var(--pocket-step-delay, 0s) both;
+  }
 }
-
-.pocket-inline-frame[data-pocket-ui="true"] .pk-msg-row[hidden],
-.pocket-inline-frame[data-pocket-ui="true"] .pk-voice-transcript[hidden],
-.pocket-inline-frame[data-pocket-ui="true"] [hidden] {
-  display: none;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-playback button {
-  color: var(--pk-screen-text);
-  background: var(--pk-surface);
-  border: 1px solid var(--pk-border-strong);
-  border-radius: 12px;
-  padding: 6px 12px;
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device[data-playback="playing"] .pocket-phone-step {
-  animation: pocket-phone-arrival .35s ease-out var(--pocket-step-delay, 0s) both;
-}
-
 @keyframes pocket-phone-arrival {
   from { opacity: 0; visibility: hidden; transform: translateY(-8px); }
   to { opacity: 1; visibility: visible; transform: translateY(0); }
@@ -40930,32 +41325,54 @@ var pocket_inline_redesign_default = `/* Normalize the Pocket-owned mount wrappe
   to { transform: scaleY(1.15); }
 }
 
-.pocket-inline-frame[data-pocket-ui="true"][data-reduced-motion="true"] *,
-.pocket-inline-frame[data-pocket-ui="true"][data-reduced-motion="true"] *::before,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device[data-reduced-motion="true"] *,
-.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device[data-reduced-motion="true"] *::before {
+.pocket-inline-frame[data-pocket-ui="true"][data-reduced-motion="true"] :is(.pk-voice-pill.is-playing .pk-voice-wave i, .pk-eq i, .pk-standby-track i, .pocket-phone-island-wave i),
+.pocket-inline-frame[data-pocket-ui="true"][data-reduced-motion="true"] .pk-call-screen[data-call-status] .pk-call-avatar-ring::before {
   animation: none;
-  transition: none;
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .pocket-inline-frame[data-pocket-ui="true"] *,
-  .pocket-inline-frame[data-pocket-ui="true"] *::before {
-    animation: none;
-    transition: none;
-  }
+  .pocket-inline-frame[data-pocket-ui="true"][data-appearance] :is(.pk-voice-pill.is-playing .pk-voice-wave i, .pk-eq i, .pk-standby-track i, .pocket-phone-island-wave i),
+  .pocket-inline-frame[data-pocket-ui="true"][data-appearance] .pk-call-screen[data-call-status] .pk-call-avatar-ring::before { animation: none; }
 }
-
-@media (max-width: 560px) {
-  .pocket-inline-frame[data-pocket-ui="true"][data-appearance="cards"] {
-    width: 100%;
-  }
-
-  .pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device {
-    width: min(340px, 94vw);
-  }
+@container inline-phone (max-width: 279px) {
+  .pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notification { padding: 10px; }
+  .pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notification-body { gap: 8px; }
+  .pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-notification .pocket-phone-avatar { width: 36px; height: 36px; }
+  .pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-playback button { padding-inline: 9px; }
+  .pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pocket-phone-call-controls[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device .pk-ios-activity-row { flex-wrap: wrap; }
+}
+@container inline-phone (max-height: 560px) {
+  .pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-lock-hero { margin-top: 2cqh; }
+  .pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-header-identity > .pocket-phone-avatar { width: 44px; height: 44px; }
+  .pocket-inline-frame[data-pocket-ui="true"] .pocket-phone-open-route { margin-block: 6px 20px; }
 }
 `;
+
+// src/frontend/components/handset-frame.ts
+function handsetFrame(selector) {
+  return `
+  ${selector} {
+    --lp-metal-hi:color-mix(in srgb,var(--lp-bezel) 33%,white);
+    --lp-metal-lo:color-mix(in srgb,var(--lp-bezel) 49%,black);
+    --lp-key:linear-gradient(to bottom,var(--lp-metal-lo),var(--lp-metal-hi) 6%,var(--lp-bezel) 18% 80%,var(--lp-metal-lo));
+    box-sizing:border-box; position:relative; isolation:isolate; overflow:visible;
+    padding:var(--lp-edge); border-radius:var(--lp-corner);
+    background:linear-gradient(108deg,#ffffff70,transparent 11% 88%,#ffffff52),
+      linear-gradient(to bottom,var(--lp-metal-hi),var(--lp-bezel) 2%,var(--lp-metal-lo) 6%,var(--lp-metal-hi) 10%,var(--lp-bezel) 14%,var(--lp-metal-lo) 34%,var(--lp-bezel) 56%,var(--lp-metal-hi) 77%,var(--lp-bezel) 91%,var(--lp-metal-lo) 95%,var(--lp-metal-hi) 99%,var(--lp-bezel));
+    box-shadow:inset 0 0 0 1px var(--lp-metal-lo),inset 0 0 0 2px #ffffff48,0 0 0 1px #050508b8,0 3px 4px #0004,0 16px 28px -11px #0006,0 34px 50px -21px var(--lp-shadow,#0006);
+  }
+  ${selector}::before {
+    content:''; position:absolute; inset:4px; z-index:-1; pointer-events:none;
+    border-radius:calc(var(--lp-corner) - 4px); background:#050507;
+    box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #0f0f12,inset 0 0 0 2px #ffffff16;
+  }
+  ${selector}::after {
+    content:''; position:absolute; inset:0 -3px; pointer-events:none;
+    background:var(--lp-key) left top 19% / 3px 4%,var(--lp-key) left top 29% / 3px 7.8%,
+      var(--lp-key) left top 40% / 3px 7.8%,var(--lp-key) right top 34% / 3px 12%;
+    background-repeat:no-repeat; filter:drop-shadow(0 1px 1px #0004);
+  }`;
+}
 
 // src/frontend/components/inline-styles.ts
 var INLINE_BASE_STYLES = `
@@ -40969,7 +41386,7 @@ var INLINE_BASE_STYLES = `
   .pocket-receipt { appearance:none; width:100%; min-height:30px; padding:4px 7px; border:0; border-radius:9px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:7px; background:color-mix(in srgb,var(--lumiverse-fill,#17151d) 75%,transparent); color:var(--lumiverse-text,#f7f5ff); font:inherit; text-align:left; opacity:.72; }
   button.pocket-receipt { cursor:pointer; }
   button.pocket-receipt:hover { opacity:1; background:color-mix(in srgb,var(--lumiverse-primary,#8b7dff) 9%,var(--lumiverse-fill,#17151d)); }
-  button.pocket-receipt:focus-visible,.pocket-inline-artifact:focus-visible { outline:3px solid color-mix(in srgb,var(--lumiverse-primary,#8b7dff) 55%,white); outline-offset:2px; }
+  button.pocket-receipt:focus-visible { outline:3px solid color-mix(in srgb,var(--lumiverse-primary,#8b7dff) 55%,white); outline-offset:2px; }
   .pocket-receipt-kind { padding:2px 5px; border-radius:7px; background:color-mix(in srgb,var(--lumiverse-primary,#8b7dff) 12%,transparent); font-size:8px; font-weight:800; }
   .pocket-receipt-copy { min-width:0; display:flex; align-items:baseline; gap:6px; }
   .pocket-receipt-copy strong,.pocket-receipt-copy span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -40988,8 +41405,8 @@ var INLINE_FINISH_STYLES = `
   .pocket-receipt-details { margin:0 2px; font-size:9px; opacity:.42; order:3; }
   .pocket-receipt-details summary { width:max-content; cursor:pointer; }
   .pocket-receipt-details > span { display:block; margin-top:3px; max-width:460px; line-height:1.35; }
-@media (prefers-reduced-motion:reduce) { .pocket-inline-artifact { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 ${pocket_inline_redesign_default}
+${handsetFrame('.pocket-inline-frame[data-pocket-ui="true"].pocket-phone-device')}
 `;
 var INLINE_STYLES = INLINE_BASE_STYLES + INLINE_FINISH_STYLES;
 
@@ -41031,6 +41448,7 @@ function isolatedActivity(content) {
 }
 
 // src/frontend/components/activity-connectors.ts
+var rendered = new WeakMap;
 function refreshActivityConnectors(entries, open) {
   const byHost = new Map(entries.map((entry) => [entry.host, entry]));
   const visited = new Set;
@@ -41058,14 +41476,14 @@ function refreshActivityConnectors(entries, open) {
     }
     const cache = JSON.stringify(group.map((item) => [item.activity, item.options, item.owner]));
     leader.host.removeAttribute("hidden");
-    if (leader.host.getAttribute("data-pocket-connector-render") !== cache) {
+    if (rendered.get(leader.host) !== cache || !leader.host.childElementCount) {
       leader.host.replaceChildren(isolatedActivity(connector(group, open)));
-      leader.host.setAttribute("data-pocket-connector-render", cache);
+      rendered.set(leader.host, cache);
     }
     for (const item of group.slice(1)) {
       item.host.replaceChildren();
       item.host.setAttribute("hidden", "");
-      item.host.removeAttribute("data-pocket-connector-render");
+      rendered.delete(item.host);
     }
   }
 }
@@ -41088,10 +41506,7 @@ function connector(group, open) {
   frame.className = "pocket-inline-frame";
   frame.dataset.pocketUi = "true";
   frame.dataset.appearance = "connector";
-  for (const [token, value] of [["accent", first.options.accent], ["text", first.options.textColor], ["surface", first.options.surfaceColor]]) {
-    if (value)
-      frame.style.setProperty(`--pocket-inline-${token}`, value);
-  }
+  applyFrameTokens(frame, first.options);
   const section = document.createElement("section");
   section.className = "pocket-connector";
   const heading = document.createElement("button");
@@ -41101,9 +41516,16 @@ function connector(group, open) {
   heading.setAttribute("aria-label", `Open ${heading.textContent} in Pocket`);
   heading.addEventListener("click", () => open(group.at(-1).activity));
   section.append(heading);
-  for (const { activity } of group) {
+  for (const { activity, options } of group) {
     const batch = activity.presentation?.batchMessages;
-    const messages = batch?.length ? batch : [{ senderName: activity.presentation?.senderName || activity.title, senderActorId: activity.presentation?.senderActorId, direction: activity.presentation?.kind === "sent" ? "sent" : "received", text: activity.summary || "", messageId: "" }];
+    const messages = batch?.length ? batch : [{
+      senderName: activity.presentation?.senderName || activity.title,
+      senderActorId: activity.presentation?.senderActorId,
+      direction: activity.presentation?.kind === "sent" ? "sent" : "received",
+      text: activity.summary || "",
+      messageId: "",
+      format: activity.presentation?.format
+    }];
     for (const message of messages) {
       const row = document.createElement("button");
       row.type = "button";
@@ -41113,13 +41535,16 @@ function connector(group, open) {
       const sender = document.createElement("span");
       sender.className = "pocket-connector-sender";
       sender.textContent = activity.kind === "call" ? "Call" : message.senderName;
+      const voice = message.format === "voice" && activity.kind === "message";
       const body = document.createElement("span");
       body.className = "pocket-connector-copy";
-      body.textContent = message.text;
+      body.textContent = voice ? "Voice message" : message.text;
       row.append(sender, body);
       row.setAttribute("aria-label", `Open ${message.senderName}'s ${activity.kind === "call" ? "call" : "message"} in Pocket`);
       row.addEventListener("click", () => open(message.messageId && activity.route.app === "messages" ? { ...activity, route: { ...activity.route, messageId: message.messageId } } : activity));
       section.append(row);
+      if (voice)
+        section.append(renderInlineVoiceNode(message, options.renderInlineVoice));
     }
   }
   frame.append(section);
@@ -41131,9 +41556,7 @@ function frameArtifact(artifact, activity, options) {
   const frame = el2("div", "pocket-inline-frame");
   frame.dataset.pocketUi = "true";
   frame.dataset.appearance = options.appearance || "cards";
-  frame.dataset.dir = "strip";
-  frame.dataset.kind = activity.presentation?.kind || activity.kind;
-  frame.dataset.reducedMotion = String(Boolean(options.reducedMotion));
+  frame.dataset.kind = readingApp(activity) || activity.presentation?.kind || activity.kind;
   applyFrameTokens(frame, options);
   frame.append(artifact);
   return frame;
@@ -41194,113 +41617,65 @@ function resolveClockText(activity, options) {
   const clock = options.clock || activityClock(activity);
   if (clock.precision === "exact" || clock.precision === "approximate")
     return clock.time;
-  return activity.presentation?.storyAt?.slice(11, 16) || "";
+  return "";
 }
-function sceneNav(options) {
-  const nav = options.asButton ? el2("button", "pk-app-nav pk-app-nav-button") : el2("span", "pk-app-nav");
-  if (options.asButton) {
-    nav.type = "button";
-    nav.setAttribute("aria-label", options.openAria);
-    nav.addEventListener("click", options.onOpen);
-  }
-  const back = el2("span", "pk-nav-btn");
-  back.append(pocketIcon("back"));
-  const identity = el2("span", "pk-nav-identity");
-  if (options.groupSpeakers && options.groupSpeakers.length >= 2) {
-    const stack = el2("span", "pk-group-stack");
-    stack.setAttribute("aria-hidden", "true");
-    for (const speaker of options.groupSpeakers.slice(0, 2)) {
-      stack.append(portrait2(speaker.name, "pocket-inline-avatar", speaker.url));
-    }
-    identity.append(stack);
-  } else {
-    identity.append(portrait2(options.title, "pocket-inline-avatar", options.avatarUrl));
-  }
-  const titles = el2("span", "pk-nav-titles");
-  titles.append(el2("strong", "pk-nav-name pocket-inline-transcript-title", options.title), el2("span", "pk-nav-sub", options.subtitle));
-  identity.append(titles);
-  const right = el2("span", "pk-nav-btn is-action");
-  right.append(pocketIcon(options.actionIcon));
-  nav.append(back, identity, right);
-  return nav;
+function sceneHeader(app, title, time, owner = "") {
+  const header = el2("span", "pk-card-head");
+  const name = el2("strong", "pocket-inline-transcript-title");
+  if (owner)
+    name.append(owner);
+  if (app === "messages" && owner)
+    name.append(el2("span", "pk-sr-only", "Messages"));
+  name.append(title);
+  header.append(inlineTile(app), name);
+  if (time)
+    header.append(el2("span", "pk-card-clock", time));
+  header.append(pocketIcon("arrow"));
+  return header;
 }
-function buildBatchArtifact(activity, openRoute, options) {
-  const presentation = activity.presentation;
-  if (presentation?.kind !== "batch" || !presentation.batchMessages?.length)
+function buildReadingArtifact(activity, openRoute, options) {
+  const app = readingApp(activity);
+  if (!app)
     return null;
-  const visible = presentation.batchMessages;
-  const hasVoice = visible.some((item) => item.format === "voice");
-  const titleText = presentation.conversationTitle || activity.title || "Group chat";
-  const openAria = `Open ${titleText} in Pocket`;
-  const primary = hasVoice ? el2("div", "pocket-inline-artifact pocket-inline-chat-transcript") : el2("button", "pocket-inline-artifact pocket-inline-chat-transcript");
-  primary.dataset.kind = "batch";
-  if (!hasVoice) {
-    primary.type = "button";
-    primary.setAttribute("aria-label", openAria);
-    primary.addEventListener("click", () => openRoute(activity.route));
-  } else {
-    primary.setAttribute("role", "region");
-    primary.setAttribute("aria-label", titleText);
+  const title = app === "notes" ? "Notes" : "App Store";
+  const card = action4("pocket-inline-artifact", `Open ${activity.title} in ${title}`, () => openRoute(activity.route));
+  card.dataset.kind = app;
+  card.append(sceneHeader(app, title, resolveClockText(activity, options)), readingCopy(activity, options, false));
+  return frameArtifact(card, activity, options);
+}
+function buildThreadArtifact(activity, openRoute, options) {
+  const presentation = activity.presentation;
+  if (!presentation || presentation.call || presentation.kind !== "batch" && presentation.kind !== "sent")
+    return null;
+  const batch = presentation.kind === "batch";
+  const visible = batch ? presentation.batchMessages || [] : [];
+  if (batch && !visible.length)
+    return null;
+  const title = (batch ? presentation.conversationTitle : recipientLine(activity)) || activity.title || "Messages";
+  const group = el2("div", batch ? "pocket-inline-batch pocket-inline-chat-transcript" : "pk-sent-card");
+  const open = action4("pk-card-open", `Open ${title} in Pocket`, () => openRoute(activity.route));
+  const time = resolveClockText(activity, options);
+  open.append(sceneHeader("messages", title, time));
+  if (!batch)
+    open.append(el2("span", "pk-sr-only", "Messages"));
+  const transcript = el2("div", "pocket-inline-transcript pk-thread-canvas");
+  group.classList.add("pocket-inline-artifact");
+  group.dataset.kind = presentation.kind;
+  group.append(open, transcript);
+  if (!batch) {
+    transcript.append(messageRow({
+      senderName: presentation.senderName || "You",
+      senderActorId: presentation.senderActorId,
+      format: presentation.format,
+      text: activity.summary || "",
+      direction: "sent"
+    }, undefined, activity.route, openRoute, options, false), el2("span", "pk-delivery-receipt", "Delivered"));
   }
-  const speakers = [];
-  const seenSpeakers = new Set;
-  for (const item of visible) {
-    if (item.direction === "sent")
-      continue;
-    const key = item.senderActorId || item.senderName;
-    if (!seenSpeakers.has(key)) {
-      seenSpeakers.add(key);
-      speakers.push({ name: item.senderName, url: options.avatars?.[item.senderActorId || ""] });
-    }
-    if (speakers.length >= 2)
-      break;
-  }
-  primary.append(sceneNav({
-    title: titleText,
-    subtitle: `${visible.length} messages`,
-    actionIcon: "video",
-    asButton: hasVoice,
-    openAria,
-    onOpen: () => openRoute(activity.route),
-    groupSpeakers: speakers
-  }));
-  const transcript = el2("span", "pocket-inline-transcript pk-thread-canvas");
   for (const [index, item] of visible.entries()) {
-    const row = el2("span", "pocket-inline-transcript-row pk-msg-row");
-    row.dataset.direction = item.direction;
-    const previous = visible[index - 1];
-    const cont = Boolean(previous && (previous.senderActorId || previous.senderName) === (item.senderActorId || item.senderName));
-    row.dataset.continuation = String(cont);
+    const row = messageRow(item, visible[index - 1], activity.route, openRoute, options, false);
     row.hidden = index >= 3;
-    const isVoice = item.format === "voice";
-    const isSent = item.direction === "sent";
-    const content = el2("span", "pocket-inline-transcript-content pk-msg-col");
-    const bubble = el2("span", `pocket-inline-transcript-bubble pk-bubble${isVoice ? " is-voice" : ""}`);
-    if (isVoice) {
-      bubble.append(renderInlineVoiceNode({
-        text: item.text,
-        senderName: item.senderName,
-        senderActorId: item.senderActorId
-      }, options.renderInlineVoice));
-    } else {
-      bubble.textContent = item.text;
-    }
-    if (!isSent) {
-      const speakerColor = avatarColor(item.senderActorId || item.senderName);
-      row.style.setProperty("--speaker-accent", speakerColor);
-      const sender = el2("strong", "pocket-inline-transcript-sender pk-msg-sender", item.senderName);
-      content.append(sender, bubble);
-      row.append(portrait2(item.senderName, "pocket-inline-avatar", options.avatars?.[item.senderActorId || ""], speakerColor), content);
-    } else {
-      content.append(bubble);
-      row.append(content);
-    }
-    transcript.appendChild(row);
+    transcript.append(row);
   }
-  primary.appendChild(transcript);
-  const group = el2("div", "pocket-inline-batch pk-screen");
-  group.dataset.wallpaper = "chat";
-  group.append(primary);
   if (visible.length > 3) {
     const more = el2("button", "pocket-inline-transcript-more pk-thread-more-btn");
     more.type = "button";
@@ -41330,9 +41705,9 @@ function buildMessageArtifact(activity, openRoute, options) {
     primary.type = "button";
     primary.dataset.kind = presentation.kind;
     primary.dataset.callStatus = call.status;
-    const callerName = presentation.senderName || recipientLine(activity) || activity.title || "Call";
     const isObserved = presentation.kind === "observed";
     const isSent = presentation.kind === "sent";
+    const callerName = (isSent ? recipientLine(activity) : presentation.senderName) || activity.title || "Call";
     const displayName = isSent ? `To ${callerName}` : callerName;
     const durationText = formatCallDuration(call.durationSeconds);
     const ownerLine = observedDeviceLine(activity);
@@ -41353,7 +41728,7 @@ function buildMessageArtifact(activity, openRoute, options) {
     head.append(headLeft, headRight);
     const body = el2("span", "pk-standby-body");
     const ring = el2("span", "pk-call-avatar-ring");
-    ring.append(portrait2(callerName, "pocket-inline-avatar", options.avatarUrl, avatarColor(presentation.senderActorId || callerName)));
+    ring.append(portrait2(callerName, "pocket-inline-avatar", isSent ? options.recipientAvatarUrl : options.avatarUrl, avatarColor(isSent ? callerName : presentation.senderActorId || callerName)));
     const info = el2("span", "pk-standby-info");
     info.append(el2("strong", "pocket-inline-artifact-actors pk-callkit-name", displayName), el2("span", "pocket-inline-artifact-copy pk-standby-sub", callSummary(call)));
     body.append(ring, info, waveformTrack(call.status === "ended"));
@@ -41393,113 +41768,34 @@ function buildMessageArtifact(activity, openRoute, options) {
     return frameArtifact(screen, activity, options);
   }
   const isVoice = presentation.format === "voice";
-  if (presentation.kind === "sent") {
-    const recipientName = recipientLine(activity);
-    const openAria = `Open ${recipientName || activity.title} in Pocket`;
-    const primary = isVoice ? el2("div", "pocket-inline-artifact pk-sent-card") : el2("button", "pocket-inline-artifact pk-sent-card");
-    primary.dataset.kind = "sent";
-    if (!isVoice) {
-      primary.type = "button";
-      primary.setAttribute("aria-label", openAria);
-      primary.addEventListener("click", () => openRoute(activity.route));
-    } else {
-      primary.setAttribute("role", "region");
-      primary.setAttribute("aria-label", recipientName || "Sent message");
-    }
-    primary.append(sceneNav({
-      title: recipientName || "Messages",
-      subtitle: "Messages",
-      actionIcon: "phone",
-      asButton: isVoice,
-      openAria,
-      onOpen: () => openRoute(activity.route),
-      avatarUrl: options.avatarUrl
-    }));
-    const canvas = el2("span", "pk-thread-canvas");
-    const row = el2("span", "pk-msg-row");
-    row.dataset.direction = "sent";
-    row.dataset.continuation = "false";
-    const col = el2("span", "pk-msg-col");
-    const bubble = el2("span", `pocket-inline-chat-bubble pk-bubble${isVoice ? " is-voice" : ""}`);
-    if (isVoice) {
-      bubble.append(renderInlineVoiceNode({
-        text: activity.summary || "",
-        senderName: presentation.senderName || "You",
-        senderActorId: presentation.senderActorId
-      }, options.renderInlineVoice));
-    } else {
-      bubble.textContent = activity.summary || "";
-    }
-    col.append(bubble);
-    row.append(col);
-    canvas.append(row, el2("span", "pk-delivery-receipt", clockTime ? `Delivered · ${clockTime}` : "Delivered"));
-    primary.append(canvas);
-    const screen = el2("div", "pk-screen");
-    screen.dataset.wallpaper = "chat";
-    screen.append(primary);
-    return frameArtifact(screen, activity, options);
-  }
-  const isObserved = presentation.kind === "observed";
-  const senderName = presentation.senderName || presentation.conversationTitle || activity.title;
-  const openAria = `Open ${isObserved ? `${observedDeviceLine(activity)} · ` : ""}${presentation.conversationTitle || activity.title} in Pocket`;
-  const screen = el2("div", "pk-screen");
-  screen.dataset.wallpaper = "lock";
-  const lockBody = el2("div", "pk-lock-body");
-  if (isObserved) {
-    const deviceBar = el2("div", "pk-lock-device-bar");
-    const ownerPill = el2("span", "pk-lock-owner-pill");
-    ownerPill.append(pocketIcon("lock"), el2("span", "", observedDeviceLine(activity)));
-    deviceBar.append(ownerPill, el2("span", "pk-lock-clock-mini", clockTime || "Locked"));
-    lockBody.append(deviceBar);
-  }
-  const primary = isVoice ? el2("div", "pocket-inline-artifact pk-notif-card") : el2("button", "pocket-inline-artifact pk-notif-card");
-  primary.dataset.kind = presentation.kind;
-  if (!isVoice) {
-    primary.type = "button";
-    primary.setAttribute("aria-label", openAria);
-    primary.addEventListener("click", () => openRoute(activity.route));
-  } else {
-    primary.setAttribute("role", "region");
-    primary.setAttribute("aria-label", `Voice message from ${senderName}`);
-  }
-  const avatarWrap = el2("span", "pk-avatar-wrap");
-  avatarWrap.append(portrait2(senderName || "Messages", "pocket-inline-avatar", options.avatarUrl, avatarColor(presentation.senderActorId || senderName)));
-  const appCorner = el2("span", "pk-app-corner-badge");
-  appCorner.dataset.app = "messages";
-  appCorner.setAttribute("aria-hidden", "true");
-  appCorner.append(pocketIcon("message"));
-  avatarWrap.append(appCorner);
-  const main = el2("span", "pk-notif-main");
-  const top = el2("span", "pk-notif-top");
-  const meta = el2("span", "pk-notif-meta", `Messages${clockTime ? ` · ${clockTime}` : ""}`);
-  top.append(meta);
+  const senderName = presentation.senderName || presentation.conversationTitle || activity.title || "Messages";
+  const owner = presentation.kind === "observed" ? `${observedDeviceLine(activity)} · ` : "";
+  const title = `${owner}${senderName}`;
+  const label = `Open ${title} in Messages`;
+  const open = action4(isVoice ? "pk-card-open" : "pocket-inline-artifact", isVoice || !activity.summary ? label : `${label}: ${activity.summary}`, () => openRoute(activity.route));
+  const card = isVoice ? el2("div", "pocket-inline-artifact") : open;
+  card.dataset.kind = presentation.kind;
+  if (isVoice)
+    card.append(open);
+  if (!owner)
+    open.append(el2("span", "pk-sr-only", "Messages"));
+  open.append(sceneHeader("messages", senderName, clockTime, owner));
+  const summary = el2("span", "pk-inline-summary");
+  summary.append(portrait2(senderName, "pocket-inline-avatar", options.avatarUrl, avatarColor(presentation.senderActorId || senderName)));
   if (isVoice) {
-    const openSender = el2("button", "pk-notif-open-sender");
-    openSender.type = "button";
-    openSender.setAttribute("aria-label", openAria);
-    openSender.addEventListener("click", () => openRoute(activity.route));
-    openSender.append(el2("strong", "pk-notif-sender pocket-inline-artifact-actors", senderName));
-    top.append(openSender);
-    main.append(top, renderInlineVoiceNode({
-      text: activity.summary || "",
-      senderName,
-      senderActorId: presentation.senderActorId
-    }, options.renderInlineVoice));
+    summary.append(renderInlineVoiceNode({ text: activity.summary || "", senderName, senderActorId: presentation.senderActorId }, options.renderInlineVoice));
   } else {
-    top.append(el2("strong", "pk-notif-sender pocket-inline-artifact-actors", senderName));
-    main.append(top, el2("span", "pk-notif-text pocket-inline-artifact-copy", activity.summary || ""));
+    summary.append(el2("span", "pocket-inline-artifact-copy", activity.summary || ""));
   }
-  primary.append(avatarWrap, main);
-  lockBody.append(primary);
-  screen.append(lockBody);
-  return frameArtifact(screen, activity, options);
+  card.append(summary);
+  return frameArtifact(card, activity, options);
 }
 function buildActivityStack(activity, openRoute, options = {}) {
   const stack = document.createElement("span");
   stack.className = "pocket-artifact-stack";
   stack.dataset.pocketUi = "true";
   if (options.includeArtifact !== false) {
-    const artifact = options.appearance === "phone" ? buildPhoneScreen(activity, openRoute, options) : buildBatchArtifact(activity, openRoute, options) || buildMessageArtifact(activity, openRoute, options);
+    const artifact = options.appearance === "phone" ? buildPhoneScreen(activity, openRoute, options) : buildReadingArtifact(activity, openRoute, options) || buildThreadArtifact(activity, openRoute, options) || buildMessageArtifact(activity, openRoute, options);
     if (artifact)
       stack.appendChild(artifact);
   }
@@ -41558,13 +41854,13 @@ function activityReceipt(ctx, activity, openRoute, options = {}) {
   const wrapper = ctx.dom.inject(bubble, '<span class="pocket-receipt-host"></span>', "beforeend");
   wrapper.classList.add("pocket-receipt-host");
   wrapper.setAttribute("data-pocket-activity-id", activity.id);
-  const communication = activity.kind === "message" || activity.kind === "call";
+  const communication = !readingApp(activity) && (activity.kind === "message" || activity.kind === "call");
   if (communication) {
     wrapper.setAttribute("data-pocket-host", "true");
     refreshActivityConnectors([{ host: wrapper, activity, options, owner: "" }], (entry) => openRoute(entry.route));
     return wrapper;
   }
-  return renderActivityHost(wrapper, activity, openRoute, { ...options, includeArtifact: false, includeReceipt: true });
+  return renderActivityHost(wrapper, activity, openRoute, { ...options, note: undefined, includeArtifact: Boolean(readingApp(activity)), includeReceipt: true });
 }
 
 // src/frontend/components/event-quickstart.ts
@@ -41656,6 +41952,7 @@ function installEventQuickstartCards(ctx) {
 }
 
 // src/frontend/components/phone-sequence.ts
+var rendered2 = new WeakMap;
 function key(entry) {
   const { activity, options, owner } = entry;
   const kind = activity.presentation?.kind;
@@ -41696,9 +41993,9 @@ function refreshPhoneSequences(entries, open) {
       group.push(following);
       following = next(following.host, byContainer);
     }
-    const cache = JSON.stringify(group.map((item) => [item.activity, item.options, item.owner]));
+    const cache = JSON.stringify(group.map((item) => [item.activity, item.options, item.owner, Boolean(item.options.renderInlineVoice)]));
     entry.host.hidden = false;
-    if (entry.host.dataset.pocketSequence !== cache || !entry.host.childElementCount) {
+    if (rendered2.get(entry.host) !== cache || !entry.host.childElementCount) {
       if (entry.options.appearance === "phone") {
         const phone = sequence(group, open);
         if (phone) {
@@ -41712,41 +42009,39 @@ function refreshPhoneSequences(entries, open) {
           renderActivityHost(entry.host, entry.activity, (route) => open(entry.activity, route), { ...entry.options, includeArtifact: true, includeReceipt: false });
       } else
         renderActivityHost(entry.host, entry.activity, (route) => open(entry.activity, route), { ...entry.options, includeArtifact: true, includeReceipt: false });
-      entry.host.dataset.pocketSequence = cache;
+      rendered2.set(entry.host, cache);
     }
     for (const item of group.slice(1)) {
       item.host.hidden = true;
       item.host.replaceChildren();
-      delete item.host.dataset.pocketSequence;
+      rendered2.delete(item.host);
     }
   }
 }
 function sequence(group, open) {
   const first = group[0];
   const phone = buildPhoneScreen(first.activity, (route) => open(first.activity, route), first.options);
-  if (!phone || first.activity.presentation?.call)
-    return phone;
+  if (!phone)
+    return null;
   const lock = phone.dataset.screen === "lock";
-  const target = lock ? phone.querySelector(".pocket-phone-lock") : phone.querySelector(".pocket-phone-thread");
-  if (lock) {
-    const notifications = document.createElement("div");
-    notifications.className = "pocket-phone-notifications";
-    const notification = phone.querySelector(".pocket-phone-notification");
-    notification.replaceWith(notifications);
-    notifications.append(notification);
-  }
-  const destination = lock ? phone.querySelector(".pocket-phone-notifications") : target;
+  const target = phone.querySelector(lock ? ".pocket-phone-notifications" : ".pocket-phone-thread");
+  if (!target)
+    return phone;
   const selector = lock ? ".pocket-phone-notification" : ".pocket-phone-message";
-  const delivery = lock ? null : target.querySelector(".pocket-phone-delivery");
+  let delivery = target.querySelector(".pocket-phone-delivery");
   for (const entry of group.slice(1)) {
     const extra = buildPhoneScreen(entry.activity, (route) => open(entry.activity, route), entry.options);
     for (const row of extra?.querySelectorAll(selector) || [])
-      destination.append(row);
+      target.append(row);
+    if (extra) {
+      delivery?.remove();
+      delivery = extra.querySelector(".pocket-phone-delivery");
+    }
   }
   if (delivery)
-    destination.append(delivery);
+    target.append(delivery);
   const steps = [...phone.querySelectorAll(selector)];
-  if (!steps.length)
+  if (!steps.length || steps.length === 1 && (!lock || first.activity.presentation?.format === "voice"))
     return phone;
   const interval = Math.min(0.9, 12 / Math.max(steps.length - 1, 1));
   for (const [index, step] of steps.entries()) {
@@ -41754,27 +42049,27 @@ function sequence(group, open) {
     step.style.setProperty("--pocket-step-delay", `${index * interval}s`);
   }
   phone.dataset.playback = "playing";
-  phone.dataset.reducedMotion = String(Boolean(first.options.reducedMotion));
+  delivery?.style.setProperty("--pocket-step-delay", `${(steps.length - 1) * interval}s`);
   const controls = document.createElement("div");
   controls.className = "pocket-phone-playback";
   for (const label of ["Replay", "Show all"]) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = label;
+    if (label === "Replay")
+      button.append(pocketIcon("replay"));
+    button.append(label);
     button.setAttribute("aria-label", `${label} phone messages`);
     button.addEventListener("click", () => {
       phone.dataset.playback = "complete";
       if (label === "Replay") {
+        target.scrollTop = 0;
         phone.offsetWidth;
         phone.dataset.playback = "playing";
       }
     });
     controls.append(button);
   }
-  if (lock)
-    target.append(controls);
-  else
-    target.after(controls);
+  target.after(controls);
   return phone;
 }
 
@@ -42218,7 +42513,7 @@ var GLYPHS = {
   call: '<path d="m5 3 4 1 1 5-2 2a15 15 0 0 0 5 5l2-2 5 1 1 4c-7 4-22-11-16-16Z"/>',
   chevron: '<path d="m9 6 6 6-6 6"/>'
 };
-function glyph(kind) {
+function glyph2(kind) {
   const node = el("span", "lumiphone-device-glyph");
   node.setAttribute("aria-hidden", "true");
   node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[kind]}</svg>`;
@@ -42268,7 +42563,7 @@ function renderDevicePicker(state, selected, deviceKey, select) {
     if (isPersona) {
       row.classList.add("lumiphone-device-rp");
       const status = el("span", "lumiphone-device-current", actorId === selected ? "Current" : "Open phone");
-      status.prepend(glyph("phone"));
+      status.prepend(glyph2("phone"));
       meta.append(status);
       const messages = state.conversations.reduce((sum, conversation) => sum + conversationUnreadForDevice(state, conversation, actorId), 0);
       const notifications = state.notifications.filter((entry) => !entry.read && !entry.dismissedAt && notificationBelongsToDevice(state, actorId, entry.deviceOwnerActorId)).length;
@@ -42282,7 +42577,7 @@ function renderDevicePicker(state, selected, deviceKey, select) {
       if (latest && !compact) {
         const preview = latest.message.call ? `Call ${latest.message.call.status}` : latest.message.text || (latest.message.imageId || latest.message.imageUrl ? "Photo" : "Message");
         const line = el("span", "lumiphone-device-preview");
-        line.append(glyph(latest.message.call ? "call" : "message"), el("span", "", preview));
+        line.append(glyph2(latest.message.call ? "call" : "message"), el("span", "", preview));
         identity.append(line);
         row.title = `${conversationTitleForDevice(state, latest.conversation, actorId)}: ${preview}`;
         if (Number.isFinite(Date.parse(latest.message.createdAt))) {
@@ -42295,7 +42590,7 @@ function renderDevicePicker(state, selected, deviceKey, select) {
       if (actorId === selected)
         meta.append(el("span", "lumiphone-device-current", "Viewing"));
       else
-        meta.append(glyph("chevron"));
+        meta.append(glyph2("chevron"));
     }
     row.append(avatar, identity, meta);
     row.addEventListener("click", () => select(actorId, !isPersona && latest ? { app: "messages", conversationId: latest.conversation.id, messageId: latest.message.id, view: "thread" } : undefined));
@@ -42336,18 +42631,19 @@ function renderDevicePicker(state, selected, deviceKey, select) {
 
 // src/frontend/components/launcher-weather.ts
 function launcherWeatherWidget(weather, variant = "card") {
-  const card = el("div", "lp-launcher-weather-card");
+  const card = el("div", "lp-launcher-weather-card lp-weather-sky");
   card.dataset.variant = variant;
   card.dataset.condition = weatherConditionKind(weather.condition);
-  card.append(el("h3", "", "Weather"));
-  if (weather.location)
-    card.append(el("p", "lp-launcher-weather-location", weather.location));
-  const reading = el("div", "lp-launcher-weather-reading");
-  reading.append(el("strong", "lp-launcher-weather-temp", `${weather.temperature}°${weather.unit}`), weatherGlyph(weather.condition));
-  card.append(reading, el("p", "", weather.condition));
-  const range = [Number.isFinite(weather.high) ? `High ${weather.high}°` : "", Number.isFinite(weather.low) ? `Low ${weather.low}°` : ""].filter(Boolean);
+  const temperature = el("strong", "lp-launcher-weather-temp", `${weather.temperature}°`);
+  temperature.append(el("small", "", weather.unit));
+  const digits = String(weather.temperature).length;
+  if (digits > 2)
+    temperature.style.fontSize = `min(30px,${100 / (digits + 2)}cqw)`;
+  const range = [Number.isFinite(weather.high) ? `H:${weather.high}°` : "", Number.isFinite(weather.low) ? `L:${weather.low}°` : ""].filter(Boolean);
+  card.append(el("h3", "", weather.location || "Weather"), temperature, weatherGlyph(weather.condition), el("span", "lp-launcher-weather-condition", weather.condition));
   if (range.length)
-    card.append(el("p", "lp-launcher-weather-range", range.join(" · ")));
+    card.append(el("span", "lp-launcher-weather-range", range.join("  ")));
+  card.title = [weather.location, temperature.textContent, weather.condition, ...range].filter(Boolean).join(" · ");
   return card;
 }
 
@@ -42972,98 +43268,6 @@ function renderLauncher(host, extras) {
   return root;
 }
 
-// src/frontend/components/launcher-icons.ts
-var paths2 = {
-  bank: '<rect x="3" y="5" width="18" height="15" rx="4"/><path d="M3 10h18m-5 5h2"/>',
-  birthdays: '<path d="M4 13h16v8H4zM3 13c0-4 3-4 5-2 2-2 6-2 8 0 2-2 5-2 5 2M8 8V5m4 3V3m4 5V5"/>',
-  browser: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18"/>',
-  maps: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
-  twitch: '<path d="M4 3h17v12l-5 5h-5l-4 3v-3H3V7zm5 5v6m6-6v6"/>',
-  stickers: '<path d="M13 21H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6zM13 21v-5a3 3 0 0 1 3-3h5M8 8v1m7-1v1m-7 4c2 2 4 2 6 0"/>',
-  dating: '<path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M9 15h6m-3-3v6"/>',
-  spotify: '<circle cx="12" cy="12" r="10"/><path d="M6 9c4-2 8-1 12 1M7 13c3-2 7-1 10 1M8 17c3-1 5-1 8 0"/>',
-  sharing: '<rect x="7" y="7" width="14" height="14" rx="3"/><path d="M4 16H3V3h13v1M12 12h4v4m-4 0 4-4"/>',
-  twitter: '<path fill="currentColor" stroke="none" d="M22 5a8 8 0 0 1-2 .6A4 4 0 0 0 21.6 3a8 8 0 0 1-2.5 1 4 4 0 0 0-6.8 3.6A11 11 0 0 1 4 3.5a4 4 0 0 0 1.2 5.3A4 4 0 0 1 3.4 8v.1a4 4 0 0 0 3.2 4 4 4 0 0 1-1.8.1 4 4 0 0 0 3.7 2.8A8 8 0 0 1 2 17a11.3 11.3 0 0 0 17.4-9.5V7A8 8 0 0 0 22 5Z"/>',
-  discord: '<path d="M7 5 4 6 2 17l5 2 1-2h8l1 2 5-2-2-11-3-1-1 2H8Z"/><circle cx="8" cy="12" r="1.5" fill="currentColor"/><circle cx="16" cy="12" r="1.5" fill="currentColor"/><path d="M8 16c3 1 5 1 8 0"/>',
-  instagram: '<rect x="3" y="3" width="18" height="18" rx="6"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
-  tumblr: '<path fill="currentColor" stroke="none" d="M10 2h4v5h5v4h-5v6c0 3 3 3 5 1v4c-6 3-10 0-10-5v-6H6V8c3-1 4-3 4-6Z"/>',
-  appstore: '<rect x="3" y="6" width="18" height="16" rx="4"/><path d="M8 7V6a4 4 0 0 1 8 0v1M8 15h8M12 11v8"/>',
-  messages: '<path fill="currentColor" stroke="none" d="M5 3h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H9l-6 3V6a3 3 0 0 1 2-3Z"/><path stroke="#329e6b" d="M7 9h10M7 13h7"/>',
-  camera: '<rect x="2" y="6" width="20" height="15" rx="4" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M7 7V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3Z"/><circle cx="12" cy="13" r="4.5" fill="#455162" stroke="none"/><circle cx="12" cy="13" r="2.5" fill="#9bb9ce" stroke="none"/>',
-  gallery: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/><path d="m4 17 5-5 4 4 3-3 4 4"/>',
-  notes: '<rect x="4" y="2" width="16" height="20" rx="3" fill="currentColor" stroke="none"/><path stroke="#b89b52" d="M8 8h8M8 12h8M8 16h5"/>',
-  weather: '<circle cx="9" cy="8" r="4" fill="#ffe3a2" stroke="none"/><path d="M9 1v1M2 8H1M3.3 2.3l1 1M15 2l-1 1" stroke="#ffe3a2"/><path fill="currentColor" stroke="none" d="M6 20a4 4 0 0 1-1-8 6 6 0 0 1 11-3 5.5 5.5 0 1 1 2 11Z"/>',
-  contacts: '<rect x="4" y="2" width="16" height="20" rx="4"/><circle cx="12" cy="9" r="3" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M6 19a6 6 0 0 1 12 0Z"/><path d="M2 7h3M2 12h3M2 17h3"/>',
-  calendar: '<rect x="3" y="4" width="18" height="18" rx="4" fill="currentColor" stroke="none"/><path d="M7 2v5M17 2v5"/><path stroke="#c96d7c" d="M7 11h10M8 15h2M14 15h2M8 18h2"/>',
-  trackers: '<path d="M3 5h18M3 12h18M3 19h18" opacity=".6"/><circle cx="8" cy="5" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="3" fill="currentColor" stroke="none"/><circle cx="10" cy="19" r="3" fill="currentColor" stroke="none"/>',
-  settings: '<path d="m10 2 4 0 .7 3 2.3 1.3 3-.8 2 3.5-2.2 2.2v2.6L22 16l-2 3.5-3-.8-2.3 1.3-.7 3h-4l-.7-3L7 18.7l-3 .8L2 16l2.2-2.2v-2.6L2 9l2-3.5 3 .8L9.3 5Z"/><circle cx="12" cy="12.5" r="4"/>'
-};
-function launcherIcon(app) {
-  const node = document.createElement("span");
-  node.setAttribute("aria-hidden", "true");
-  node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${paths2[app]}</svg>`;
-  return node;
-}
-
-// src/frontend/components/appearance-controls.ts
-var ICON_PACKS = { classic: { label: "Classic", background: "#329e6b", glyph: "#ffffff" }, paper: { label: "Paper", background: "#f3ead6", glyph: "#40382f" }, midnight: { label: "Midnight", background: "#302442", glyph: "#e6d6ff" }, pastel: { label: "Pastel", background: "#edcbd5", glyph: "#593450" }, custom: { label: "Custom", background: "#524478", glyph: "#ffffff" } };
-function iconPackPicker(preferences, save) {
-  const root = el("div", "lp-icon-pack-picker"), group = el("div", "lp-icon-pack-grid");
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Icon packs");
-  let draft = structuredClone(preferences);
-  const choices = [];
-  for (const [id, pack] of Object.entries(ICON_PACKS)) {
-    const choose = button("", "lp-icon-pack-choice"), sample = el("span", "lp-app-icon-box lp-icon-messages");
-    choose.setAttribute("aria-label", `${pack.label} icon pack`);
-    choose.setAttribute("aria-pressed", String(draft.iconPack === id));
-    sample.style.background = id === "custom" ? draft.iconBackground : pack.background;
-    sample.style.color = id === "custom" ? draft.iconForeground : pack.glyph;
-    sample.style.setProperty("--preview-icon-bg", id === "custom" ? draft.iconBackground : pack.background);
-    sample.append(launcherIcon("messages"));
-    choose.append(sample, el("span", "", pack.label));
-    choose.onclick = () => {
-      draft.iconPack = id;
-      for (const node of choices)
-        node.setAttribute("aria-pressed", String(node === choose));
-      save(structuredClone(draft));
-    };
-    choices.push(choose);
-    group.append(choose);
-  }
-  const colors = el("div", "lp-icon-pack-colors");
-  root.append(group, colors);
-  for (const [key, title] of [["iconBackground", "Custom icon background"], ["iconForeground", "Custom icon color"]]) {
-    const label = el("label", "lp-field", title), input = el("input", "lp-color-input");
-    input.type = "color";
-    input.value = draft[key];
-    input.oninput = () => {
-      draft[key] = input.value;
-      draft.iconPack = "custom";
-      for (const node of choices)
-        node.setAttribute("aria-pressed", String(node === choices.at(-1)));
-      const sample = choices.at(-1).querySelector(".lp-app-icon-box");
-      sample.style.background = draft.iconBackground;
-      sample.style.color = draft.iconForeground;
-      sample.style.setProperty("--preview-icon-bg", draft.iconBackground);
-      save(structuredClone(draft));
-    };
-    label.append(input);
-    colors.append(label);
-  }
-  return root;
-}
-var APPEARANCE_CONTROL_STYLES = `
-.lumiphone-shell .lp-empty-app-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;color:#fff;margin-bottom:12px}.lumiphone-shell .lp-empty-app-icon svg{width:34px;height:34px;margin:0;color:inherit;opacity:1}
-.lumiphone-shell .lp-bubble:not([data-sender=system]){padding:calc(var(--lp-bubble-padding,8px)*var(--pocket-ui-scale)) calc(10px*var(--pocket-ui-scale));border-radius:calc(var(--lp-bubble-radius,19px)*var(--pocket-ui-scale))}
-.lumiphone-shell .lp-bubble[data-sender=persona]{border-bottom-right-radius:calc(min(6px,var(--lp-bubble-radius,19px))*var(--pocket-ui-scale))}.lumiphone-shell .lp-bubble[data-sender=contact]{border-bottom-left-radius:calc(min(6px,var(--lp-bubble-radius,19px))*var(--pocket-ui-scale))}
-.lumiphone-shell[data-icon-pack]:not([data-icon-pack=classic]) :is(.lp-app-icon-box,.lp-store-app-icon){background:var(--lp-icon-bg);color:var(--lp-icon-fg)}
-.lumiphone-shell[data-icon-pack]:not([data-icon-pack=classic]) :is(.lp-app-icon-box,.lp-store-app-icon) svg [stroke^="#"]{stroke:var(--lp-icon-bg)}
-.lumiphone-shell[data-icon-pack]:not([data-icon-pack=classic]) :is(.lp-app-icon-box,.lp-store-app-icon) svg [fill^="#"]{fill:var(--lp-icon-bg)}
-.lp-icon-pack-choice svg [stroke^="#"]{stroke:var(--preview-icon-bg)}.lp-icon-pack-choice svg [fill^="#"]{fill:var(--preview-icon-bg)}
-.lp-icon-pack-picker{display:grid;gap:20px;padding:4px}.lp-icon-pack-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lp-icon-pack-colors .lp-field{display:flex;flex-direction:column-reverse;align-items:center;gap:9px;padding:14px 8px;border:1px solid var(--lp-border,#ffffff22);border-radius:12px;font-size:12px;text-align:center}.lp-icon-pack-colors input:focus-visible{outline:2px solid var(--lp-accent,#b6a5ee);outline-offset:3px}.lp-icon-pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px}.lp-icon-pack-choice{display:grid;justify-items:center;gap:10px;min-height:100px;border:1px solid #ffffff22;border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}.lp-icon-pack-choice[aria-pressed=true]{outline:2px solid var(--lp-accent,#b6a5ee)}.lp-icon-pack-choice:focus-visible{outline:2px solid var(--lp-accent,#b6a5ee);outline-offset:3px}.lp-icon-pack-choice .lp-app-icon-box{display:grid;place-items:center;width:48px;height:48px;border-radius:14px}.lp-icon-pack-choice svg{width:28px;height:28px}.lp-chat-theme-controls label{display:grid;gap:8px}.lp-chat-theme-controls input:not([type=range]){min-height:44px}
-`;
-
 // src/frontend/components/store-banners.ts
 var STORE_BANNER_SCENES = {
   camera: `
@@ -43126,19 +43330,55 @@ var POCKET_APP_DESCRIPTIONS = {
   trackers: ["Watch things change", "Health, relationships, countdowns, and your own trackers."],
   settings: ["Make it yours", "Themes, wallpapers, connections, and Pocket preferences."]
 };
-var storeViewUpdates = new WeakMap;
+function category(app) {
+  if (["instagram", "discord", "twitter", "tumblr", "dating", "twitch", "messages"].includes(app))
+    return "Social";
+  return ["camera", "gallery", "stickers", "sharing"].includes(app) ? "Creative" : "Everyday";
+}
+var catalog2 = LAUNCHER_APPS.filter((meta) => meta.app !== "appstore");
+var labels2 = new Map(catalog2.map((meta) => [meta.app, meta.label]));
+function appIcon(app) {
+  const icon = el("span", `lp-store-app-icon lp-icon-${app}`);
+  icon.append(launcherIcon(app));
+  return icon;
+}
+function glyph3(shape) {
+  const paths = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    next: '<path d="M9 5l7 7-7 7"/>',
+    close: '<path d="M6 6l12 12M6 18 18 6"/>'
+  };
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">${paths[shape]}</svg>`;
+}
+var storeViews = new WeakMap;
 function updateAppStore(page, layout) {
-  const update = storeViewUpdates.get(page);
-  if (!update)
+  const view = storeViews.get(page);
+  if (!view)
     return false;
-  update(layout);
+  view.update(layout);
   return true;
+}
+function backAppStore(page) {
+  return page ? storeViews.get(page)?.back() ?? false : false;
 }
 function renderAppStore(host) {
   const { page, content } = host.page(), { ui } = host;
-  let layout = host.layout;
-  const installControls = [];
+  let installed = new Set(pocketInstalledApps(host.layout));
+  page.classList.add("lp-store-page");
   content.classList.add("lp-store");
+  const nav = page.querySelector(".lp-nav") || el("header", "lp-nav");
+  const backButton = button("", "lp-nav-action");
+  const heading = el("div", "lp-nav-title", "App Store"), manage = button("", "lp-nav-action");
+  heading.setAttribute("role", "heading");
+  heading.setAttribute("aria-level", "1");
+  backButton.innerHTML = glyph3("back");
+  manage.innerHTML = glyph3("grid");
+  manage.setAttribute("aria-label", "Manage installed apps");
+  manage.setAttribute("aria-haspopup", "dialog");
+  nav.replaceChildren(backButton, heading, manage);
+  if (!nav.parentElement)
+    page.append(nav);
   const searchLabel = el("label", "lp-store-search"), search = el("input", "lp-input");
   const searchIcon = el("span", "lp-store-search-icon");
   searchIcon.setAttribute("aria-hidden", "true");
@@ -43152,19 +43392,31 @@ function renderAppStore(host) {
   content.append(searchLabel);
   const error = el("p", "lp-store-error");
   error.setAttribute("role", "alert");
-  error.hidden = !ui.error;
-  content.append(error);
+  const dismissError = button("", "lp-store-dismiss");
+  dismissError.setAttribute("aria-label", "Dismiss error");
+  dismissError.innerHTML = glyph3("close");
+  const notice = el("div", "lp-store-notice");
+  notice.append(error, dismissError);
+  nav.append(notice);
+  dismissError.onclick = () => {
+    ui.error = undefined;
+    notice.hidden = true;
+    const retry = [...content.querySelectorAll("[data-store-focus]")].find((node) => node.dataset.storeFocus === ui.actionFocus && !node.closest("[hidden]"));
+    (retry || manage).focus({ preventScroll: true });
+  };
+  const status = el("span", "lp-sr-only");
+  status.setAttribute("role", "status");
+  nav.append(status);
+  const overview = el("div", "lp-store-overview"), detail = el("section", "lp-store-detail");
+  content.append(overview, detail);
   const filters = el("div", "lp-store-filters");
   filters.setAttribute("role", "group");
   filters.setAttribute("aria-label", "Filter Pocket apps");
-  content.append(filters);
   const discovery = el("div", "lp-store-discovery");
-  const intro = el("header", "lp-store-intro");
-  intro.append(el("span", "lp-store-eyebrow", "DISCOVER"), el("h2", "", "Made for your pocket."));
-  discovery.append(intro);
+  overview.append(filters, discovery);
   const rails = [];
   let scrollRestored = false;
-  const collection = (title, key) => {
+  const collection = (title, key, parent) => {
     const section = el("section", "lp-store-collection"), heading = el("div", "lp-store-section-heading"), label = el("h2", "", title), controls = el("div", "lp-store-rail-controls");
     const rail = el("div", `lp-store-rail lp-store-rail-${key}`), id = requestId("store_rail");
     label.id = id + "_label";
@@ -43174,7 +43426,9 @@ function renderAppStore(host) {
     rail.setAttribute("role", "region");
     rail.setAttribute("aria-label", `${title} app cards`);
     rail.dataset.storeFocus = `rail:${key}`;
-    const previous = button("‹", "lp-store-rail-control"), next = button("›", "lp-store-rail-control");
+    const previous = button("", "lp-store-rail-control"), next = button("", "lp-store-rail-control");
+    previous.innerHTML = glyph3("back");
+    next.innerHTML = glyph3("next");
     for (const [control, direction] of [[previous, "Previous"], [next, "Next"]]) {
       control.setAttribute("aria-label", `${direction} ${title.toLowerCase()} apps`);
       control.setAttribute("aria-controls", id);
@@ -43193,10 +43447,11 @@ function renderAppStore(host) {
       else
         rail.scrollLeft += amount;
     };
-    previous.onclick = () => move(-rail.clientWidth * 0.9);
-    next.onclick = () => move(rail.clientWidth * 0.9);
+    const step = () => rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+    previous.onclick = () => move(-step());
+    next.onclick = () => move(step());
     rail.onscroll = () => {
-      if (!rail.isConnected || !scrollRestored)
+      if (!rail.isConnected || !scrollRestored || discovery.hidden || overview.hidden)
         return;
       ui.rails ||= {};
       ui.rails[key] = rail.scrollLeft;
@@ -43207,7 +43462,7 @@ function renderAppStore(host) {
         return;
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
         event.preventDefault();
-        move(rail.clientWidth * (event.key === "ArrowRight" ? 0.9 : -0.9));
+        move(event.key === "ArrowRight" ? step() : -step());
       } else if (event.key === "Home" || event.key === "End") {
         event.preventDefault();
         rail.scrollLeft = event.key === "Home" ? 0 : rail.scrollWidth;
@@ -43217,195 +43472,409 @@ function renderAppStore(host) {
     heading.append(label, controls);
     section.append(heading, rail);
     rails.push({ node: rail, key, update });
-    discovery.append(section);
+    parent.append(section);
     return rail;
   };
-  const rememberScroll = () => {
+  function rememberScroll() {
     if (!scrollRestored)
       return;
+    if (overview.hidden) {
+      ui.listingTop = page.scrollTop;
+      return;
+    }
     ui.scrollTop = page.scrollTop;
+    if (discovery.hidden)
+      return;
     ui.rails ||= {};
     for (const rail of rails)
       ui.rails[rail.key] = rail.node.scrollLeft;
-  };
-  host.onCleanup?.(() => {
-    if (content.isConnected)
-      rememberScroll();
-  });
-  const primaryAction = (app, context = "", focusKey = `app:${app}`) => {
-    const meta = LAUNCHER_APPS.find((meta) => meta.app === app);
+  }
+  function restoreScroll() {
+    page.scrollTop = (overview.hidden ? ui.listingTop : ui.scrollTop) || 0;
+    if (!overview.hidden && !discovery.hidden) {
+      for (const rail of rails) {
+        rail.node.scrollLeft = ui.rails?.[rail.key] || 0;
+        rail.update();
+      }
+    }
+    scrollRestored = true;
+  }
+  function changeInstallation(app, add, key) {
+    if (ui.pending)
+      return;
+    rememberScroll();
+    if (ui.filter && ui.filter !== "all") {
+      ui.retainedApps ||= [];
+      if (!ui.retainedApps.includes(app))
+        ui.retainedApps.push(app);
+    }
+    host.install(app, add, key);
+  }
+  function primaryAction(app, key, context = "") {
     const action = button("", "lp-store-get");
-    action.dataset.storeFocus = focusKey;
-    const update = () => {
-      const verb = pocketAppInstalled(layout, app) ? "Open" : "Get";
-      action.textContent = verb;
-      action.setAttribute("aria-label", `${verb} ${meta.label}${context ? ` from ${context}` : ""}`);
-      action.disabled = Boolean(ui.pending);
-    };
-    installControls.push(update);
-    update();
+    action.dataset.storeFocus = key;
     action.onclick = () => {
-      rememberScroll();
-      if (pocketAppInstalled(layout, app))
-        host.open(app);
+      if (!installed.has(app))
+        changeInstallation(app, true, key);
       else {
-        if (ui.filter && ui.filter !== "all")
-          ui.retainedApps = [...new Set([...ui.retainedApps || [], app])];
-        host.install(app, true, focusKey);
+        rememberScroll();
+        host.open(app);
       }
     };
-    return action;
-  };
-  const spotlight = collection("Spotlight", "spotlight");
-  for (const [app, kicker, title] of [["camera", "MAKE A MEMORY", "Stories, in focus."], ["weather", "OUTSIDE YOUR WINDOW", "A world with weather."], ["trackers", "FOLLOW THE STORY", "Every little change."]]) {
-    const card = el("article", "lp-store-feature"), art = storeBanner(app), headline = el("div", "lp-store-feature-headline");
+    return { action, update() {
+      const has = installed.has(app), verb = has ? "Open" : "Get";
+      action.disabled = Boolean(ui.pending);
+      action.toggleAttribute("data-saving", Boolean(ui.pending && ui.focusApp === app));
+      action.dataset.get = String(!has);
+      if (action.textContent !== verb)
+        action.textContent = verb;
+      action.setAttribute("aria-label", `${verb} ${labels2.get(app)}${context ? ` from ${context}` : ""}`);
+    } };
+  }
+  function removeAction(app, key, full = false) {
+    const remove = button(full ? "Remove app" : "Remove", "lp-store-remove");
+    remove.setAttribute("aria-label", `Remove ${labels2.get(app)} from this phone`);
+    remove.onclick = () => changeInstallation(app, false, key);
+    return remove;
+  }
+  function infoButton(app, key, context = "") {
+    const info = button("", "lp-store-info"), copy = el("span", "lp-store-copy");
+    info.dataset.storeFocus = key;
+    info.setAttribute("aria-label", `View ${labels2.get(app)}${context ? ` from ${context}` : ""}`);
+    copy.append(el("strong", "", labels2.get(app)), el("small", "", POCKET_APP_DESCRIPTIONS[app][0]));
+    info.append(appIcon(app), copy);
+    info.onclick = () => showListing(app, key);
+    return info;
+  }
+  const controls = [];
+  function row(app, group = "app", context = "") {
+    const card = el("article", context ? "lp-store-feature-caption" : "lp-store-app");
+    const key = `${group}:${app}`, info = infoButton(app, `view:${key}`, context);
+    const actions = el("div", "lp-store-actions"), primary = primaryAction(app, key, context);
+    actions.append(primary.action);
+    const remove = !context && !POCKET_SYSTEM_APPS.includes(app) ? removeAction(app, key) : null;
+    if (remove)
+      actions.append(remove);
+    controls.push(() => {
+      info.disabled = Boolean(ui.pending);
+      primary.update();
+      if (remove) {
+        remove.disabled = Boolean(ui.pending) || !installed.has(app);
+        remove.hidden = !installed.has(app);
+      }
+      if (!context)
+        card.dataset.highlighted = String(ui.focusApp === app);
+    });
+    card.append(info, actions);
+    return card;
+  }
+  const spotlight = collection("Spotlight", "spotlight", discovery);
+  for (const [app, title] of [["camera", "Stories, in focus."], ["weather", "A world with weather."], ["trackers", "Every little change."]]) {
+    const card = el("article", "lp-store-feature"), art = storeBanner(app), cover = button("", "lp-store-cover");
     art.dataset.bannerApp = app;
-    headline.append(el("span", "lp-store-eyebrow", kicker), el("h3", "", title));
-    art.append(headline);
-    const caption = el("div", "lp-store-feature-caption"), icon = el("span", `lp-store-app-icon lp-icon-${app}`), copy = el("div");
-    icon.append(launcherIcon(app));
-    copy.append(el("h3", "", LAUNCHER_APPS.find((meta) => meta.app === app).label), el("span", "", POCKET_APP_DESCRIPTIONS[app][0]));
-    caption.append(icon, copy, primaryAction(app, "Spotlight", `spotlight:${app}`));
-    card.append(art, caption);
+    cover.dataset.storeFocus = `cover:${app}`;
+    cover.setAttribute("aria-label", `${title} View ${labels2.get(app)}`);
+    cover.onclick = () => showListing(app, `cover:${app}`);
+    controls.push(() => {
+      cover.disabled = Boolean(ui.pending);
+    });
+    cover.append(art, el("span", "lp-store-feature-headline", title));
+    card.append(cover, row(app, "spotlight", "Spotlight"));
     spotlight.append(card);
   }
-  const everyday = collection("Everyday favorites", "everyday");
+  const list = el("div", "lp-store-list"), empty = el("p", "lp-store-empty", "No matching apps.");
+  const catalogHeading = el("h2", "lp-store-catalog-title"), count = el("span", "lp-store-count");
+  const title = el("div", "lp-store-section-heading");
+  title.append(catalogHeading, count);
+  const featured = ["maps", "stickers", "bank", "birthdays", "dating", "messages", "notes", "trackers"];
+  const entries = [...featured, ...catalog2.map((meta) => meta.app).filter((app) => !featured.includes(app))].map((app) => {
+    const card = row(app);
+    list.append(card);
+    return { card, app, text: [labels2.get(app), ...POCKET_APP_DESCRIPTIONS[app], category(app)].join(" ").toLowerCase() };
+  });
+  const more = el("div", "lp-store-more"), social = el("section", "lp-store-soon");
+  social.setAttribute("aria-label", "Socials for your pocket");
+  social.append(storeBanner("social"), el("h2", "", "Socials are here."), el("p", "", "Your cast, your communities, and people you haven’t met yet."));
+  for (const app of ["twitter", "discord", "instagram", "tumblr"])
+    social.append(row(app, "socials", "Socials"));
+  more.append(social);
+  const everyday = collection("Everyday favorites", "everyday", more);
   for (const app of ["messages", "notes", "gallery"]) {
-    const meta = LAUNCHER_APPS.find((meta) => meta.app === app);
-    const tile = button("", "lp-store-tile"), art = el("span", `lp-store-app-icon lp-icon-${meta.icon}`);
-    tile.dataset.storeFocus = `everyday:${app}`;
-    const action = el("span", "lp-store-tile-action");
-    art.append(launcherIcon(app));
-    tile.append(art, el("strong", "", meta.label), el("span", "lp-store-tile-tagline", POCKET_APP_DESCRIPTIONS[app][0]), action);
-    const update = () => {
-      const installed = pocketAppInstalled(layout, app);
-      tile.setAttribute("aria-label", `${installed ? "Open" : "Get"} ${meta.label} from Everyday favorites`);
-      action.textContent = installed ? "Open ↗" : "Get +";
-      tile.disabled = Boolean(ui.pending);
-    };
-    installControls.push(update);
-    update();
-    tile.onclick = () => {
-      rememberScroll();
-      if (pocketAppInstalled(layout, app))
-        host.open(app);
-      else
-        host.install(app, true, `everyday:${app}`);
-    };
+    const tile = row(app, "everyday", "Everyday favorites");
+    tile.classList.add("lp-store-tile");
     everyday.append(tile);
   }
-  content.append(discovery);
-  const list = el("div", "lp-store-list"), empty = el("p", "lp-copy", "No matching apps.");
-  const catalogHeading = el("h2", "lp-store-catalog-title", "All Pocket apps");
+  more.append(el("p", "lp-store-note", "Made for your pocket."));
+  overview.append(title, list, empty, more, el("p", "lp-store-note", "Removing an app hides it from this phone. Your saved data and layout stay safe."));
   const filterButtons = [];
-  const entries = LAUNCHER_APPS.filter((meta) => meta.app !== "appstore").map((meta) => {
-    const system = POCKET_SYSTEM_APPS.includes(meta.app);
-    const card = el("article", "lp-store-app"), art = el("span", `lp-store-app-icon lp-icon-${meta.icon}`);
-    art.append(launcherIcon(meta.app));
-    const copy = el("div", "lp-store-copy"), [tagline, description] = POCKET_APP_DESCRIPTIONS[meta.app];
-    copy.append(el("h3", "", meta.label), el("span", "lp-store-tagline", tagline), el("p", "", description));
-    const actions = el("div", "lp-store-actions"), primary = primaryAction(meta.app);
-    actions.append(primary);
-    if (system)
-      actions.append(el("span", "lp-store-system", "System app"));
-    else {
-      const remove = button("Remove", "lp-store-remove");
-      remove.setAttribute("aria-label", `Remove ${meta.label} from this phone`);
-      remove.disabled = Boolean(ui.pending);
-      remove.onclick = () => {
-        rememberScroll();
-        if (ui.filter && ui.filter !== "all")
-          ui.retainedApps = [...new Set([...ui.retainedApps || [], meta.app])];
-        host.install(meta.app, false);
-      };
-      actions.append(remove);
-      installControls.push(() => {
-        const installed = pocketAppInstalled(layout, meta.app);
-        remove.style.visibility = installed ? "" : "hidden";
-        remove.disabled = Boolean(ui.pending) || !installed;
-      });
+  function applyFilter() {
+    const term = ui.query?.trim().toLowerCase() || "", filter = ui.filter || "all";
+    let matches = 0;
+    for (const entry of entries) {
+      const included = filter === "all" || ui.retainedApps?.includes(entry.app) || installed.has(entry.app) === (filter === "installed");
+      entry.card.hidden = !included || !entry.text.includes(term);
+      if (!entry.card.hidden)
+        matches++;
     }
-    card.append(art, copy, actions);
-    if (ui.focusApp === meta.app)
-      card.dataset.highlighted = "true";
-    list.append(card);
-    return { card, meta, text: `${meta.label} ${tagline} ${description}`.toLowerCase() };
-  });
-  const applyFilter = () => {
-    for (const entry of entries)
-      entry.card.hidden = !(entry.text.includes((ui.query || "").trim().toLowerCase()) && (ui.retainedApps?.includes(entry.meta.app) || (ui.filter === "installed" ? pocketAppInstalled(layout, entry.meta.app) : ui.filter === "available" ? !pocketAppInstalled(layout, entry.meta.app) : true)));
-    for (const [value, control] of filterButtons)
-      control.setAttribute("aria-pressed", String(value === (ui.filter || "all")));
-    empty.hidden = entries.some((entry) => !entry.card.hidden);
-    discovery.hidden = Boolean(ui.query?.trim() || ui.filter && ui.filter !== "all");
-    soon.hidden = discovery.hidden;
-    catalogHeading.textContent = ui.query?.trim() ? "Search results" : ui.filter === "installed" ? "On your phone" : ui.filter === "available" ? "Available apps" : "All Pocket apps";
-  };
+    for (const [value, control] of filterButtons) {
+      control.setAttribute("aria-pressed", String(value === filter));
+      control.disabled = Boolean(ui.pending);
+    }
+    empty.hidden = matches > 0;
+    discovery.hidden = more.hidden = Boolean(term || filter !== "all");
+    catalogHeading.textContent = term ? "Search results" : filter === "installed" ? "On your phone" : filter === "available" ? "Available apps" : "Pocket apps";
+    count.textContent = discovery.hidden ? `${matches} result${matches === 1 ? "" : "s"}` : "";
+  }
+  function resetResults() {
+    rememberScroll();
+    ui.retainedApps = [];
+    ui.scrollTop = 0;
+    applyFilter();
+    restoreScroll();
+    status.textContent = count.textContent || "All apps";
+  }
   for (const [value, name] of [["all", "All apps"], ["installed", "On your phone"], ["available", "Available"]]) {
     const filter = button(name, "lp-store-filter");
     filter.dataset.storeFocus = `filter:${value}`;
-    filter.disabled = Boolean(ui.pending);
     filter.onclick = () => {
       ui.filter = value;
-      ui.retainedApps = [];
-      applyFilter();
-      page.scrollTop = 0;
+      resetResults();
     };
     filters.append(filter);
     filterButtons.push([value, filter]);
   }
   search.oninput = () => {
     ui.query = search.value;
-    ui.retainedApps = [];
-    applyFilter();
-    page.scrollTop = 0;
+    resetResults();
   };
-  content.append(catalogHeading, list, empty);
-  const soon = el("section", "lp-store-soon");
-  soon.setAttribute("aria-label", "Socials for your pocket");
-  soon.append(storeBanner("social"), el("span", "lp-store-eyebrow", "A LITTLE MORE WORLD"), el("strong", "", "Socials are here."), el("p", "", "Your cast, your communities, and people you haven’t met yet."));
-  for (const app of ["twitter", "discord", "instagram", "tumblr"]) {
-    const row = el("div", "lp-store-feature-caption"), art = el("span", `lp-store-app-icon lp-icon-${app}`), copy = el("div");
-    art.append(launcherIcon(app));
-    copy.append(el("h3", "", LAUNCHER_APPS.find((meta) => meta.app === app).label), el("span", "", POCKET_APP_DESCRIPTIONS[app][0]));
-    row.append(art, copy, primaryAction(app, "Socials", `socials:${app}`));
-    soon.append(row);
+  search.onkeydown = (event) => {
+    if (event.key === "Escape" && search.value)
+      event.stopPropagation();
+  };
+  function buildDetail(app) {
+    const name = labels2.get(app), [tagline, description] = POCKET_APP_DESCRIPTIONS[app];
+    const hero = el("header", "lp-store-hero"), copy = el("div"), key = `detail:${app}`, primary = primaryAction(app, key);
+    copy.append(el("h2", "", name), el("small", "", tagline), primary.action);
+    hero.append(appIcon(app), copy);
+    const system = POCKET_SYSTEM_APPS.includes(app), meta = el("div", "lp-store-meta");
+    function fact(label, value = "") {
+      const field = el("span", "", label), text = el("b", "", value);
+      field.append(text);
+      meta.append(field);
+      return text;
+    }
+    fact("Category", category(app));
+    fact("Access", system ? "Built-in" : "Free");
+    const device = fact("Device"), note = el("small"), remove = system ? null : removeAction(app, key, true);
+    if (system)
+      note.textContent = "This essential Pocket app stays on your phone.";
+    else {
+      const available = el("span", "", "Get adds this app to this phone only.");
+      const onPhone = el("span", "", "Removing this app keeps its data and Home position.");
+      note.className = "lp-store-access";
+      note.append(available, onPhone);
+    }
+    const banner = app === "trackers" ? app : category(app) === "Social" ? "social" : app === "maps" || app === "weather" ? "weather" : "camera";
+    detail.replaceChildren(hero, meta, storeBanner(banner), el("h3", "", `About ${name}`), el("p", "", description), note);
+    if (remove)
+      detail.append(remove);
+    return () => {
+      const has = installed.has(app);
+      primary.update();
+      device.textContent = has ? "Installed" : "Available";
+      note.dataset.installed = String(has);
+      if (remove) {
+        remove.style.visibility = has ? "" : "hidden";
+        remove.disabled = Boolean(ui.pending) || !has;
+      }
+    };
   }
-  discovery.insertBefore(soon, everyday.parentElement);
-  const note = el("p", "lp-store-note", "Removing an app hides it from this phone. Your saved data and layout stay safe.");
-  content.append(note);
-  const update = (next) => {
-    const top = page.scrollTop;
-    layout = next;
-    error.textContent = ui.error || "";
-    error.hidden = !ui.error;
-    search.disabled = Boolean(ui.pending);
+  let updateDetail;
+  let displayedListing;
+  function setScreen() {
+    displayedListing = ui.listing;
+    overview.hidden = searchLabel.hidden = Boolean(ui.listing);
+    detail.hidden = !ui.listing;
+    page.dataset.storeScreen = ui.listing ? "detail" : "catalog";
+    backButton.hidden = !ui.listing && !host.back;
+    backButton.setAttribute("aria-label", ui.listing ? "Back to App Store" : "‹ Back");
+    if (ui.listing)
+      updateDetail = buildDetail(ui.listing);
+    else {
+      updateDetail = undefined;
+      detail.replaceChildren();
+    }
+  }
+  function showListing(app, key) {
+    rememberScroll();
+    ui.listing = app;
+    ui.listingTop = 0;
+    ui.returnFocus = key;
+    setScreen();
+    updateDetail?.();
+    restoreScroll();
+    backButton.focus({ preventScroll: true });
+  }
+  const sheet = el("div", "lp-store-overlay"), panel = el("section", "lp-store-library lp-store");
+  const close = button("", "lp-store-close"), sheetHeader = el("header"), library = el("div");
+  close.innerHTML = glyph3("close");
+  close.setAttribute("aria-label", "Close installed apps");
+  sheetHeader.append(el("h2", "", "Installed apps"), close);
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "Installed apps");
+  panel.append(sheetHeader, el("p", "", "Select an app to view details and manage it."), library);
+  sheet.append(panel);
+  function dismiss() {
+    sheet.remove();
+    nav.inert = content.inert = false;
+    manage.focus({ preventScroll: true });
+  }
+  let lastInstalled = close;
+  const installedRows = new Map;
+  for (const { app, label } of catalog2) {
+    const item = button("", "lp-store-library-item"), arrow = el("span");
+    arrow.innerHTML = glyph3("next");
+    item.append(appIcon(app), el("span", "", label), arrow);
+    item.onclick = () => {
+      dismiss();
+      showListing(app, "library");
+    };
+    library.append(item);
+    installedRows.set(app, item);
+  }
+  manage.onclick = () => {
+    nav.inert = content.inert = true;
+    page.prepend(sheet);
+    panel.scrollTop = 0;
+    const selected = ui.listing && installedRows.get(ui.listing);
+    if (selected && !selected.hidden) {
+      selected.focus({ preventScroll: true });
+      panel.scrollTop = selected.offsetTop - panel.offsetTop - sheetHeader.offsetHeight;
+    } else
+      close.focus({ preventScroll: true });
+  };
+  close.onclick = dismiss;
+  sheet.onclick = (event) => {
+    if (event.target === sheet)
+      dismiss();
+  };
+  sheet.onkeydown = (event) => {
+    if (event.key !== "Tab")
+      return;
+    event.stopPropagation();
+    if (event.shiftKey && event.target === close) {
+      event.preventDefault();
+      lastInstalled.focus();
+    } else if (!event.shiftKey && event.target === lastInstalled) {
+      event.preventDefault();
+      close.focus();
+    }
+  };
+  function back() {
+    if (sheet.parentElement) {
+      dismiss();
+      return true;
+    }
+    if (!ui.listing)
+      return false;
+    if (ui.pending)
+      return true;
+    ui.listing = undefined;
+    setScreen();
+    restoreScroll();
+    const target = [...overview.querySelectorAll("[data-store-focus]")].find((node) => node.dataset.storeFocus === ui.returnFocus && !node.closest("[hidden]"));
+    (target || manage).focus({ preventScroll: true });
+    return true;
+  }
+  backButton.onclick = () => {
+    if (!back())
+      host.back?.();
+  };
+  page.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && back()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  });
+  function update(next) {
+    const top = page.scrollTop, busy = Boolean(ui.pending);
+    const activeItem = page.ownerDocument.activeElement;
+    const screenChanged = displayedListing !== ui.listing;
+    installed = new Set(pocketInstalledApps(next));
+    if (screenChanged) {
+      if (sheet.parentElement)
+        dismiss();
+      if (!displayedListing)
+        rememberScroll();
+      setScreen();
+    }
+    if (error.textContent !== (ui.error || ""))
+      error.textContent = ui.error || "";
+    notice.hidden = !ui.error;
+    dismissError.disabled = busy;
+    search.disabled = manage.disabled = backButton.disabled = close.disabled = busy;
     if (search.value !== (ui.query || ""))
       search.value = ui.query || "";
-    for (const [, control] of filterButtons)
-      control.disabled = Boolean(ui.pending);
-    for (const updateControl of installControls)
+    for (const [app, item] of installedRows) {
+      item.hidden = !installed.has(app);
+      item.disabled = busy;
+      if (!item.hidden)
+        lastInstalled = item;
+      if (item.hidden && item === activeItem)
+        close.focus({ preventScroll: true });
+    }
+    for (const updateControl of controls)
       updateControl();
-    for (const rail of rails)
-      rail.update();
     applyFilter();
-    page.scrollTop = top;
-  };
-  storeViewUpdates.set(page, update);
-  update(layout);
-  page.onscroll = () => {
-    if (content.isConnected && scrollRestored)
-      ui.scrollTop = page.scrollTop;
-  };
-  content.ownerDocument.defaultView?.requestAnimationFrame?.(() => {
-    if (!page.isConnected)
-      return;
-    page.scrollTop = ui.scrollTop || 0;
+    updateDetail?.();
     for (const rail of rails) {
-      rail.node.scrollLeft = ui.rails?.[rail.key] || 0;
+      rail.node.tabIndex = busy ? -1 : 0;
       rail.update();
     }
-    scrollRestored = true;
+    content.setAttribute("aria-busy", String(busy));
+    if (busy || status.hasAttribute("data-pending")) {
+      status.textContent = busy ? "Updating apps…" : ui.error ? "" : "Apps updated.";
+      status.toggleAttribute("data-pending", busy);
+    }
+    if (screenChanged) {
+      restoreScroll();
+      if (ui.listing)
+        backButton.focus({ preventScroll: true });
+    } else
+      page.scrollTop = top;
+  }
+  setScreen();
+  update(host.layout);
+  storeViews.set(page, { update, back });
+  page.onscroll = () => {
+    if (!content.isConnected || !scrollRestored)
+      return;
+    if (overview.hidden)
+      ui.listingTop = page.scrollTop;
+    else
+      ui.scrollTop = page.scrollTop;
+  };
+  const win = content.ownerDocument.defaultView;
+  const frame = win?.requestAnimationFrame?.(() => {
+    if (page.isConnected && !scrollRestored)
+      restoreScroll();
+  });
+  if (frame === undefined)
+    restoreScroll();
+  const resize = win?.ResizeObserver && new win.ResizeObserver(() => {
+    for (const rail of rails)
+      rail.update();
+  });
+  for (const rail of rails)
+    resize?.observe(rail.node);
+  host.onCleanup?.(() => {
+    if (content.isConnected)
+      rememberScroll();
+    if (frame !== undefined)
+      win?.cancelAnimationFrame?.(frame);
+    resize?.disconnect();
+    storeViews.delete(page);
   });
   return page;
 }
@@ -46495,6 +46964,7 @@ class PocketController {
   galleryScope = "chat";
   galleryRequestId = "";
   galleryLoading = false;
+  galleryError = "";
   galleryActionButtons = new Map;
   pendingWallpaperSelection = null;
   pendingWallpaperTarget = null;
@@ -46531,6 +47001,9 @@ class PocketController {
   selectedMessageId = "";
   pendingMessageScrollId = "";
   selectedNoteId = "";
+  journalSessions = new Map;
+  noteRequests = new Map;
+  inboxSessions = new Map;
   manualEventConversationId = "";
   chatPhotoSelection = null;
   datingUI = newDatingUI();
@@ -46653,16 +47126,18 @@ class PocketController {
     const dismiss = iconButton("back", "Dismiss phone");
     dismiss.className = "lumiphone-dismiss";
     dismiss.addEventListener("click", () => this.close());
-    this.clock = el("span", "lumiphone-time", formatTime(new Date));
+    this.clock = el("span", "lumiphone-time");
     const island = button("", "lumiphone-island");
     island.setAttribute("aria-label", "Open Notification Center");
+    island.append(icon3("notifications"));
     island.addEventListener("click", () => this.openPocket({ app: "notifications" }));
     this.notificationIsland = island;
     const signals = el("span", "lumiphone-signals");
-    const bars = el("span", "lumiphone-signal-bars");
-    for (let i = 0;i < 4; i += 1)
-      bars.appendChild(el("i"));
-    signals.append(bars, el("span", "", "5G"), el("span", "lumiphone-battery"));
+    signals.setAttribute("aria-hidden", "true");
+    signals.innerHTML = `<svg viewBox="0 0 67 14" fill="currentColor">
+      <rect y="9" width="3.2" height="4" rx=".9"/><rect x="4.6" y="6.5" width="3.2" height="6.5" rx=".9"/><rect x="9.2" y="4" width="3.2" height="9" rx=".9"/><rect x="13.8" y="1" width="3.2" height="12" rx=".9"/>
+      <path d="M21 4a12 12 0 0 1 17 0l-2 2a9.3 9.3 0 0 0-13 0zm3.2 3.3a7.6 7.6 0 0 1 10.6 0l-2 2a4.8 4.8 0 0 0-6.6 0zm3.2 3.2a3.1 3.1 0 0 1 4.2 0L29.5 13Z"/>
+      <rect x="42.5" y="1.5" width="21" height="11" rx="3.1" stroke="currentColor" fill="none" opacity=".55"/><rect x="44" y="3" width="17.5" height="8" rx="1.9"/><path opacity=".6" d="M65 5q3 2 0 4Z"/></svg>`;
     const statusLeading = el("div", "lumiphone-status-leading");
     statusLeading.append(dismiss, this.clock);
     status.append(statusLeading, island, signals);
@@ -46677,7 +47152,10 @@ class PocketController {
     homebar.appendChild(homeButton);
     this.customStyle = document.createElement("style");
     this.customStyle.dataset.pocketCustomCss = "true";
-    this.shell.append(status, this.syncIndicator, this.screen, homebar, this.alert, this.customStyle);
+    const display = el("div", "lumiphone-display");
+    this.alert.setAttribute("role", "status");
+    display.append(status, this.syncIndicator, this.screen, homebar, this.alert);
+    this.shell.append(display, this.customStyle);
     this.syncSurfaceIdentity();
     this.launcher.addEventListener("pointerdown", (event) => {
       this.launcherPointer = { x: event.clientX, y: event.clientY };
@@ -46822,9 +47300,16 @@ class PocketController {
     };
     window.addEventListener("spindle:desktop-widget-returned", returned);
     this.cleanups.push(() => window.removeEventListener("spindle:desktop-widget-returned", returned));
+    let mobile = calculatePhoneSurface(this.preferences.handsetScale).fullscreen;
     const resize = () => {
       if (this.expanded)
         this.resizeExpanded();
+      const next = calculatePhoneSurface(this.preferences.handsetScale).fullscreen;
+      if (mobile !== next) {
+        mobile = next;
+        if (this.preferences.independentUiScale)
+          this.mountInlineArtifacts();
+      }
       this.reclampLauncherPosition();
     };
     window.addEventListener("resize", resize);
@@ -46864,7 +47349,9 @@ class PocketController {
     this.shell.addEventListener("focusin", focusin);
     this.cleanups.push(() => this.shell.removeEventListener("focusin", focusin));
     const keydown = (event) => {
-      if (!this.expanded)
+      if (!this.expanded || this.setupModalOpen)
+        return;
+      if (event.target instanceof HTMLElement && event.target.closest("dialog,.lp-gallery-viewer"))
         return;
       if (event.key === "Escape") {
         if (this.currentApp !== "home")
@@ -47035,6 +47522,7 @@ class PocketController {
     this.lorebookProgress.clear();
     this.galleryRequestId = "";
     this.galleryLoading = false;
+    this.galleryError = "";
     this.gallery = { data: [], total: 0 };
     this.datingUI = newDatingUI();
     this.datingRequest = "";
@@ -47504,9 +47992,14 @@ class PocketController {
     });
   }
   tickClock() {
-    const timer = window.setInterval(() => {
-      this.clock.textContent = formatTime(new Date);
-    }, 30000);
+    const clock = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+    const tick = () => {
+      const now = new Date;
+      this.clock.textContent = clock.formatToParts(now).filter((part) => part.type !== "dayPeriod").map((part) => part.value).join("").trim();
+      this.clock.setAttribute("aria-label", clock.format(now));
+    };
+    tick();
+    const timer = window.setInterval(tick, 30000);
     this.cleanups.push(() => window.clearInterval(timer));
   }
   activeContext() {
@@ -47793,6 +48286,33 @@ class PocketController {
     return { key, ui };
   }
   onBackend(payload) {
+    if (this.noteRequests.has(payload.requestId) && (payload.type === "lumiphone:action_done" || payload.type === "lumiphone:error")) {
+      const { key, noteId, deleting } = this.noteRequests.get(payload.requestId);
+      this.noteRequests.delete(payload.requestId);
+      const ui = this.journalSessions.get(key);
+      ui.pending = undefined;
+      const failed = payload.type === "lumiphone:error";
+      if (failed)
+        ui.error = payload.error || "Note not saved. Try again.";
+      else {
+        ui.drafts.delete(noteId);
+        ui.error = "";
+      }
+      if (key !== this.deviceIdentity().key || !this.expanded || this.currentApp !== "notes")
+        return;
+      if (!failed && this.selectedNoteId === noteId)
+        this.back();
+      else
+        this.render(false);
+      if (failed)
+        this.showError(ui.error);
+      else {
+        const feedback = this.screen.querySelector(".lp-journal .lp-note-count");
+        if (feedback)
+          feedback.textContent = `${deleting ? "Note deleted." : "Note saved."} ${feedback.textContent}`;
+      }
+      return;
+    }
     if (this.pocketPowerRequest && payload.requestId === this.pocketPowerRequest) {
       this.pocketPowerRequest = "";
       this.pocketPowerSaving = false;
@@ -48257,12 +48777,19 @@ class PocketController {
       if (active.characterId && payload.state.characterId !== active.characterId)
         return;
       const previousUnread = this.unreadCount();
+      const readDevice = payload.reason === "read" && this.expanded ? this.deviceIdentity() : undefined;
       if (payload.reason === "host_swipe")
         this.clearActivitySurfaces(true);
-      if (this.state && (this.state.chatId !== payload.state.chatId || this.state.characterId !== payload.state.characterId)) {
+      const contextChanged = this.state && (this.state.chatId !== payload.state.chatId || this.state.characterId !== payload.state.characterId);
+      if (contextChanged) {
         this.trackerMutationRequest = "";
         this.trackerJevRequest = "";
         this.jevWorking = false;
+        this.cameraVariants = [];
+        this.galleryRequestId = "";
+        this.galleryLoading = false;
+        this.galleryError = "";
+        this.gallery = { data: [], total: 0 };
         this.collectionRequest = "";
         this.conversationDeleteDismiss?.();
         this.conversationSelectionMode = false;
@@ -48356,8 +48883,12 @@ class PocketController {
           this.screen.querySelector(`[data-appearance-scope="${focus}"]`)?.focus({ preventScroll: true });
       } else if (this.expanded && this.currentApp === "settings")
         this.updateSettingsDiagnostics();
-      else if (this.expanded && payload.reason !== "identity_profile_saved" && !this.screen.querySelector("[data-pocket-event-editor]"))
-        this.render(false);
+      else if (this.expanded && payload.reason !== "identity_profile_saved" && (contextChanged || !this.screen.querySelector("[data-pocket-event-editor],.lp-weather-editor"))) {
+        const sameRead = readDevice && readDevice.key === this.deviceIdentity().key;
+        const keep = sameRead && (this.currentApp === "messages" && this.selectedConversationId ? patchThreadReadState(this.shell, this.state, readDevice.deviceOwnerActorId, this.selectedConversationId) : !!this.screen.querySelector(".lp-suite"));
+        if (!keep)
+          this.render(false);
+      }
       if (this.unreadCount() > previousUnread && !this.expanded)
         this.launcher.animate([
           { transform: "scale(1)" },
@@ -48686,6 +49217,7 @@ class PocketController {
       if (payload.requestId && payload.requestId !== this.galleryRequestId)
         return;
       this.galleryLoading = false;
+      this.galleryError = "";
       this.gallery = { data: payload.data || [], total: Number(payload.total) || 0, offset: Number(payload.offset) || 0, limit: Number(payload.limit) || GALLERY_PAGE_SIZE };
       if (this.currentApp === "gallery" || isSocialApp(this.currentApp))
         this.render(false);
@@ -48802,7 +49334,7 @@ class PocketController {
       if (payload.profile)
         this.swarmProfile = payload.profile;
       if (this.currentApp === "camera")
-        this.render(false);
+        patchCameraProgress(this.screen, this.cameraProgress, this.cameraPreview, true);
       return;
     }
     if (payload.type === "lumiphone:message_progress") {
@@ -48851,16 +49383,9 @@ class PocketController {
     }
     if (payload.type === "lumiphone:image_options") {
       this.imageConnections = payload.connections || [];
-      const imageSelect = this.screen.querySelector("[data-pocket-image-connection]");
-      if (imageSelect) {
-        const selected = imageSelect.value;
-        imageSelect.replaceChildren(new Option("Follow Lumiverse", ""), ...this.imageConnections.map((entry) => new Option(entry.name, entry.id)));
-        if (selected && !this.imageConnections.some((entry) => entry.id === selected))
-          imageSelect.append(new Option("Saved connection", selected));
-        imageSelect.value = selected;
-      }
-      if (this.currentApp === "camera")
-        this.render(false);
+      const imageSelect = this.shell.querySelector("[data-pocket-image-connection]");
+      if (imageSelect)
+        this.fillImageConnections(imageSelect, imageSelect.value);
       return;
     }
     if (payload.type === "lumiphone:camera_cancelled") {
@@ -48949,8 +49474,10 @@ class PocketController {
           this.render(false);
         return;
       }
-      if (payload.requestId === this.galleryRequestId)
+      if (this.galleryRequestId && payload.requestId === this.galleryRequestId) {
         this.galleryLoading = false;
+        this.galleryError = payload.error || "Could not load photos. Try refreshing.";
+      }
       if (payload.requestId === this.trackerMutationRequest)
         this.trackerMutationRequest = "";
       if (payload.requestId === this.trackerJevRequest) {
@@ -49164,49 +49691,43 @@ class PocketController {
       this.openPocket(notification.route || { app: notification.app });
       toast.remove();
     });
-    this.shell.appendChild(toast);
+    this.screen.parentElement.append(toast);
     this.notificationTimer = window.setTimeout(() => toast.remove(), 6000);
+  }
+  appearanceFor(owner, conversationId) {
+    const settings = this.settingsDraft || this.preferences;
+    const personal = this.state && owner === pocketPersonaActorId(this.state);
+    const conversation = conversationId ? this.state?.conversations.find((c) => c.id === conversationId) : undefined;
+    return handsetAppearance(settings, personal ? this.activePersona?.id : undefined, this.resolvedWallpapers, conversation, this.conversationWallpapers, calculatePhoneSurface(settings.handsetScale).fullscreen);
   }
   applyAppearance() {
     const settings = this.settingsDraft || this.preferences;
     const identity = this.syncSurfaceIdentity();
-    const persona = identity.role === "persona" && this.activePersona ? settings.personaAppearance[this.activePersona.id] : null;
-    const appearance = persona?.enabled ? persona : settings;
+    const appearance = this.appearanceFor(identity.deviceOwnerActorId, this.currentApp === "messages" ? this.selectedConversationId : undefined);
+    const { colors, home, chat } = appearance;
     this.shell.dataset.theme = appearance.theme;
-    this.shell.style.setProperty("--lp-accent", appearance.colors.accent);
-    this.shell.style.setProperty("--lp-outgoing", outgoingSurface(appearance.colors.accent));
-    this.shell.style.setProperty("--lp-bezel", appearance.colors.bezel);
-    this.shell.style.setProperty("--lp-bg", appearance.colors.background);
-    this.shell.style.setProperty("--lp-surface", appearance.colors.surface);
-    this.shell.style.setProperty("--lp-text", appearance.colors.text);
-    const homeWallpaper = wallpaperCss(appearance.colors.wallpaperPrimary, appearance.colors.wallpaperSecondary);
-    const chatWallpaper = wallpaperCss(appearance.colors.chatPrimary, appearance.colors.chatSecondary);
-    const homeSetting = personaWallpaperActive(persona, "home") ? persona.homeWallpaper : settings.homeWallpaper;
-    const chatSetting = personaWallpaperActive(persona, "chat") ? persona.chatWallpaper : settings.chatWallpaper;
-    const homeImage = homeSetting.source ? (personaWallpaperActive(persona, "home") ? this.resolvedWallpapers.personaHome : this.resolvedWallpapers.deviceHome).url : "";
-    const chatImage = chatSetting.source ? (personaWallpaperActive(persona, "chat") ? this.resolvedWallpapers.personaChat : this.resolvedWallpapers.deviceChat).url : "";
-    const imageLayer = (url, setting, gradient) => url ? `linear-gradient(rgba(7,6,11,${setting.scrim}),rgba(7,6,11,${setting.scrim})),url(${JSON.stringify(url)}),${gradient}` : gradient;
-    this.shell.style.setProperty("--lp-wallpaper", imageLayer(homeImage, homeSetting, homeWallpaper));
-    this.shell.style.setProperty("--lp-chat-wallpaper", imageLayer(chatImage, chatSetting, chatWallpaper));
-    this.shell.style.setProperty("--lp-home-wallpaper-size", homeSetting.fit === "stretch" ? "100% 100%" : homeSetting.fit);
-    this.shell.style.setProperty("--lp-home-wallpaper-position", `${homeSetting.focalX * 100}% ${homeSetting.focalY * 100}%`);
-    this.shell.style.setProperty("--lp-chat-wallpaper-size", chatSetting.fit === "stretch" ? "100% 100%" : chatSetting.fit);
-    this.shell.style.setProperty("--lp-chat-wallpaper-position", `${chatSetting.focalX * 100}% ${chatSetting.focalY * 100}%`);
-    const conversation = this.currentApp === "messages" ? this.state?.conversations.find((c) => c.id === this.selectedConversationId) : undefined;
-    const chat = conversation?.appearance;
-    this.shell.style.setProperty("--lp-bubble-radius", `${chat?.radius ?? settings.bubbleRadius}px`);
-    this.shell.style.setProperty("--lp-bubble-padding", `${chat?.padding ?? settings.bubblePadding}px`);
-    if (chat?.wallpaper?.source && this.conversationWallpapers[conversation.id])
-      this.shell.style.setProperty("--lp-chat-wallpaper", imageLayer(this.conversationWallpapers[conversation.id], chat.wallpaper, chatWallpaper));
-    const iconPack = persona?.enabled ? persona.iconPack ?? settings.iconPack : settings.iconPack;
-    const pack = ICON_PACKS[iconPack];
-    this.shell.dataset.iconPack = iconPack;
-    this.shell.style.setProperty("--lp-icon-bg", iconPack === "custom" ? persona?.enabled && persona.iconPack ? persona.iconBackground ?? settings.iconBackground : settings.iconBackground : pack.background);
-    this.shell.style.setProperty("--lp-icon-fg", iconPack === "custom" ? persona?.enabled && persona.iconPack ? persona.iconForeground ?? settings.iconForeground : settings.iconForeground : pack.glyph);
-    this.shell.style.setProperty("--pocket-ui-scale", String(settings.independentUiScale ? calculatePhoneSurface(settings.handsetScale).fullscreen ? settings.mobileUiScale : settings.desktopUiScale : settings.uiScale));
+    this.shell.dataset.iconPack = appearance.iconPack;
+    const style = this.shell.style;
+    style.setProperty("--lp-accent", colors.accent);
+    style.setProperty("--lp-outgoing", outgoingSurface(colors.accent));
+    style.setProperty("--lp-bezel", colors.bezel);
+    style.setProperty("--lp-bg", colors.background);
+    style.setProperty("--lp-surface", colors.surface);
+    style.setProperty("--lp-text", colors.text);
+    style.setProperty("--lp-wallpaper", home.image);
+    style.setProperty("--lp-home-wallpaper-size", home.size);
+    style.setProperty("--lp-home-wallpaper-position", home.position);
+    style.setProperty("--lp-chat-wallpaper", chat.image);
+    style.setProperty("--lp-chat-wallpaper-size", chat.size);
+    style.setProperty("--lp-chat-wallpaper-position", chat.position);
+    style.setProperty("--lp-bubble-radius", `${appearance.radius}px`);
+    style.setProperty("--lp-bubble-padding", `${appearance.padding}px`);
+    style.setProperty("--lp-icon-bg", appearance.iconBackground);
+    style.setProperty("--lp-icon-fg", appearance.iconForeground);
+    style.setProperty("--pocket-ui-scale", String(appearance.scale));
     this.shell.style.setProperty("--lp-animation-ms", `${settings.reducedMotion ? 0 : settings.animationDurationMs}ms`);
     this.shell.dataset.reducedMotion = String(settings.reducedMotion);
-    const customCss = [settings.customCss, persona?.enabled ? persona.customCss : ""].filter(Boolean).join(`
+    const customCss = [settings.customCss, appearance.personaCss].filter(Boolean).join(`
 `);
     const surfaceSelector = `[data-pocket-surface="${identity.surfaceId}"]`;
     this.customStyle.textContent = customCss ? `@scope (${surfaceSelector}) { ${customCss} }` : "";
@@ -49303,22 +49824,31 @@ class PocketController {
     if (!this.state)
       return {};
     const owner = activityDeviceOwner(this.state, activity, this.currentDeviceOwnerActorId());
-    const persona = owner === pocketPersonaActorId(this.state) && this.activePersona ? this.preferences.personaAppearance[this.activePersona.id] : null;
-    const appearance = persona?.enabled ? persona : this.preferences;
-    const image = personaWallpaperActive(persona, "chat") ? this.resolvedWallpapers.personaChat : this.resolvedWallpapers.deviceChat;
-    const wallpaper = personaWallpaperActive(persona, "chat") ? persona.chatWallpaper : this.preferences.chatWallpaper;
-    const gradient = wallpaperCss(appearance.colors.chatPrimary, appearance.colors.chatSecondary);
-    const background = wallpaper.source && image.url ? `linear-gradient(rgba(7,6,11,${wallpaper.scrim}),rgba(7,6,11,${wallpaper.scrim})),url(${JSON.stringify(image.url)}),${gradient}` : gradient;
+    const { route, presentation } = activity;
+    const appearance = this.appearanceFor(owner, route.app === "messages" ? route.conversationId : undefined);
+    const { colors, iconPack, iconBackground, iconForeground, scale } = appearance;
+    const recipient = presentation?.recipientActorIds?.[0];
+    const note = activity.kind === "note" && route.app === "notes" && owner === pocketPersonaActorId(this.state) ? this.state.notes.find((n) => n.id === route.noteId && n.pinned) : undefined;
+    const lock = presentation && !presentation.call && (presentation.kind === "received" || presentation.kind === "observed");
+    const wall = lock && !appearance.chat.hasImage ? appearance.home : appearance.chat;
     return {
       appearance: this.preferences.inlineAppearance || "cards",
       reducedMotion: this.preferences.reducedMotion || this.preferences.animation === "none",
       clock: activityClock(activity, this.state),
-      accent: appearance.colors.accent,
-      background,
-      backgroundSize: `cover,${wallpaper.fit},cover`,
-      backgroundPosition: `center,${wallpaper.focalX * 100}% ${wallpaper.focalY * 100}%,center`,
-      textColor: appearance.colors.text,
-      surfaceColor: appearance.colors.surface,
+      accent: colors.accent,
+      bezel: colors.bezel,
+      baseColor: colors.background,
+      background: wall.image,
+      backgroundSize: wall.size,
+      backgroundPosition: wall.position,
+      bubbleRadius: appearance.radius,
+      bubblePadding: appearance.padding,
+      uiScale: scale,
+      ...iconPack === "classic" ? {} : { iconBackground, iconForeground },
+      note,
+      recipientAvatarUrl: recipient ? resolvePocketActor(this.state, recipient)?.avatarUrl : undefined,
+      textColor: colors.text,
+      surfaceColor: colors.surface,
       theme: appearance.theme,
       renderInlineVoice: (message) => this.renderVoiceFor(this.inlineVoicePlayer, message, "inline", true),
       avatarUrl: activity.presentation?.senderActorId ? resolvePocketActor(this.state, activity.presentation.senderActorId)?.avatarUrl : undefined,
@@ -49378,6 +49908,13 @@ class PocketController {
     return true;
   }
   back() {
+    if (this.currentApp === "weather" && this.screen.querySelector(".lp-weather-editor")) {
+      this.render(false);
+      this.screen.querySelector(".lp-nav-action:last-child")?.focus({ preventScroll: true });
+      return;
+    }
+    if (this.currentApp === "appstore" && backAppStore(this.screen.querySelector(".lumiphone-app-view")))
+      return;
     if (this.currentApp === "dating" && !this.selectedConversationId && backDating(this.datingUI)) {
       this.render(false);
       return;
@@ -49403,7 +49940,10 @@ class PocketController {
       normalized = { app: "dating", conversationId: normalized.conversationId };
     if (this.state && LAUNCHER_APPS.some((entry) => entry.app === normalized.app) && !pocketAppInstalled(normalizeLauncherLayout(this.state.launcherLayouts?.[this.currentDeviceOwnerActorId()]), normalized.app)) {
       const key = this.deviceIdentity().key, ui = this.storeSessions.get(key) || {};
-      ui.focusApp = normalized.app;
+      ui.listing = normalized.app;
+      ui.listingTop = 0;
+      ui.returnFocus = undefined;
+      ui.focusApp = ui.listing;
       ui.query = "";
       ui.filter = "all";
       this.storeSessions.set(key, ui);
@@ -49418,6 +49958,8 @@ class PocketController {
     }
     if (!this.expanded)
       this.open();
+    if (this.currentApp !== route.app)
+      this.alert.hidden = true;
     if (this.currentApp === "settings" && route.app !== "settings")
       this.settingsDraft = null;
     if (this.currentApp === "calendar" && route.app !== "calendar") {
@@ -49679,6 +50221,9 @@ class PocketController {
     const oldMessageComposerHeight = oldThread?.parentElement?.querySelector("[data-pocket-composer]")?.style.height;
     const oldThreadNearBottom = oldThread ? oldThread.scrollHeight - oldThread.clientHeight - oldThread.scrollTop < 72 : false;
     const focusedAppearance = this.screen.contains(document.activeElement) ? document.activeElement?.dataset.appearanceFocus : undefined;
+    const oldField = focusedAppearance && (document.activeElement instanceof HTMLTextAreaElement || document.activeElement instanceof HTMLInputElement) ? document.activeElement : null;
+    const fieldRange = oldField && oldField.selectionStart !== null ? [oldField.selectionStart, oldField.selectionEnd, oldField.scrollTop] : null;
+    const journalScroll = oldView?.querySelector(".lp-note-editor")?.scrollTop;
     const focusedDockSide = document.activeElement?.getAttribute("aria-label") === "Desktop phone side";
     const focusedTrackerContext = this.screen.contains(document.activeElement) ? document.activeElement?.dataset.trackerContextControl : undefined;
     const focusedContact = this.currentApp === "contacts" && this.screen.contains(document.activeElement) ? document.activeElement?.dataset.contactFocus : "";
@@ -49724,8 +50269,19 @@ class PocketController {
       view.addEventListener("animationend", () => view.removeAttribute("data-animate"), { once: true });
     }
     this.screen.replaceChildren(view);
-    if (!transition && focusedAppearance)
-      view.querySelector(`[data-appearance-focus="${focusedAppearance}"]`)?.focus({ preventScroll: true });
+    if (!transition && focusedAppearance) {
+      const target = [...view.querySelectorAll("[data-appearance-focus]")].find((node) => node.dataset.appearanceFocus === focusedAppearance);
+      target?.focus({ preventScroll: true });
+      if (fieldRange && (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement)) {
+        target.setSelectionRange(fieldRange[0], fieldRange[1]);
+        target.scrollTop = fieldRange[2];
+      }
+    }
+    if (!transition && journalScroll) {
+      const editor = view.querySelector(".lp-note-editor");
+      if (editor)
+        editor.scrollTop = journalScroll;
+    }
     const replacementThread = view.querySelector("[data-pocket-thread]");
     if (view.matches(".lp-thread"))
       view.scrollTop = 0;
@@ -49808,21 +50364,32 @@ class PocketController {
     node.appendChild(inner);
     return node;
   }
-  page(title, subtitle = "", action) {
+  page(title, subtitle = "", action, style) {
     const page = el("div", "lp-page");
     const nav = el("header", "lp-nav");
     const back = button("‹ Back", "lp-nav-action");
     back.addEventListener("click", () => this.back());
-    const heading = el("div", "lp-nav-title", title);
+    const heading = style ? el("h1", "lp-nav-title") : el("div", "lp-nav-title", title);
+    if (style) {
+      page.classList.add("lp-suite", `lp-suite-${style}`);
+      iconControl(back, "back");
+      heading.append(el("span", "lp-suite-name", title));
+      heading.title = subtitle ? `${title} · ${subtitle}` : title;
+    }
     if (subtitle)
       heading.appendChild(el("span", "lp-nav-subtitle", subtitle));
-    const right = button(action?.label || "", "lp-nav-action");
-    right.disabled = !action || action.enabled === false;
-    if (action?.ariaLabel)
-      right.setAttribute("aria-label", action.ariaLabel);
-    if (action)
-      right.addEventListener("click", action.callback);
-    nav.append(back, heading, right);
+    nav.append(back, heading);
+    if (action || !style) {
+      const right = button(action?.label || "", "lp-nav-action");
+      right.disabled = !action || action.enabled === false;
+      if (action?.ariaLabel)
+        right.setAttribute("aria-label", action.ariaLabel);
+      if (action)
+        right.addEventListener("click", action.callback);
+      if (style)
+        styleSuiteAction(right);
+      nav.append(right);
+    }
     const content = el("div", "lp-content");
     page.append(nav, content);
     return { page, content };
@@ -50042,6 +50609,7 @@ class PocketController {
       ui,
       page: () => this.page("App Store", "Pocket apps"),
       open: (app) => this.openApp(app),
+      back: () => this.back(),
       onCleanup: (cleanup) => this.viewCleanups.push(cleanup),
       install: (app, installed, focusKey) => {
         ui.pending = true;
@@ -50080,9 +50648,12 @@ class PocketController {
     if (!state.setup.initialized && !state.setup.dismissed && owner === pocketPersonaActorId(state)) {
       const prompt = el("section", "lp-home-setup");
       prompt.setAttribute("aria-label", "Set up Pocket");
-      prompt.append(el("strong", "", "Make this phone yours"), el("p", "", "Ready when you are. Connect a model and choose how Pocket joins your story."));
-      const actions = el("div", "lp-row");
-      const run = button("Run setup", "lp-button");
+      const icon = el("span", "lp-setup-icon");
+      icon.innerHTML = PHONE_ICON;
+      icon.setAttribute("aria-hidden", "true");
+      prompt.append(icon, el("strong", "", "Make Pocket yours"), el("p", "", "Choose a model and a phone owner for this chat."));
+      const actions = el("div", "lp-setup-actions");
+      const run = button("Run setup", "lp-button lp-setup-start");
       run.addEventListener("click", () => this.showFirstChatSetup(true));
       const skip = button("Skip", "lp-button lp-button-quiet");
       skip.addEventListener("click", () => {
@@ -50401,8 +50972,23 @@ class PocketController {
   renderMessages(dating = false) {
     this.viewCleanups.push(() => this.voicePlayer.stop());
     const owner = this.currentDeviceOwnerActorId() || pocketPersonaActorId(this.state);
+    const key = this.deviceIdentity().key;
+    let inbox = this.inboxSessions.get(key);
+    if (!inbox) {
+      inbox = { query: "", filter: "All", scrollTop: 0 };
+      this.inboxSessions.set(key, inbox);
+    }
+    const editable = !dating && owner === pocketPersonaActorId(this.state);
+    const pins = editable ? this.state.conversations.filter((c) => !c.archived && c.pinnedByActorId === owner).map((c) => c.id) : [];
+    const conversation = editable && this.state.conversations.find((c) => c.id === this.selectedConversationId);
+    const hearts = new Set(conversation ? conversation.messages.filter((message) => message.lovedByActorId === owner).map((message) => message.id) : []);
     return renderMessagesView({
       dating,
+      inbox,
+      pinnedIds: pins,
+      lovedIds: hearts,
+      togglePin: editable ? (conversationId, replaceId) => this.send("lumiphone:message_mark", { mark: "pin", conversationId, replaceId, enabled: !pins.includes(conversationId) }) : undefined,
+      toggleLove: editable ? (conversationId, messageId) => this.send("lumiphone:message_mark", { mark: "love", conversationId, messageId, enabled: !hearts.has(messageId) }) : undefined,
       state: datingDisplayState(this.state, dating ? this.selectedConversationId : undefined),
       selectedConversationId: this.selectedConversationId,
       renderVoiceMessage: (message) => this.renderVoiceFor(this.voicePlayer, message, "dm", false),
@@ -51008,7 +51594,7 @@ ${body}`;
         this.groupDrafts.set(`${this.state.chatId}:${this.state.characterId}:new`, { title, participants: participants.map((id) => actors.find((actor) => actor.contact?.id === id)?.actorId || id) });
         this.openPocket({ app: "messages", view: "group-editor" });
       },
-      page: (title, subtitle, action) => this.page(title, subtitle, action),
+      page: (title, subtitle, action) => this.page(title, subtitle, action, this.selectedContactView === "list" ? "main" : "detail"),
       empty: (title, copy) => this.empty("contacts", title, copy),
       operations: this.operations,
       npcDraft: this.npcDraft,
@@ -51115,69 +51701,43 @@ ${body}`;
       this.gallery = { data: [], total: 0 };
     this.galleryScope = scope;
     this.galleryLoading = true;
+    this.galleryError = "";
     this.galleryRequestId = requestId("gallery-list");
     this.send("lumiphone:gallery_list", { scope, offset, requestId: this.galleryRequestId });
     if (this.currentApp === "gallery")
       this.render(false);
   }
   renderGallery() {
-    const { page, content } = this.page("Gallery", `${this.gallery.total} assets`, { label: "Refresh", callback: () => this.requestGallery(this.galleryScope, this.gallery.offset || 0) });
-    const chips = el("div", "lp-chipbar");
-    for (const [scope, label] of [["chat", "This chat"], ["character", "Character"], ["phone", "Pocket"], ["all", "All"]]) {
-      const chip = button(label, "lp-chip");
-      chip.setAttribute("aria-pressed", String(this.galleryScope === scope));
-      chip.addEventListener("click", () => this.requestGallery(scope));
-      chips.appendChild(chip);
-    }
-    content.appendChild(chips);
+    const count = this.gallery.total;
+    const { page, content } = this.page("Gallery", this.caps?.images && count ? `${count} ${count === 1 ? "photo" : "photos"}` : "", {
+      label: "Refresh",
+      enabled: !this.galleryLoading,
+      callback: () => this.requestGallery(this.galleryScope, this.gallery.offset || 0)
+    }, "main");
     if (!this.caps?.images) {
       content.appendChild(this.empty("gallery", "Gallery access is off", "Grant Images permission from Settings to browse Lumiverse assets."));
       return page;
     }
-    const grid = el("div", "lp-gallery-grid");
-    for (const item of this.gallery.data) {
-      const tile = el("button", "lp-gallery-item");
-      tile.type = "button";
-      tile.setAttribute("aria-label", `Open photo: ${item.filename || "Gallery image"}`);
-      tile.dataset.selected = String(item.id === this.selectedGalleryImageId);
-      if (item.id === this.selectedGalleryImageId)
-        tile.setAttribute("aria-current", "true");
-      const image = el("img");
-      image.loading = "lazy";
-      image.src = item.thumbnailUrl || item.url;
-      image.alt = item.filename || "Gallery image";
-      image.addEventListener("error", () => {
-        tile.dataset.missing = "true";
-        image.replaceWith(el("span", "lp-gallery-missing", "Image unavailable"));
-      }, { once: true });
-      tile.append(image, el("span", "lp-gallery-meta", item.filename || formatDate(item.createdAt * 1000)));
-      tile.addEventListener("click", () => this.inspectImage(item));
-      grid.appendChild(tile);
-    }
-    content.appendChild(grid);
-    const offset = this.gallery.offset || 0, limit = this.gallery.limit || GALLERY_PAGE_SIZE;
-    const pagination = el("nav", "lp-gallery-pagination lp-actions");
-    pagination.setAttribute("aria-label", "Gallery pages");
-    const previous = button("Previous", "lp-button lp-button-quiet"), next = button("Next", "lp-button lp-button-quiet");
-    previous.disabled = this.galleryLoading || offset === 0;
-    next.disabled = this.galleryLoading || offset + limit >= this.gallery.total;
-    previous.addEventListener("click", () => this.requestGallery(this.galleryScope, Math.max(0, offset - limit)));
-    next.addEventListener("click", () => this.requestGallery(this.galleryScope, offset + limit));
-    const range = el("span", "lp-copy", this.galleryLoading ? "Loading images…" : this.gallery.total ? `${offset + 1}–${offset + this.gallery.data.length} of ${this.gallery.total}` : "0 images");
-    range.setAttribute("role", "status");
-    pagination.append(previous, range, next);
-    content.insertBefore(pagination, grid);
-    if (!this.gallery.data.length && !this.galleryLoading)
-      content.appendChild(this.empty("gallery", "Nothing here yet", "Take a photo with Camera or switch the gallery filter."));
+    galleryLibrary(page, content, {
+      gallery: this.gallery,
+      scope: this.galleryScope,
+      loading: this.galleryLoading,
+      error: this.galleryError,
+      selected: this.selectedGalleryImageId,
+      request: (scope, offset) => this.requestGallery(scope, offset),
+      open: (item) => this.inspectImage(item),
+      empty: () => this.empty("gallery", "Nothing here yet", "Take a photo with Camera or switch the gallery filter.")
+    });
     return page;
   }
   inspectImage(item) {
     const modal = this.ctx.ui.showModal({ title: item.filename || "Pocket photo", width: 760, maxHeight: 820 });
-    modal.root.classList.add("lp-media-viewer");
-    const image = el("img");
-    image.src = item.fullUrl || item.url;
+    modal.root.classList.add("lp-media-viewer", "lp-gallery-viewer");
+    this.applyShareAppearance(modal.root);
+    const image = el("img", "lp-gallery-photo");
     image.alt = item.filename || "Pocket photo";
-    image.style.cssText = "display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:12px;background:#080808";
+    image.addEventListener("error", () => image.replaceWith(el("p", "lp-gallery-info", "Photo unavailable. Try refreshing Gallery.")), { once: true });
+    image.src = item.fullUrl || item.url;
     const actions = el("div", "lp-gallery-actions"), feedback = el("p", "lp-wallpaper-result");
     feedback.setAttribute("role", "status");
     if (this.pendingDatingPhoto && this.state && this.currentDeviceOwnerActorId() === this.state.pocketPersonaActorId) {
@@ -51283,6 +51843,8 @@ ${body}`;
       use.onclick = () => this.runGalleryAction(use, "Saving…", "lumiphone:gallery_set_wallpaper", { imageId: item.id, ...selection }, { feedback, complete: () => finish(selection) });
       actions.append(use);
     }
+    for (const contextual of actions.children)
+      contextual.classList.add("lp-gallery-destination");
     const open = button("Open image", "lp-button");
     open.onclick = () => window.open(item.fullUrl || item.url, "_blank", "noopener,noreferrer");
     const attach = button("Add to current RP chat", "lp-button");
@@ -51317,7 +51879,7 @@ ${body}`;
     };
     actions.append(useAs, attach, open);
     if (item.canDelete) {
-      const remove = button("Delete photo", "lp-button lp-button-quiet");
+      const remove = button("Delete photo", "lp-button lp-button-danger");
       remove.onclick = () => {
         const confirmation = el("div", "lp-camera-sheet-fields");
         confirmation.append(el("p", "lp-copy", "Permanently delete this Pocket photo? Chats, avatars and wallpapers using it may lose their image."));
@@ -51333,7 +51895,13 @@ ${body}`;
       };
       actions.append(remove);
     }
-    modal.root.append(image, actions, feedback);
+    const viewer = el("div", "lp-gallery-lightbox");
+    viewer.append(image);
+    const info = galleryPhotoInfo(item);
+    if (info)
+      viewer.append(el("p", "lp-gallery-info", info));
+    viewer.append(actions, feedback);
+    modal.root.append(viewer);
   }
   runGalleryAction(buttonNode, progress, type, payload, options = {}) {
     const idle = buttonNode.textContent || "Action";
@@ -51413,37 +51981,41 @@ ${body}`;
     modal.root.appendChild(content);
     input.focus();
   }
+  fillImageConnections(select, selected) {
+    const fallback = select.options[0];
+    select.replaceChildren(fallback, ...this.imageConnections.map((entry) => new Option(entry.name, entry.id)));
+    if (selected && !this.imageConnections.some((entry) => entry.id === selected))
+      select.append(new Option("Saved connection", selected));
+    select.value = selected;
+  }
   renderCamera() {
-    const page = el("div", "lp-camera lp-npc-camera");
-    page.dataset.captureState = this.cameraBusy ? "generating" : this.cameraReady ? "review" : "compose";
     const contact = this.state.contacts.find((entry) => entry.id === this.cameraContactId);
     const subject = contact || (this.cameraContactId === "__draft__" ? this.cameraNpcDraft : null);
-    const nav = el("header", "lp-nav");
-    const back = button("‹ Back", "lp-nav-action");
-    back.addEventListener("click", () => this.back());
     const studioConnected = this.swarmProfile?.source === "swarm_studio" && this.swarmProfile.status === "connected";
     const profileLabel = studioConnected ? "Swarm Studio profile" : "Lumiverse image settings";
-    const title = el("div", "lp-nav-title", this.cameraContactId ? "Quick Generate" : "Camera");
-    title.appendChild(el("span", "lp-nav-subtitle", subject ? `${subject.name} · Contact photo` : profileLabel));
-    const gallery = button("Gallery", "lp-nav-action");
-    gallery.addEventListener("click", () => this.openApp("gallery"));
-    nav.append(back, title, gallery);
-    const controls = el("form", "lp-content lp-camera-body");
-    const mode = el("div", "lp-camera-mode", "ϟ AUTO");
-    mode.append(el("span", "", "POCKET"), el("span", "", this.cameraContactId ? "PORTRAIT" : "PHOTO"));
-    const viewfinder = el("div", "lp-npc-viewfinder lp-photo-viewfinder");
+    const { page, content } = this.page(this.cameraContactId ? "Quick Generate" : "Camera", subject ? `${subject.name} · Contact photo` : profileLabel, undefined, this.cameraContactId ? "detail" : "main");
+    page.classList.add("lp-camera");
+    page.dataset.captureState = this.cameraBusy ? "generating" : this.cameraReady ? "review" : "compose";
+    const controls = el("form", "lp-camera-body");
+    const mode = el("div", "lp-camera-mode", this.cameraContactId ? "Portrait" : "Photo");
+    const ratio = el("span", "lp-camera-ratio", this.cameraOptions.aspect || "Auto");
+    mode.append(ratio);
+    page.querySelector(".lp-nav").append(mode);
+    const viewfinder = el("div", "lp-photo-viewfinder");
     if (this.cameraPreview) {
       const image = el("img");
       image.src = this.cameraPreview;
       image.alt = "Camera preview";
+      image.onerror = () => {
+        image.replaceWith(el("span", "lp-camera-subject", "Preview unavailable"));
+        const accept = page.querySelector(".lp-camera-accept");
+        if (accept)
+          accept.disabled = true;
+      };
       viewfinder.appendChild(image);
     } else {
       const placeholder = el("div", "lp-camera-subject");
-      const focus = el("div", "lp-focus-frame");
-      focus.append(el("div", "lp-npc-camera-mark", "+"));
-      const copy = el("div", "lp-npc-camera-copy");
-      copy.append(el("strong", "", subject ? `Frame ${subject.name}` : "Frame a moment"), el("p", "", "Describe the photo, then tap the shutter."));
-      placeholder.append(focus, copy);
+      placeholder.append(pocketIcon("focus"), el("strong", "", subject ? `Frame ${subject.name}` : "Frame a moment"), el("span", "", "Describe the photo, then tap the shutter."));
       viewfinder.appendChild(placeholder);
     }
     const prompt = el("textarea", "lp-textarea");
@@ -51457,7 +52029,6 @@ ${body}`;
     const floating = fieldBlock("Photo description", prompt);
     floating.classList.add("lp-camera-floating-brief");
     floating.hidden = this.cameraReady && !this.cameraBusy;
-    viewfinder.append(floating);
     const footer = el("div", "lp-camera-bottom-strip");
     const optionRow = el("div", "lp-camera-option-basics");
     const enhanceLabel = el("label", "lp-camera-enhance");
@@ -51470,7 +52041,8 @@ ${body}`;
     enhanceLabel.append(enhance, el("span", "lp-copy", "Enhance scene description"));
     const source = el("div", "lp-camera-profile-status");
     source.append(el("strong", "", this.swarmProfile?.source === "swarm_studio" ? `Swarm Studio · ${this.swarmProfile.status}` : "Lumiverse image settings"));
-    source.append(el("small", "", subject ? `Portrait subject: ${subject.name}. ${studioConnected ? `Studio's generation recipe is used, but the active RP character identity is excluded; portrait identity stays ${subject.name}.` : "Uses the portrait description below."}` : studioConnected ? "Uses the active Swarm Studio generation profile." : "Uses your active image profile."));
+    const inherited = this.state.characterName ? `Image settings inherited from ${this.state.characterName}’s Studio profile.` : "Uses the active Studio profile.";
+    source.append(el("small", "", subject ? `Portrait subject: ${subject.name}. ${studioConnected ? `${inherited} Character identity is excluded.` : "Uses your portrait description."}` : studioConnected ? "Uses the active Swarm Studio generation profile." : "Uses your active image profile."));
     optionRow.append(enhanceLabel, source);
     const makeChoice = (label, values, value, update) => {
       const select = el("select", "lp-select");
@@ -51488,10 +52060,13 @@ ${body}`;
     });
     const aspect = makeChoice("Framing", [["", "Profile default"], ["1:1", "Square · avatar"], ["3:4", "Portrait"], ["4:3", "Landscape"], ["9:16", "Tall"], ["16:9", "Wide"]], this.cameraOptions.aspect, (value) => {
       this.cameraOptions.aspect = value;
+      ratio.textContent = value || "Auto";
     });
-    const connection = makeChoice("Image connection", [["", "Profile default"], ...this.imageConnections.map((entry) => [entry.id, entry.name])], this.cameraOptions.connectionId, (value) => {
+    const connection = makeChoice("Image connection", [["", "Profile default"]], "", (value) => {
       this.cameraOptions.connectionId = value;
     });
+    const connectionSelect = connection.querySelector("select");
+    connectionSelect.dataset.pocketImageConnection = "true";
     const model = el("div", "lp-model-combobox");
     const mountModel = () => {
       modelHandle?.destroy();
@@ -51500,8 +52075,16 @@ ${body}`;
       } });
     };
     let modelHandle;
-    this.viewCleanups.push(() => modelHandle?.destroy());
-    connection.querySelector("select")?.addEventListener("change", () => {
+    let activeSheet;
+    const releaseModel = () => {
+      modelHandle?.destroy();
+      modelHandle = undefined;
+    };
+    this.viewCleanups.push(() => {
+      activeSheet?.dismiss();
+      releaseModel();
+    });
+    connectionSelect.addEventListener("change", () => {
       this.cameraOptions.model = "";
       mountModel();
     });
@@ -51518,23 +52101,25 @@ ${body}`;
     shutter.type = "submit";
     shutter.disabled = !this.cameraBusy && (!this.caps?.imageGen || Boolean(this.cameraContactId && !subject));
     shutter.dataset.busy = String(this.cameraBusy);
-    const album = button("Gallery", "lp-nav-action");
+    const album = button("Gallery", "lp-camera-album");
     album.addEventListener("click", () => this.openApp("gallery"));
-    album.classList.add("lp-camera-album");
     album.setAttribute("aria-label", "Open photo gallery");
+    iconControl(album, "photo");
     if (this.cameraPreview) {
       const thumb = el("img");
       thumb.src = this.cameraPreview;
       thumb.alt = "";
-      album.replaceChildren(thumb);
-    } else
-      album.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 5"/></svg>';
-    shutterAction.append(el("span", "lp-camera-shutter-label", this.cameraBusy ? "Tap to stop" : this.cameraReady ? "Retake" : "Capture"));
-    shutterRow.append(album, shutter, shutterAction);
+      thumb.onerror = () => thumb.remove();
+      album.append(thumb);
+    }
+    shutterAction.append(shutter, el("span", "lp-camera-shutter-label", this.cameraBusy ? "Tap to stop" : this.cameraReady ? "Retake" : "Capture"));
     const progress = el("div", "lp-camera-progress", this.cameraProgress || (!this.caps?.imageGen ? "Grant Image Generation permission in Settings" : ""));
     progress.setAttribute("role", "status");
     progress.setAttribute("aria-live", "polite");
-    const optionsDrawer = button("Camera options", "lp-camera-options-chip");
+    const optionsDrawer = button("Camera options", "lp-camera-tune");
+    optionsDrawer.setAttribute("aria-haspopup", "dialog");
+    iconControl(optionsDrawer, "tune");
+    shutterRow.append(album, shutterAction, optionsDrawer);
     const optionFields = el("div", "lp-camera-sheet-fields");
     const modelRow = el("div", "lp-field");
     modelRow.append(el("div", "lp-label", "Checkpoint override"), model);
@@ -51543,10 +52128,21 @@ ${body}`;
     advanced.classList.add("lp-camera-advanced");
     optionFields.append(purpose, aspect, optionRow, advanced);
     optionsDrawer.addEventListener("click", () => {
-      showPocketSheet(optionsDrawer, "Camera options", optionFields);
-      mountModel();
+      this.fillImageConnections(connectionSelect, this.cameraOptions.connectionId);
+      const sheet = showPocketSheet(optionsDrawer, "Camera options", optionFields, {
+        className: "lp-camera-options",
+        onDismiss: () => {
+          if (activeSheet === sheet) {
+            activeSheet = undefined;
+            releaseModel();
+          }
+        }
+      });
+      activeSheet = sheet;
+      if (sheet)
+        mountModel();
     });
-    footer.append(el("p", "lp-camera-caption", this.cameraContactId ? "PORTRAIT" : "PHOTO"), shutterRow, progress, optionsDrawer);
+    footer.append(progress, shutterRow);
     if (this.cameraContactId && this.cameraReady && !this.cameraBusy) {
       const use = button("Use photo", "lp-button lp-camera-accept");
       use.disabled = !subject || this.cameraContactId === "__draft__" && this.npcDraft !== this.cameraNpcDraft;
@@ -51595,9 +52191,11 @@ ${body}`;
       const frame = button("Avatar framing", "lp-camera-options-chip");
       const frameFields = el("div", "lp-camera-sheet-fields");
       frameFields.append(crop, framing);
-      frame.addEventListener("click", () => showPocketSheet(frame, "Avatar framing", frameFields));
+      frame.addEventListener("click", () => {
+        activeSheet = showPocketSheet(frame, "Avatar framing", frameFields, { className: "lp-camera-options" });
+      });
       const review = el("div", "lp-camera-review-actions");
-      review.append(el("span", "lp-copy", "Ready for " + (subject?.name || "this contact")), frame, use);
+      review.append(frame, use);
       footer.append(review);
     }
     if (subject && !this.cameraReady && !(("avatarUrl" in subject) && subject.avatarUrl)) {
@@ -51609,7 +52207,7 @@ ${body}`;
         this.cameraRequestId = "";
         this.back();
       };
-      footer.prepend(skip);
+      footer.append(skip);
     }
     if (this.cameraVariants.length) {
       const variants = el("div", "lp-portrait-variants");
@@ -51634,7 +52232,7 @@ ${body}`;
       }
       footer.prepend(variants);
     }
-    controls.append(mode, viewfinder, footer);
+    controls.append(viewfinder, floating, footer);
     shutter.setAttribute("aria-label", this.cameraBusy ? "Stop generating photo" : this.cameraReady ? "Retake photo" : "Take photo");
     controls.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -51665,69 +52263,43 @@ ${body}`;
       this.send("lumiphone:camera_generate", { requestId: this.cameraRequestId, scene, enhance: enhance.checked, ...this.cameraOptions, contactId: this.cameraContactId && this.cameraContactId !== "__draft__" ? this.cameraContactId : undefined, subject: this.cameraNpcDraft?.phoneProfile?.appearance || this.cameraNpcDraft?.identityBrief });
       this.render();
     });
-    page.append(nav, controls);
+    content.replaceWith(controls);
     return page;
   }
   renderNotes() {
-    const state = this.state;
-    const selected = state.notes.find((item) => item.id === this.selectedNoteId);
-    if (this.selectedNoteId === "__new__" || selected)
-      return this.renderNoteEditor(selected || null);
-    const { page, content } = this.page("Notes", `${state.notes.length} journal entries`, { label: "New", callback: () => this.openPocket({ app: "notes", noteId: "__new__" }) });
-    const sorted = [...state.notes].sort((a, b) => Number(b.pinned) - Number(a.pinned) || Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
-    for (const note of sorted) {
-      const card = button("", "lp-card lp-note-card");
-      card.dataset.clickable = "true";
-      card.dataset.pinned = String(note.pinned);
-      const head = el("div", "lp-row-between");
-      head.append(el("h3", "lp-title", note.title), el("span", "lp-copy", formatDate(note.updatedAt)));
-      const preview = el("p", "lp-copy lp-note-preview", note.body || "Empty note");
-      card.append(head, preview);
-      card.appendChild(el("span", "lp-eyebrow", [note.pinned ? "◆ Pinned" : "", note.author, note.mood].filter(Boolean).join(" · ")));
-      card.addEventListener("click", () => this.openPocket({ app: "notes", noteId: note.id }));
-      content.appendChild(card);
+    const key = this.deviceIdentity().key, noteId = this.selectedNoteId;
+    let ui = this.journalSessions.get(key);
+    if (!ui) {
+      ui = { drafts: new Map, query: "", filter: "All", scrollTop: 0 };
+      this.journalSessions.set(key, ui);
     }
-    if (!state.notes.length)
-      content.appendChild(this.empty("notes", "The journal is blank", "You or the character can write the first entry."));
-    return page;
-  }
-  renderNoteEditor(note) {
-    const { page, content } = this.page(note ? "Edit Note" : "New Note", note?.mood || "Character journal", { label: "Save", callback: () => save() });
-    const title = el("input", "lp-input");
-    title.placeholder = "Title";
-    title.value = note?.title || "";
-    const mood = el("input", "lp-input");
-    mood.placeholder = "Mood or tag";
-    mood.value = note?.mood || "";
-    const body = el("textarea", "lp-textarea");
-    content.classList.add("lp-note-editor");
-    title.classList.add("lp-note-title");
-    body.classList.add("lp-note-body");
-    title.setAttribute("aria-label", "Title");
-    mood.setAttribute("aria-label", "Mood or tag");
-    body.setAttribute("aria-label", "Journal entry");
-    body.placeholder = "Write a memory, thought, or journal entry…";
-    body.value = note?.body || "";
-    const pinRow = el("label", "lp-row-between lp-card");
-    pinRow.append(el("span", "lp-title", "Pin for model memory"));
-    const pinned = el("input");
-    pinned.type = "checkbox";
-    pinned.checked = note?.pinned || false;
-    pinRow.appendChild(pinned);
-    const save = () => {
-      this.send("lumiphone:action", { action: "note", payload: { id: note?.id, title: inputValue(title), body: body.value, mood: inputValue(mood), pinned: pinned.checked } });
-      this.back();
+    const submit = (draft) => {
+      const active = this.activeContext();
+      if (!this.state || this.state.chatId !== active.chatId || this.state.characterId !== active.characterId || key !== this.deviceIdentity().key || ui.pending)
+        return;
+      const id = requestId("note");
+      ui.pending = noteId;
+      ui.error = "";
+      this.noteRequests.set(id, { key, noteId, deleting: !draft });
+      this.render(false);
+      if (draft)
+        this.send("lumiphone:action", { requestId: id, action: "note", payload: { ...draft, id: noteId === "__new__" ? undefined : noteId } });
+      else
+        this.send("lumiphone:delete", { requestId: id, kind: "note", id: noteId });
     };
-    content.append(title, mood, body, pinRow);
-    if (note) {
-      const remove = button("Delete note", "lp-button lp-button-danger");
-      remove.addEventListener("click", () => {
-        this.send("lumiphone:delete", { kind: "note", id: note.id });
-        this.back();
-      });
-      content.appendChild(remove);
-    }
-    return page;
+    return renderNotes({
+      ui,
+      notes: this.state.notes,
+      selected: noteId,
+      open: (id) => {
+        ui.error = "";
+        this.openPocket({ app: "notes", noteId: id });
+      },
+      back: () => this.back(),
+      save: submit,
+      remove: () => submit(),
+      onCleanup: (cleanup) => this.viewCleanups.push(cleanup)
+    });
   }
   appReviewControl(task, label, type) {
     return renderAppReviewControl({
@@ -51743,7 +52315,7 @@ ${body}`;
   }
   renderWeather(editing = false) {
     const weather = this.state.weather;
-    const { page, content } = this.page("Weather", weather.location, { label: editing ? "Save" : "Edit", callback: () => {
+    const { page, content } = this.page("Weather", "", { label: editing ? "Save" : "Edit", callback: () => {
       if (editing)
         save();
       else {
@@ -51751,17 +52323,28 @@ ${body}`;
         editor.classList.add("lumiphone-app-view");
         editor.dataset.pocketApp = "weather";
         page.replaceWith(editor);
+        editor.querySelector("input")?.focus({ preventScroll: true });
       }
-    } });
-    const hero = el("div", "lp-weather-hero");
-    const top = el("div", "lp-weather-hero-top");
-    top.append(el("div", "lp-weather-condition", weather.condition), el("div", "lp-copy", weather.location));
-    const temp = el("div", "lp-weather-temp", `${weather.temperature}°${weather.unit}`);
-    const bottom = el("div", "lp-weather-hero-bottom");
-    bottom.append(el("span", "lp-weather-stat", `↑ ${weather.high}°`), el("span", "lp-weather-stat", `↓ ${weather.low}°`), el("span", "lp-weather-updated", weather.updatedAt ? `Updated ${formatTime(weather.updatedAt)}` : ""));
-    hero.append(top, weatherGlyph(weather.condition), temp, bottom);
-    hero.dataset.condition = weatherConditionKind(weather.condition);
-    const fields = el("div", "lp-fields");
+    } }, editing ? "detail" : "main");
+    if (!editing) {
+      const hero = el("div", "lp-weather-hero lp-weather-sky");
+      hero.dataset.condition = weatherConditionKind(weather.condition);
+      const temp = el("div", "lp-weather-temp", `${weather.temperature}°`);
+      temp.append(el("small", "", weather.unit));
+      const digits = String(weather.temperature).length;
+      if (digits > 3)
+        temp.style.fontSize = `min(72px,${100 / (digits + 1)}cqw)`;
+      const range = el("div", "lp-weather-range", `H:${weather.high}°  L:${weather.low}°`);
+      if (weather.updatedAt)
+        range.append(el("span", "", `Updated ${formatTime(weather.updatedAt)}`));
+      hero.append(el("div", "lp-weather-place", weather.location), temp, weatherGlyph(weather.condition), el("div", "lp-weather-condition", weather.condition), range);
+      content.append(hero);
+      if (weather.details)
+        content.append(el("p", "lp-weather-note", weather.details));
+      content.append(weatherOutlook(weather, this.state.roleplayNow, this.state.roleplayTimezoneOffsetMinutes), this.appReviewControl("weather-week", weather.outlook ? "Refresh story outlook" : "Build story outlook", "lumiphone:weather_week"));
+      return page;
+    }
+    const fields = el("form", "lp-weather-editor");
     const location = this.field("Location", weather.location);
     const condition = this.field("Condition", weather.condition);
     const temperature = this.field("Temperature", String(weather.temperature), "number");
@@ -51776,26 +52359,47 @@ ${body}`;
     unitLabel.appendChild(unit);
     const high = this.field("High", String(weather.high), "number");
     const low = this.field("Low", String(weather.low), "number");
-    fields.append(location.label, condition.label, temperature.label, unitLabel, high.label, low.label);
+    location.input.maxLength = 160;
+    condition.input.maxLength = 120;
+    for (const { input } of [location, condition, temperature, high, low]) {
+      input.required = true;
+      if (input.type === "number")
+        input.step = "any";
+      else
+        input.pattern = ".*\\S.*";
+    }
     const details = el("textarea", "lp-textarea");
-    details.placeholder = "Atmosphere and roleplay weather details…";
+    details.maxLength = 2000;
+    details.placeholder = "Describe the air, light and mood…";
     details.value = weather.details;
-    if (editing)
-      content.append(hero, fields, fieldBlock("Atmosphere", details));
-    else
-      content.append(hero, el("p", "lp-weather-note", weather.details || "Enjoy the day."), weatherOutlook(weather, this.state.roleplayNow, this.state.roleplayTimezoneOffsetMinutes), this.appReviewControl("weather-week", weather.outlook ? "Refresh story outlook" : "Build story outlook", "lumiphone:weather_week"));
+    const atmosphere = el("label", "lp-label", "Atmosphere");
+    atmosphere.append(details);
+    const readings = el("div", "lp-weather-readings");
+    readings.append(temperature.label, unitLabel, high.label, low.label);
+    fields.append(location.label, condition.label, readings, atmosphere);
+    if (weather.outlook)
+      fields.append(el("p", "lp-weather-note", "Saving resets the 7-day forecast."));
+    content.append(fields);
     const save = () => {
+      low.input.setCustomValidity(low.input.valueAsNumber > high.input.valueAsNumber ? "Low must not exceed high." : "");
+      details.setCustomValidity(weather.details && !details.value.trim() ? "Enter a description to replace the current atmosphere." : "");
+      if (!fields.reportValidity())
+        return;
       this.send("lumiphone:action", { action: "weather", payload: {
         location: inputValue(location.input),
         condition: inputValue(condition.input),
-        temperature: Number(temperature.input.value),
+        temperature: temperature.input.valueAsNumber,
         unit: unit.value,
-        high: Number(high.input.value),
-        low: Number(low.input.value),
+        high: high.input.valueAsNumber,
+        low: low.input.valueAsNumber,
         details: details.value
       } });
       this.render();
     };
+    fields.addEventListener("submit", (event) => {
+      event.preventDefault();
+      save();
+    });
     return page;
   }
   renderCalendar() {
@@ -51803,60 +52407,29 @@ ${body}`;
     const selected = state.events.find((item) => item.id === this.selectedEventId);
     if (this.selectedEventId === "__new__" || selected)
       return this.renderEventEditor(selected || null);
-    const { page, content } = this.page("Timeline", formatDate(state.roleplayNow, true), { label: "Add", callback: () => this.openPocket({ app: "calendar", eventId: "__new__" }) });
-    const nowCard = el("div", "lp-card");
-    const nowField = el("input", "lp-input");
-    nowField.setAttribute("aria-label", isFreeformChat(state.chatId) ? "Session time" : "Roleplay time");
-    nowField.type = "datetime-local";
-    nowField.value = dateTimeLocal(state.roleplayNow);
-    const setNow = button(isFreeformChat(state.chatId) ? "Set session time" : "Set roleplay now", "lp-button");
-    setNow.addEventListener("click", () => {
-      const parsed = new Date(nowField.value);
-      if (!Number.isNaN(parsed.getTime()))
-        this.send("lumiphone:save_roleplay_time", { roleplayNow: parsed.toISOString(), timezoneOffsetMinutes: new Date().getTimezoneOffset() });
-    });
-    const clockSource = state.roleplayClockSource === "manual" ? "Manual" : state.roleplayClockSource === "narrative" ? "Narrative" : "Legacy / fallback";
-    const clockPrecision = state.roleplayClockPrecision && state.roleplayClockPrecision !== "unknown" ? ` · ${state.roleplayClockPrecision}` : "";
-    const clockLabel = state.roleplayClockLabel ? ` · ${state.roleplayClockLabel}` : "";
-    nowCard.append(el("div", "lp-eyebrow", isFreeformChat(state.chatId) ? "Session clock" : "Roleplay clock"), nowField, el("p", "lp-copy", `${clockSource}${clockPrecision}${clockLabel}`), setNow);
-    content.appendChild(disclosure((isFreeformChat(state.chatId) ? "Session clock " : "Story clock ") + "· " + formatTime(state.roleplayNow), nowCard));
-    const overview = el("div", "lp-timeline-overview");
-    overview.append(el("strong", "", String(state.events.filter((event) => !event.completed).length)), el("span", "lp-copy", "open beats"), el("strong", "", String(state.events.filter((event) => event.completed).length)), el("span", "lp-copy", "resolved"));
-    content.append(overview);
-    if (!isFreeformChat(state.chatId))
+    const add = () => this.openPocket({ app: "calendar", eventId: "__new__" });
+    const { page, content } = this.page("Timeline", "", { label: "Add", callback: add }, "main");
+    const session = isFreeformChat(state.chatId);
+    content.append(timelineClock(state, session, (roleplayNow) => {
+      this.send("lumiphone:save_roleplay_time", { roleplayNow, timezoneOffsetMinutes: new Date().getTimezoneOffset() });
+    }));
+    if (!session)
       content.append(this.appReviewControl("timeline-review", "Review recent story", "lumiphone:timeline_review"));
-    const timeline = el("div", "lp-timeline");
-    const events = [...state.events].sort((a, b) => Number(a.completed) - Number(b.completed) || (a.completed ? Date.parse(b.start) - Date.parse(a.start) : Date.parse(a.start) - Date.parse(b.start)));
-    let section = "";
-    for (const event of events) {
-      const nextSection = event.completed ? "Resolved" : isFreeformChat(state.chatId) ? "In this session" : "In the story";
-      if (section !== nextSection) {
-        section = nextSection;
-        timeline.append(el("h3", "lp-timeline-section", section));
-      }
-      const row = el("div", "lp-event");
-      row.dataset.completed = String(event.completed);
-      const dot = el("span", "lp-event-dot");
-      dot.style.setProperty("--event-color", event.color);
-      const card = button("", "lp-card lp-event-card");
-      card.dataset.clickable = "true";
-      card.append(el("div", "lp-eyebrow", `${event.lane} · ${event.whenText || formatDate(event.start, true)}`), el("h3", "lp-title", event.title));
-      if (event.completed)
-        card.appendChild(el("span", "lp-status-badge", "✓ Completed"));
-      if (event.description)
-        card.appendChild(el("p", "lp-copy", event.description));
-      card.addEventListener("click", () => this.openPocket({ app: "calendar", eventId: event.id }));
-      row.append(dot, card);
-      timeline.appendChild(row);
+    if (state.events.length) {
+      content.append(timelineAgenda(state.events, session, (eventId) => this.openPocket({ app: "calendar", eventId })));
+    } else {
+      const empty = this.empty("calendar", "No timeline events", "Schedule story beats, dates, appointments, or alternate-timeline milestones.");
+      const create = button("Add an event", "lp-timeline-link");
+      create.onclick = add;
+      empty.firstElementChild?.append(create);
+      content.append(empty);
     }
-    content.appendChild(timeline);
-    if (!events.length)
-      content.appendChild(this.empty("calendar", "No timeline events", "Schedule story beats, dates, appointments, or alternate-timeline milestones."));
     return page;
   }
   renderEventEditor(event) {
-    const { page, content } = this.page(event ? "Edit Event" : "New Event", isFreeformChat(this.state?.chatId) ? "Session timeline" : "Roleplay timeline", { label: "Save", callback: () => save() });
+    const { page, content } = this.page(event ? "Edit Event" : "New Event", isFreeformChat(this.state?.chatId) ? "Session timeline" : "Roleplay timeline", { label: "Save", callback: () => save() }, "detail");
     page.dataset.pocketEventEditor = "true";
+    content.classList.add("lp-event-editor");
     const schedulerSeed = !event || this.pendingEventSuggestion?.suggestion.updateEventId === event.id ? this.pendingEventSuggestion : null;
     const suggestion = schedulerSeed?.suggestion || null;
     const title = this.field("Title", suggestion?.title || event?.title || "");
@@ -51870,15 +52443,13 @@ ${body}`;
       whenKind.appendChild(option);
     }
     whenKindLabel.appendChild(whenKind);
-    const whenText = this.field("Timeline label", suggestion?.whenText || event?.whenText || (event ? formatDate(event.start, true) : ""));
+    const whenText = this.field("Timeline label", suggestion?.whenText || (event?.whenText === event?.start ? "" : event?.whenText) || "");
     const start = this.field("Start", suggestion?.start ? dateTimeLocal(suggestion.start) : event ? dateTimeLocal(event.start) : dateTimeLocal(this.state.roleplayNow), "datetime-local");
     const end = this.field("End", suggestion?.end ? dateTimeLocal(suggestion.end) : suggestion?.start ? dateTimeLocal(suggestion.start) : event ? dateTimeLocal(event.end) : dateTimeLocal(this.state.roleplayNow), "datetime-local");
-    const exactTiming = el("div", "lp-settings-section");
-    exactTiming.style.minWidth = "0";
-    exactTiming.style.width = "100%";
+    const exactTiming = el("div", "lp-event-times");
     exactTiming.append(start.label, end.label);
     const syncTimingPrecision = () => {
-      exactTiming.style.display = whenKind.value === "exact" ? "grid" : "none";
+      exactTiming.hidden = whenKind.value !== "exact";
       whenText.input.placeholder = whenKind.value === "approximate" ? "Morning, late afternoon, around noon…" : whenKind.value === "relative" ? "After the press conference, before patrol…" : whenKind.value === "unscheduled" ? "No scheduled time" : "Timeline label";
     };
     whenKind.addEventListener("change", syncTimingPrecision);
@@ -51886,15 +52457,29 @@ ${body}`;
     const description = el("textarea", "lp-textarea");
     description.placeholder = "What happens?";
     description.value = suggestion?.description || event?.description || "";
+    title.input.placeholder = "Event title";
+    title.input.classList.add("lp-event-title");
+    title.input.maxLength = 180;
+    lane.input.maxLength = 80;
+    whenText.input.maxLength = 240;
+    description.maxLength = 8000;
+    const details = el("section", "lp-event-fields");
+    details.append(title.label, lane.label, fieldBlock("Description", description));
+    const timing = el("section", "lp-event-fields");
+    timing.append(whenKindLabel, exactTiming, whenText.label);
     const manualConversation = this.state.conversations.find((c) => c.id === this.manualEventConversationId);
     const manualNames = manualConversation ? [this.state.pocketPersona.displayName, ...conversationActorIds(manualConversation).map((id) => resolvePocketActor(this.state, id)?.name || "")].filter(Boolean) : [];
     const selectedParticipantNames = new Set(suggestion?.participantNames || event?.participantNames || manualNames);
-    const participants = el("section", "lp-card lp-settings-section");
-    participants.appendChild(el("div", "lp-eyebrow", "Participants"));
+    const participants = el("details", "lp-event-people");
+    const people = el("summary");
+    const count = el("span", "lp-event-count", String(selectedParticipantNames.size));
+    people.append(pocketIcon("people"), "Participants", count);
+    participants.append(people);
     const picker = el("div", "lp-contact-checklist lp-participant-picker");
+    const actors = listPocketActors(this.state);
     const candidateNames = [
       this.state.pocketPersona.displayName,
-      ...listPocketActors(this.state).map((actor) => actor.name),
+      ...actors.map((actor) => actor.name),
       ...suggestion?.participantNames || [],
       ...event?.participantNames || []
     ].filter((name, index, all) => Boolean(name) && all.findIndex((other) => normalizeActorName(other) === normalizeActorName(name)) === index);
@@ -51910,8 +52495,9 @@ ${body}`;
         }
         if (input.checked)
           selectedParticipantNames.add(name);
+        count.textContent = String(selectedParticipantNames.size);
       });
-      const known = normalizeActorName(name) === normalizeActorName(this.state.pocketPersona.displayName) || listPocketActors(this.state).some((actor) => normalizeActorName(actor.name) === normalizeActorName(name));
+      const known = normalizeActorName(name) === normalizeActorName(this.state.pocketPersona.displayName) || actors.some((actor) => normalizeActorName(actor.name) === normalizeActorName(name));
       row.append(input, el("span", "lp-grow", name), el("span", "lp-copy", known ? "Known actor" : "Name-only · profile not required"));
       picker.appendChild(row);
     }
@@ -51919,11 +52505,14 @@ ${body}`;
     const completed = el("input");
     completed.type = "checkbox";
     completed.checked = event?.completed || false;
-    const completeRow = el("label", "lp-card lp-row-between");
-    completeRow.append(el("span", "lp-title", "Completed"), completed);
-    content.append(title.label, lane.label, whenKindLabel, whenText.label, exactTiming, description, participants, completeRow);
+    const completeRow = el("label", "lp-event-complete");
+    completeRow.append("Completed", completed);
+    content.append(details, timing);
+    if (candidateNames.length)
+      content.append(participants);
+    content.append(completeRow);
     if (event?.source) {
-      const source = button("Open source conversation", "lp-button lp-button-quiet");
+      const source = button("Open source conversation", "lp-timeline-link");
       source.addEventListener("click", () => this.openPocket({ app: "messages", conversationId: event.source.conversationId, messageId: event.source.messageId }));
       content.appendChild(source);
     }
@@ -51935,6 +52524,7 @@ ${body}`;
         title: inputValue(title.input),
         lane: inputValue(lane.input),
         description: description.value,
+        color: event?.color,
         start: whenKind.value === "exact" ? Number.isNaN(startDate.getTime()) ? this.state.roleplayNow : startDate.toISOString() : event?.start || this.state.roleplayNow,
         end: whenKind.value === "exact" ? Number.isNaN(endDate.getTime()) ? this.state.roleplayNow : endDate.toISOString() : event?.end || event?.start || this.state.roleplayNow,
         whenKind: whenKind.value,
@@ -51949,11 +52539,21 @@ ${body}`;
       this.back();
     };
     if (event) {
-      const remove = button("Delete event", "lp-button lp-button-danger");
-      remove.addEventListener("click", () => {
-        this.send("lumiphone:delete", { kind: "event", id: event.id });
-        this.back();
-      });
+      const remove = button("Delete event", "lp-timeline-link lp-timeline-remove");
+      remove.onclick = () => {
+        const body = el("div", "lp-event-confirm");
+        const confirm = button("Delete permanently", "lp-button lp-button-danger");
+        body.append(el("p", "", `Remove “${event.title}” from the timeline?`), confirm);
+        const sheet = showPocketSheet(remove, "Delete event?", body, { closeLabel: "Cancel" });
+        confirm.onclick = () => {
+          if (!remove.isConnected)
+            return;
+          confirm.disabled = true;
+          sheet?.dismiss();
+          this.send("lumiphone:delete", { kind: "event", id: event.id });
+          this.back();
+        };
+      };
       content.appendChild(remove);
     }
     return page;
@@ -51977,7 +52577,7 @@ ${body}`;
         this.trackerSaveDraftKey = draftKey;
         this.trackerSaveRequest = this.send("lumiphone:action", { action: "tracker", payload });
       },
-      page: (title, subtitle, action) => this.page(title, subtitle, action),
+      page: (title, subtitle, action) => this.page(title, subtitle, action, !this.selectedTrackerId ? "main" : this.selectedTrackerId === "__settings" ? "detail" : undefined),
       field: (label, value, type) => this.field(label, value, type),
       send: (type, payload) => {
         if (this.trackerMutationRequest || this.jevWorking)
@@ -52525,7 +53125,7 @@ ${body}`;
     this.setupModalOpen = true;
     this.setupPersonaEditing = false;
     const modal = this.ctx.ui.showModal({ title: "Set up Pocket", width: 620, maxHeight: 760 });
-    const body = el("div", "lp-settings-section lp-setup");
+    const body = el("div", "lp-setup");
     this.setupModalBody = body;
     this.setupModalDismiss = () => modal.dismiss();
     modal.root.appendChild(body);
@@ -52547,34 +53147,27 @@ ${body}`;
     for (const cleanup of this.setupControlCleanups.splice(0))
       cleanup();
     body.replaceChildren();
-    const hero = el("header", "lp-setup-hero");
-    const diagram = el("div", "lp-setup-diagram");
-    diagram.innerHTML = PHONE_ICON;
-    diagram.setAttribute("aria-hidden", "true");
-    const intro = el("div", "lp-setup-intro");
-    intro.append(el("div", "lp-setup-code", "POCKET / INITIALIZE"), el("h1", "lp-setup-title", "A phone for your story."), el("p", "lp-copy", "Connect a model, choose its owner, and bring your world along."));
-    hero.append(intro, diagram);
-    body.appendChild(hero);
-    const stage = (section, number, title, status, ready = false) => {
-      section.classList.add("lp-setup-stage");
+    const stage = (number, title, status = "", ready = false) => {
+      const section = el("section", "lp-setup-stage");
       section.dataset.setupStage = number;
       const heading = el("div", "lp-setup-stage-heading");
-      const index = el("span", "lp-setup-index", number);
-      index.setAttribute("aria-hidden", "true");
-      const badge = el("span", "lp-setup-status", status);
-      badge.dataset.ready = String(ready);
-      heading.append(index, el("h2", "lp-setup-stage-title", title), badge);
-      section.prepend(heading);
+      heading.append(el("h2", "lp-setup-stage-title", title));
+      if (status) {
+        const badge = el("span", "lp-setup-status", status);
+        badge.dataset.ready = String(ready);
+        heading.append(badge);
+      }
+      section.append(heading);
+      return section;
     };
-    const authorship = el("section", "lp-card lp-settings-section");
-    stage(authorship, "01", "Who writes your character?", "This chat");
+    const authorship = stage("01", "Who writes your character?");
     const mode = el("input");
     mode.type = "hidden";
     mode.value = state.setup.authorship || "roleplay";
     const modes = el("div", "lp-setup-modes");
     modes.setAttribute("role", "radiogroup");
     modes.setAttribute("aria-label", "Character authorship");
-    for (const [value, title, copy] of [["roleplay", "Roleplay", "You write your character. Pocket writes the people around them."], ["impersonation", "Impersonation", "AI can write both sides, including your character’s phone messages."]]) {
+    for (const [value, title, copy] of [["roleplay", "Roleplay", "You write your character. AI writes everyone else."], ["impersonation", "Impersonation", "AI can write both sides. You can still text manually."]]) {
       const choice = el("label", "lp-setup-mode");
       const radio = el("input");
       radio.type = "radio";
@@ -52592,16 +53185,16 @@ ${body}`;
       choice.append(radio, wording);
       modes.append(choice);
     }
-    authorship.append(modes, el("p", "lp-copy", "You can always send messages manually inside Pocket."));
+    authorship.append(modes);
     const effective = this.generation?.effective;
     const latestTest = [...this.generation?.history || this.preferences.generationHistory || []].reverse().find((entry) => entry.task === "connection-test");
     const llmReady = Boolean(this.caps?.generation && effective?.configured);
-    const llm = el("section", "lp-card lp-settings-section");
-    llm.append(el("strong", "", effective?.name || "No effective connection"), el("p", "lp-copy", effective ? `${effective.provider} · ${effective.model || "model not set"}` : "Pocket needs a usable Lumiverse text-generation connection."));
+    const llm = stage("02", "Generation model", llmReady ? "Configured" : "Needs connection", llmReady);
+    const sourceControls = el("div", "lp-setup-generation");
+    llm.append(sourceControls, el("p", "lp-copy", effective ? `${effective.name} · ${effective.provider} · ${effective.model || "model not set"}` : "Choose a Lumiverse text generation connection."));
     if (latestTest) {
       llm.appendChild(el("p", "lp-copy", latestTest.status === "started" ? "● Testing…" : latestTest.status === "completed" ? `✓ Test passed · ${latestTest.latencyMs ?? 0} ms` : `Test failed · ${latestTest.error || "Unknown provider error"}`));
     }
-    stage(llm, "02", "Connect your model", llmReady ? "Connected" : "Needs connection", llmReady);
     const llmActions = el("div", "lp-row");
     const test = button("Test LLM", "lp-button lp-button-quiet");
     test.disabled = !this.caps?.generation || latestTest?.status === "started";
@@ -52647,7 +53240,6 @@ ${body}`;
         }
       });
     };
-    const sourceControls = el("div", "lp-setup-generation");
     const source = el("select", "lp-select");
     source.setAttribute("aria-label", "Pocket generation source");
     for (const [value, label] of [["roleplay", "Follow roleplay connection"], ["sidecar", "Choose a Pocket connection"]]) {
@@ -52659,6 +53251,7 @@ ${body}`;
     source.addEventListener("change", () => {
       this.updatePreferences({ ...this.preferences, generationMode: source.value === "sidecar" ? "sidecar" : "roleplay" });
       this.renderFirstChatSetupBody();
+      body.querySelector(".lp-setup-generation > select")?.focus({ preventScroll: true });
     });
     sourceControls.append(source);
     if (this.preferences.generationMode === "sidecar") {
@@ -52687,11 +53280,9 @@ ${body}`;
       modelLabel.append(modelMount);
       sourceControls.append(connectionLabel, modelLabel);
     }
-    llm.append(sourceControls);
     const personaReady = Boolean(state.setup.personaConfigured);
-    const persona = el("section", "lp-card lp-settings-section");
-    persona.append(el("strong", "", personaReady ? state.pocketPersona.displayName : this.activePersona?.name || "Choose the phone owner"), el("p", "lp-copy", personaReady ? "This character owns Pocket and is the recipient role for private DMs." : "Choose who Pocket follows as the phone owner."));
-    stage(persona, "03", "Choose the phone owner", personaReady ? "Linked" : "Choose owner", personaReady);
+    const persona = stage("03", "Phone owner", personaReady ? "Linked" : "Required", personaReady);
+    persona.append(el("p", "lp-copy", personaReady ? `${state.pocketPersona.displayName} receives private messages on this phone.` : "Choose who receives private messages on this phone."));
     const personaActions = el("div", "lp-row");
     if (this.activePersona) {
       const follow = button(`Follow ${this.activePersona.name}`, "lp-button");
@@ -52702,19 +53293,19 @@ ${body}`;
       });
       personaActions.appendChild(follow);
     }
-    const customize = button("Customize", "lp-button lp-button-quiet");
+    const customize = button("Customize", "lp-button lp-button-quiet lp-setup-customize");
     customize.addEventListener("click", () => {
       this.setupPersonaEditing = true;
       this.personaPreview = null;
       this.renderFirstChatPersonaEditor();
+      body.querySelector(".lp-setup-back")?.focus();
     });
     personaActions.appendChild(customize);
     persona.appendChild(personaActions);
     const worldStatus = state.setup.worldStatus || "unconfigured";
     const goal = state.events.find((event) => event.lane === "Current goal" && !event.completed);
-    const world = el("section", "lp-card lp-settings-section");
-    world.append(el("strong", "", worldStatus === "seeded" ? "Seeded from this roleplay" : worldStatus === "skipped" ? "Skipped" : "No world baseline yet"), el("p", "lp-copy", worldStatus === "seeded" ? goal ? `Timeline goal: ${goal.title}` : "Weather and Timeline were seeded; no clear current goal was found." : worldStatus === "skipped" ? "Pocket will start without situational first-turn hooks. You can add world state later." : "Seed a sanitized world snapshot from the current RP. Raw narrative is not used as phone history."));
-    stage(world, "04", "Bring in your world", worldStatus === "seeded" ? "Seeded" : "Optional", worldStatus === "seeded");
+    const world = stage("04", "Story world", worldStatus === "seeded" ? "Seeded" : worldStatus === "skipped" ? "Skipped" : "Optional", worldStatus === "seeded");
+    world.append(el("p", "lp-copy", worldStatus === "seeded" ? goal ? `Timeline goal: ${goal.title}` : "Weather and Timeline are set. No current goal was found." : worldStatus === "skipped" ? "You can add world details later." : "Set weather and Timeline from this chat without copying the story into phone history."));
     const worldActions = el("div", "lp-row");
     const worldOperation = [...this.operations.values()].find((entry) => entry.task === "world-seed" && entry.phase !== "complete" && entry.phase !== "error");
     const seed = button(worldOperation ? "Seeding…" : worldStatus === "seeded" ? "Reseed from RP" : "Seed from current RP", "lp-button");
@@ -52760,7 +53351,7 @@ ${body}`;
       this.setupModalDismiss?.();
     });
     const footer = el("footer", "lp-setup-footer");
-    const readiness = el("p", "lp-copy", !llmReady ? "Connect a model to continue." : !personaReady ? "Choose a phone owner to continue." : "Your phone is ready. World setup is optional.");
+    const readiness = el("p", "lp-copy", !llmReady ? "Connect a model to continue." : !personaReady ? "Choose a phone owner to continue." : "Your phone is ready.");
     readiness.setAttribute("role", "status");
     start.classList.add("lp-setup-start");
     footer.append(readiness, later, start);
@@ -52776,13 +53367,16 @@ ${body}`;
       cleanup();
     const profile = this.personaPreview || state.pocketPersona;
     const phoneProfile = profile.phoneProfile || { personality: "", appearance: "", textingStyle: "" };
-    const back = button("← Back to setup", "lp-button lp-button-quiet");
+    const back = button("← Back to setup", "lp-button lp-button-quiet lp-setup-back");
     back.addEventListener("click", () => {
       this.setupPersonaEditing = false;
       this.personaPreview = null;
       this.renderFirstChatSetupBody();
+      body.querySelector(".lp-setup-customize")?.focus();
     });
-    body.append(back, el("div", "lp-setup-code", "POCKET / IDENTITY"), el("h1", "lp-setup-title", "Make it their phone."), el("p", "lp-copy", "Keep this compact and useful for texting. Pocket does not need a full prose character card to generate a DM."));
+    const header = el("header", "lp-setup-profile-header");
+    header.append(back, el("h2", "lp-setup-title", "Phone profile"), el("p", "lp-copy", "Follow your Lumiverse persona or use a separate identity for this phone."));
+    body.append(header);
     const source = el("select", "lp-select");
     for (const [value, label] of [["lumiverse", "Follow Lumiverse Persona"], ["manual", "Use Pocket profile"]]) {
       const option = el("option", "", label);
@@ -52806,7 +53400,7 @@ ${body}`;
     appearance.placeholder = "Minimal appearance — only a few recognizable details";
     appearance.value = phoneProfile.appearance;
     const textingStyle = el("textarea", "lp-textarea");
-    textingStyle.placeholder = "Texting quirks — lowercase, punctuation, slang/register, emoji/kaomoji habits, fragmentation…";
+    textingStyle.placeholder = "Punctuation, slang, emoji and message length";
     textingStyle.value = phoneProfile.textingStyle;
     const coreFields = [name, pronouns, role];
     const syncSource = () => {
@@ -52816,14 +53410,14 @@ ${body}`;
     };
     source.addEventListener("change", syncSource);
     syncSource();
-    const fields = el("section", "lp-card lp-settings-section lp-setup-profile");
+    const fields = el("section", "lp-setup-profile");
     const labelled = (title, control) => {
       const label = el("label", "lp-setup-field", title);
       label.append(control);
       return label;
     };
     fields.append(labelled("Profile source", source), labelled("Display name", name), labelled("Pronouns", pronouns), labelled("Role", role), labelled("Personality", personality), labelled("Appearance", appearance), labelled("Texting style", textingStyle));
-    const actions = el("div", "lp-row");
+    const actions = el("div", "lp-row lp-setup-profile-actions");
     const personaOperation = [...this.operations.values()].find((entry) => entry.task === "persona-profile" && entry.phase !== "complete" && entry.phase !== "error");
     const stopButton = (requestId) => {
       const stop = button("Stop enrichment", "lp-button lp-enrichment-stop");
@@ -52852,9 +53446,9 @@ ${body}`;
       const label = el("strong", "", "Enriching phone profile…");
       label.dataset.operationMessage = "true";
       progress.append(el("span", "lp-indeterminate"), label);
-      body.appendChild(progress);
+      actions.after(progress);
     });
-    const save = button("Save phone profile", "lp-button");
+    const save = button("Save phone profile", "lp-button lp-setup-start");
     save.addEventListener("click", () => {
       save.disabled = true;
       save.textContent = "Saving…";
@@ -52887,7 +53481,7 @@ ${body}`;
       const label = el("strong", "", personaOperation.message);
       label.dataset.operationMessage = "true";
       progress.append(el("span", "lp-indeterminate"), label);
-      body.appendChild(progress);
+      actions.after(progress);
     }
     if (this.personaPreview) {
       body.insertBefore(el("p", "lp-copy", "✓ LLM enrichment loaded into the fields above. Review it, then save."), actions);
@@ -52932,6 +53526,573 @@ function setupPhone(ctx) {
   ctx.ready();
   return () => controller.destroy();
 }
+
+// src/frontend/components/notes-styles.ts
+var NOTES_STYLES = `
+  .lumiphone-shell .lp-journal {
+    --journal-pad:clamp(12px,4.6cqw,19px); --journal-meta:clamp(12px,calc(13px * var(--pocket-ui-scale)),17px);
+    --journal-body:clamp(15px,calc(16px * var(--pocket-ui-scale)),21px); --journal-tint:color-mix(in srgb,var(--lp-accent) 48%,var(--lp-text));
+    display:grid; grid-template:auto minmax(0,1fr) auto / minmax(0,1fr); overflow:hidden; container:journal / size;
+  }
+  .lp-journal .lp-note-count { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .lumiphone-shell .lp-journal .lp-nav { display:flex; align-items:center; gap:9px; min-height:0; border:0; padding:6px var(--journal-pad) 11px; background:none; }
+  .lumiphone-shell .lp-journal .lp-nav-title { margin:0; font-size:clamp(28px,9cqw,35px); letter-spacing:-.04em; font-weight:730; }
+  .lp-journal .lp-nav > [aria-pressed] { margin-left:auto; }
+  .lp-journal button { appearance:none; padding:0; border:0; font:inherit; color:inherit; background:none; cursor:pointer; }
+  .lp-journal button:disabled { opacity:.48; cursor:default; }
+  .lp-journal button:enabled:active { opacity:.66; }
+  .lp-journal .lp-note-glyph,.lp-note-glyph svg { display:block; width:1em; height:1em; flex:none; }
+  .lumiphone-shell .lp-journal .lp-note-action,.lp-journal .lp-note-search { display:flex; justify-content:center; align-items:center; background:var(--lp-glass); box-shadow:var(--lp-glass-shadow); border-radius:26px; min-height:44px; color:var(--journal-tint); font-size:22px; }
+  .lumiphone-shell .lp-journal .lp-note-action { width:44px; flex:none; padding:0; }
+  .lumiphone-shell .lp-journal .lp-note-action[aria-pressed=true] { background:color-mix(in srgb,var(--lp-accent) 19%,var(--lp-surface)); }
+  .lumiphone-shell .lp-journal .lp-note-save { border-radius:25px; padding:0 18px; background:var(--lp-outgoing); color:white; font-size:var(--journal-body); font-weight:630; }
+  .lumiphone-shell .lp-journal .lp-content { min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  .lp-journal .lp-note-group { min-width:0; }
+  .lumiphone-shell .lp-journal-list { align-content:start; grid-template-columns:minmax(0,1fr); gap:19px; padding:10px var(--journal-pad) 20px; }
+  .lp-note-group h2 { display:flex; align-items:center; gap:7px; color:var(--lp-text); margin:0 4px 10px; font-size:clamp(18px,calc(20px * var(--pocket-ui-scale)),25px); letter-spacing:-.03em; }
+  .lp-note-group h2 .lp-note-glyph { color:var(--journal-tint); font-size:17px; }
+  .lp-note-rows { background:var(--lp-surface); border-radius:21px; overflow:hidden; }
+  .lp-journal .lp-note-card { width:100%; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:5px; padding:14px 16px; text-align:left; }
+  .lp-journal .lp-note-card + .lp-note-card { border-top:1px solid var(--lp-border); }
+  .lp-journal .lp-note-card:is(:hover,:focus-visible) { outline-offset:-3px; background:color-mix(in srgb,var(--lp-accent) 13%,transparent); }
+  .lp-journal .lp-note-card .lp-title { font-size:var(--journal-body); letter-spacing:-.02em; font-weight:650; }
+  .lp-note-card .lp-title,.lp-note-card .lp-note-preview,.lp-note-card .lp-note-meta { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .lp-note-preview { color:var(--lp-secondary); font-size:calc(var(--journal-meta) + 1px); line-height:1.35; }
+  .lp-note-meta,.lp-note-status { color:var(--lp-secondary); font-size:var(--journal-meta); overflow-wrap:anywhere; }
+  .lp-note-dock { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px var(--journal-pad) 6px; }
+  .lp-note-search { flex:1; min-width:0; padding:0 14px; gap:8px; }
+  .lp-note-search input { font:inherit; flex:1; width:0; min-width:0; padding:0; border:0; background:none; font-size:max(16px,var(--journal-body)); min-height:42px; color:var(--lp-text); }
+  .lp-journal :is(input,textarea)::placeholder { color:var(--lp-secondary); opacity:1; }
+  .lp-journal .lp-note-search:focus-within { outline:2px solid var(--lp-label); }
+  .lumiphone-shell .lp-journal .lp-note-search input:focus-visible { outline:0; }
+  .lp-note-empty { display:grid; gap:8px; justify-items:center; padding-top:12cqh; font-size:var(--journal-body); }
+  .lp-journal .lp-note-link { min-height:44px; color:var(--lp-label); }
+  .lumiphone-shell .lp-journal .lp-note-editor { display:flex; flex-direction:column; gap:14px; border-radius:24px; padding:var(--journal-pad); margin:0 11px; background:var(--lp-surface); }
+  .lp-note-editor > * { flex:none; }
+  .lp-note-editor .lp-note-meta,.lp-note-status { text-align:center; line-height:1.35; }
+  .lp-note-editor :is(input,textarea) { box-sizing:border-box; border:0; padding:0; margin:0; background:transparent; color:var(--lp-text); font:inherit; font-size:max(16px,var(--journal-body)); border-radius:6px; min-width:0; }
+  .lp-note-editor .lp-note-title { font-size:clamp(23px,calc(26px * var(--pocket-ui-scale)),32px); letter-spacing:-.032em; font-weight:690; resize:none; line-height:1.18; field-sizing:content; max-height:4.8em; }
+  .lp-note-editor .lp-note-body { flex:1 0 160px; resize:none; line-height:1.52; overflow-wrap:anywhere; }
+  .lp-note-editor .lp-note-mood { padding:11px 12px; border-radius:13px; background:color-mix(in srgb,var(--lp-text) 7%,transparent); }
+  .lp-note-pin { display:flex; align-items:center; gap:12px; justify-content:space-between; cursor:pointer; font-size:var(--journal-body); border-top:1px solid var(--lp-border); min-height:48px; padding-top:10px; }
+  .lp-note-pin input { appearance:none; background:color-mix(in srgb,var(--lp-text) 33%,var(--lp-surface)); width:48px; height:29px; padding:3px; border-radius:30px; flex:none; cursor:pointer; }
+  .lp-note-pin input::before { content:''; display:block; width:23px; height:23px; border-radius:50%; background:white; box-shadow:0 1px 5px #0003; }
+  .lp-note-pin input:checked { background:var(--lp-outgoing); }
+  .lp-note-pin input:checked::before { transform:translateX(19px); }
+  @container journal (height < 460px) {
+    .lumiphone-shell .lp-journal .lp-nav,.lp-journal .lp-note-dock { padding-block:4px; }
+    .lp-note-editor .lp-note-body { flex-basis:100px; }
+  }
+`;
+
+// src/frontend/components/suite-page-styles.ts
+var SUITE_PAGE_STYLES = `
+  .lumiphone-shell .lp-suite {
+    --suite-pad:clamp(11px,4.5cqw,19px);
+    --suite-body:clamp(15px,calc(16px * var(--pocket-ui-scale)),21px);
+    --suite-meta:clamp(12px,calc(13px * var(--pocket-ui-scale)),17px);
+    container:handset / inline-size; min-width:0; scroll-padding-top:88px;
+  }
+  .lumiphone-shell .lp-suite > .lp-nav {
+    display:flex; align-items:center; min-height:0; gap:clamp(7px,2.6cqw,12px); padding:6px var(--suite-pad) 11px;
+    background:color-mix(in srgb,var(--lp-bg) 86%,transparent); border:0;
+  }
+  .lumiphone-shell .lp-suite > .lp-nav .lp-nav-title {
+    flex:1; min-width:0; margin:0; font-size:clamp(18px,calc(20px * var(--pocket-ui-scale)),23px);
+    font-weight:690; letter-spacing:-.032em; line-height:1.13; text-align:start;
+  }
+  .lumiphone-shell .lp-suite-main > .lp-nav .lp-nav-title {
+    font-size:clamp(25px,8.85cqw,35px); letter-spacing:-.04em; font-weight:730;
+  }
+  .lp-suite-name { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .lumiphone-shell .lp-suite .lp-nav-subtitle {
+    font-size:var(--suite-meta); color:var(--lp-secondary); font-weight:500; letter-spacing:0; margin-top:2px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .lp-suite .lp-nav .lp-nav-action, .lp-suite button.lp-suite-icon {
+    display:inline-flex; justify-content:center; align-items:center; flex:none; height:44px; border:0; padding:0 16px;
+    background:var(--lp-glass); color:var(--lp-label); box-shadow:var(--lp-glass-shadow); border-radius:28px;
+    font-size:var(--suite-body); font-weight:620; line-height:1.1; cursor:pointer;
+  }
+  .lp-suite .lp-nav .lp-suite-icon, .lp-suite button.lp-suite-icon { width:44px; padding:0; }
+  .lp-suite-icon > svg { display:block; width:23px; height:23px; }
+  .lp-suite .lp-nav .lp-suite-done { color:white; background:var(--lp-outgoing); }
+  .lp-suite :is(.lp-nav-action,.lp-suite-icon):disabled { opacity:.45; cursor:default; }
+  .lp-suite :is(.lp-nav-action,.lp-suite-icon):enabled:hover { filter:brightness(1.12); }
+  .lp-suite :is(.lp-nav-action,.lp-suite-icon):enabled:active { opacity:.65; }
+  .lumiphone-shell .lp-suite > .lp-content { min-width:0; grid-template-columns:minmax(0,1fr); gap:12px; padding:6px var(--suite-pad) 22px; }
+  .lp-suite .lp-empty { padding:clamp(18px,8cqw,36px) 6px; }
+  .lp-suite .lp-empty .lp-title { font-size:calc(var(--suite-body) + 3px); margin-bottom:6px; color:var(--lp-text); letter-spacing:-.025em; }
+  .lp-suite .lp-empty .lp-copy { font-size:calc(var(--suite-meta) + 1px); color:var(--lp-secondary); max-width:32ch; }
+  .lp-app-review { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .lp-suite .lp-app-review .lp-button { flex:auto; min-width:0; color:var(--lp-label); font-size:calc(var(--suite-meta) + 1px); font-weight:600; background:var(--lp-glass); border:0; box-shadow:var(--lp-glass-shadow); border-radius:24px; }
+  .lp-app-review .lp-operation-progress { flex-basis:100%; min-width:0; overflow-wrap:anywhere; padding:6px; color:var(--lp-secondary); font-size:var(--suite-meta); }
+  .lp-app-review .lp-operation-progress[data-phase=error] { color:color-mix(in srgb,var(--lp-text) 40%,#f33); }
+  @container handset (max-width:260px) {
+    .lumiphone-shell .lp-suite-main > .lp-nav .lp-nav-title { font-size:21px; }
+    .lp-suite .lp-nav .lp-suite-done { padding-inline:11px; }
+  }
+`;
+
+// src/frontend/components/gallery-styles.ts
+var GALLERY_STYLES = `
+  .lumiphone-shell .lp-gallery {
+    display:grid; grid-template:auto auto minmax(0,1fr) auto / minmax(0,1fr); min-height:0; overflow:hidden;
+  }
+  .lp-gallery-filters { display:flex; padding:3px; gap:2px; border-radius:17px; background:color-mix(in srgb,var(--lp-text) 9%,var(--lp-bg)); margin:2px var(--suite-pad) 10px; }
+  .lp-gallery .lp-gallery-filters .lp-chip {
+    flex:1 0 auto; background:none; border:0; padding:4px; font-size:min(var(--suite-meta),4cqw); min-height:38px;
+    border-radius:14px; color:var(--lp-secondary); font-weight:570; letter-spacing:-.015em;
+  }
+  .lp-gallery .lp-gallery-filters .lp-chip[aria-pressed=true] { background:var(--lp-surface); color:var(--lp-text); box-shadow:var(--lp-glass-shadow); font-weight:650; }
+  .lp-gallery .lp-gallery-filters .lp-chip:hover { color:var(--lp-text); }
+  .lumiphone-shell .lp-gallery > .lp-content {
+    min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:5px 6px 14px; gap:10px; align-content:start;
+  }
+  .lp-gallery-date { margin:4px calc(var(--suite-pad) - 6px) 0; color:var(--lp-text); font-weight:660; font-size:calc(var(--suite-body) + 2px); letter-spacing:-.025em; }
+  .lp-gallery-grid { display:grid; min-width:0; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+  .lp-gallery-item {
+    display:grid; width:100%; aspect-ratio:1; padding:0; border:0; border-radius:7px; position:relative; overflow:hidden;
+    background:color-mix(in srgb,var(--lp-text) 6%,var(--lp-surface)); color:var(--lp-secondary); font:inherit; cursor:pointer;
+  }
+  .lp-gallery-single .lp-gallery-item { grid-column:1/-1; aspect-ratio:4/3; border-radius:20px; }
+  .lp-gallery-item img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .2s ease; }
+  .lp-gallery-item:is(:hover,:focus-visible) img { transform:scale(1.04); }
+  .lp-gallery-item .lp-gallery-meta {
+    position:absolute; inset:auto 0 0; padding:22px 7px 6px; background:linear-gradient(transparent,#000b); color:white;
+    font-size:var(--suite-meta); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:start;
+  }
+  .lp-gallery-item:not(:hover,:focus-visible,[data-missing=true]) .lp-gallery-meta { opacity:0; }
+  .lp-gallery-item[data-missing=true] { place-items:center; }
+  .lp-gallery-missing { display:grid; gap:4px; justify-items:center; font-size:clamp(11px,3.2cqw,14px); line-height:1.2; padding:4px 6px 22px; overflow-wrap:anywhere; }
+  .lp-gallery-missing svg { width:22px; height:22px; }
+  .lp-gallery-item[data-selected=true],.lumiphone-shell .lp-gallery-item:focus-visible { outline:3px solid var(--lp-accent); outline-offset:-3px; }
+  .lp-gallery-error { margin:0 var(--suite-pad); font-size:var(--suite-body); overflow-wrap:anywhere; }
+  .lp-gallery-pagination { display:flex; gap:8px; align-items:center; justify-content:space-between; margin:9px var(--suite-pad) 5px; color:var(--lp-secondary); font-size:var(--suite-meta); font-weight:560; font-variant-numeric:tabular-nums; }
+  .lp-gallery-pagination .lp-suite-icon:last-child svg { transform:rotate(180deg); }
+  @container handset (max-width:330px) {
+    .lp-gallery .lp-gallery-filters .lp-chip { font-size:12px; padding-inline:2px; }
+  }
+  @container handset (max-width:255px) {
+    .lp-gallery-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .lp-gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  .lp-gallery-lightbox { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:10px; margin-top:8px; background:var(--lp-bg); color:var(--lp-text); border-radius:22px; }
+  .lp-gallery-photo { display:block; width:100%; max-height:60dvh; object-fit:contain; border-radius:15px; background:var(--lp-surface); }
+  .lp-gallery-info { text-align:center; color:var(--lp-secondary); margin:0; font-size:14px; }
+  .lp-gallery-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .lp-gallery-actions .lp-button { flex:1 1 115px; min-width:0; border:0; border-radius:22px; padding:9px 14px; font-weight:600; font-size:14px; color:var(--lp-label); overflow-wrap:anywhere; background:var(--lp-surface); }
+  .lp-gallery-actions .lp-gallery-destination { flex-basis:100%; color:white; background:var(--lp-outgoing); }
+  .lp-gallery-actions .lp-button-danger { color:color-mix(in srgb,var(--lp-text) 40%,#f33); }
+  .lp-gallery-actions button:focus-visible { outline:2px solid var(--lp-label); }
+  .lp-gallery-actions button:enabled:is(:hover,:active) { filter:brightness(1.13); }
+  .lp-gallery-lightbox .lp-wallpaper-result:empty { display:none; }
+`;
+
+// src/frontend/components/weather-styles.ts
+var WEATHER_STYLES = `
+  .lp-weather-sky {
+    --zenith:#1256a4; --horizon:#89d9ff; --haze:#fff2be99; --ridge:#123e70;
+    position:relative; isolation:isolate; overflow:hidden; color:white; text-shadow:0 1px 5px #10203c55;
+    background:linear-gradient(100deg,#07204480,transparent 83%),var(--air,none),radial-gradient(ellipse 50% 72% at 78% 35%,var(--haze),transparent 82%),linear-gradient(165deg,var(--zenith) 10%,var(--horizon) 83%);
+    box-shadow:inset 0 0 0 1px #ffffff29,0 4px 14px #131e341a;
+  }
+  .lp-weather-sky[data-condition=partly] { --zenith:#2757a4; --horizon:#98d7fb; --haze:#ffdda578; --ridge:#203969; }
+  .lp-weather-sky[data-condition=cloud] { --zenith:#394c72; --horizon:#b0ccde; --haze:#fff6; --ridge:#203750; }
+  .lp-weather-sky[data-condition=rain] { --zenith:#162c54; --horizon:#6588a8; --haze:#89c7ff66; --ridge:#102942; }
+  .lp-weather-sky[data-condition=storm] { --zenith:#201e44; --horizon:#7e75a8; --haze:#ba9fff66; --ridge:#211c39; }
+  .lp-weather-sky[data-condition=snow] { --zenith:#426295; --horizon:#c9edff; --haze:#e3faff66; --ridge:#375479; }
+  .lp-weather-sky[data-condition=fog] { --zenith:#475669; --horizon:#c6d3d3; --haze:#fff5; --ridge:#374951; }
+  .lp-weather-sky[data-condition=wind] { --zenith:#165673; --horizon:#80cfc7; --haze:#e3ffc755; --ridge:#104052; }
+  .lp-weather-sky::before,.lp-weather-sky::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; }
+  .lp-weather-sky::before {
+    background:linear-gradient(180deg,transparent 28%,var(--ridge) 110%);
+    clip-path:polygon(0 49%,12% 57%,16% 56%,28% 65%,40% 70%,57% 55%,62% 58%,74% 51%,81% 54%,96% 41%,100% 42%,100% 100%,0 100%);
+  }
+  .lp-weather-sky::after {
+    background:linear-gradient(175deg,transparent 40%,var(--ridge) 90%);
+    clip-path:polygon(0 40%,21% 56%,25% 55%,46% 72%,56% 68%,67% 70%,83% 58%,88% 61%,100% 52%,100% 100%,0 100%);
+  }
+  .lp-weather-hero:is([data-condition=rain],[data-condition=storm]) { --air:repeating-linear-gradient(112deg,transparent 0 12px,#daeeff24 13px,transparent 14px 23px); }
+  .lp-weather-hero[data-condition=snow] { --air:radial-gradient(circle,#fff9 1px,transparent 2px) 0 0/27px 29px,radial-gradient(circle,#fff8 1px,transparent 1.5px) 3px 8px/19px 23px; }
+  .lp-weather-hero[data-condition=fog] { --air:linear-gradient(178deg,transparent 38%,#ffffff42 50%,transparent 63%,#ffffff33 68%,transparent 80%); }
+  .lp-weather-hero {
+    container-type:inline-size; border-radius:24px; padding:clamp(16px,5cqw,24px); display:grid; align-items:center;
+    grid-template:'place place' auto 'temp glyph' auto 'condition condition' auto 'range range' auto / minmax(0,1fr) 36%; gap:5px;
+    overflow-wrap:anywhere; line-height:1.2;
+  }
+  .lp-weather-place { grid-area:place; font-size:clamp(19px,7cqw,25px); font-weight:620; letter-spacing:-.025em; }
+  .lp-weather-temp { grid-area:temp; font-size:min(86px,25cqw); font-weight:280; letter-spacing:-.06em; line-height:1.1; }
+  .lp-weather-temp small { font-size:.39em; line-height:2; font-weight:420; vertical-align:top; }
+  .lp-weather-condition { grid-area:condition; font-weight:630; font-size:var(--suite-body,16px); }
+  .lp-weather-range { grid-area:range; display:flex; align-items:baseline; justify-content:space-between; gap:4px; flex-wrap:wrap; white-space:pre-wrap; font-weight:550; font-size:var(--suite-meta,13px); }
+  .lp-weather-range span { font-size:.94em; font-weight:450; color:#ffffffe8; }
+  .lp-weather-glyph { display:block; width:28px; aspect-ratio:1; flex:none; color:color-mix(in srgb,var(--lp-text) 58%,#89c9ff); filter:drop-shadow(0 1px 1px #073f6a22); }
+  .lp-weather-glyph svg { display:block; width:100%; height:100%; }
+  .lp-weather-sky .lp-weather-glyph { color:white; filter:drop-shadow(0 4px 6px #17387933); }
+  .lp-weather-hero .lp-weather-glyph { grid-area:glyph; width:100%; max-width:128px; justify-self:end; }
+  .lp-weather-note { margin:0 5px; font-size:var(--suite-body,16px); color:var(--lp-secondary); line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+  .lp-weather-week { container:forecast / inline-size; padding:0 clamp(10px,4cqw,18px) 4px; color:var(--lp-text); background:var(--lp-surface); border-radius:var(--lp-radius); font-size:var(--suite-body,16px); overflow-wrap:anywhere; }
+  .lp-weather-week-head { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:46px; font-size:var(--suite-meta,13px); color:var(--lp-secondary); }
+  .lp-weather-week-head h3 { margin:0; font-size:1em; font-weight:650; letter-spacing:.045em; text-transform:uppercase; }
+  .lp-weather-day,.lp-weather-empty { border-top:1px solid var(--lp-border); }
+  .lp-weather-empty { display:flex; align-items:center; gap:12px; padding:14px 0; font-size:var(--suite-meta,13px); line-height:1.5; }
+  .lp-weather-summary { display:grid; grid-template-columns:3.4em 28px minmax(0,1fr) 10px; gap:clamp(5px,2cqw,11px); align-items:center; min-height:49px; padding:5px 0; cursor:pointer; list-style:none; }
+  .lp-weather-summary::-webkit-details-marker { display:none; }
+  .lp-weather-summary::after { content:''; width:6px; height:6px; border:solid var(--lp-secondary); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin-bottom:3px; }
+  .lp-weather-day[open] .lp-weather-summary::after { transform:rotate(225deg); margin:3px 0 0; }
+  .lp-weather-summary:focus-visible { outline:2px solid var(--lp-label); border-radius:6px; }
+  .lp-weather-summary:hover,.lp-weather-day[data-today] .lp-weather-day-name { color:var(--lp-label); }
+  .lp-weather-summary:active { opacity:.65; }
+  .lp-weather-summary strong { font-weight:580; }
+  .lp-weather-day-range { display:grid; grid-template-columns:2.35em minmax(0,1fr) 2.35em; align-items:center; gap:6px; font-variant-numeric:tabular-nums; text-align:right; }
+  .lp-weather-low { color:var(--lp-secondary); }
+  .lp-weather-range-rail { position:relative; height:6px; border-radius:6px; background:color-mix(in srgb,var(--lp-text) 12%,transparent); }
+  .lp-weather-range-rail > span { position:absolute; height:100%; border-radius:inherit; min-width:5px; }
+  .lp-weather-range-rail .lp-weather-now { width:9px; height:9px; top:50%; transform:translate(-50%,-50%); background:var(--lp-text); box-shadow:0 0 0 2px var(--lp-surface); }
+  .lp-weather-day-copy { padding:0 0 12px; color:var(--lp-secondary); font-size:var(--suite-meta,13px); line-height:1.45; }
+  .lp-weather-day-copy p { margin:3px 0 0; }
+  @container forecast (max-width:285px) {
+    .lp-weather-summary { grid-template-columns:3.2em 24px minmax(0,1fr) 8px; gap:4px; font-size:14px; }
+    .lp-weather-summary .lp-weather-glyph { width:24px; }
+    .lp-weather-day-range { gap:4px; grid-template-columns:2em minmax(0,1fr) 2em; }
+  }
+  .lp-weather-editor,.lp-weather-readings { display:grid; gap:16px; min-width:0; grid-template-columns:minmax(0,1fr); }
+  .lp-weather-readings { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .lp-suite .lp-weather-editor .lp-label { color:var(--lp-secondary); font-size:var(--suite-meta); font-weight:560; }
+  .lp-suite .lp-weather-editor :is(input,select,textarea) { font-weight:420; font-size:var(--suite-body); }
+  .lp-weather-editor .lp-weather-note { font-size:var(--suite-meta); }
+`;
+
+// src/frontend/components/camera-styles.ts
+var CAMERA_STYLES = `
+  .lumiphone-shell .lp-camera { display:grid; grid-template:auto minmax(0,1fr) / minmax(0,1fr); min-height:0; overflow:hidden; }
+  .lp-camera-mode { flex:none; display:grid; justify-items:end; gap:2px; color:var(--lp-label); font-size:var(--suite-meta); font-weight:650; }
+  .lp-camera-ratio { color:var(--lp-secondary); font-weight:480; }
+  .lp-camera-body {
+    min-width:0; min-height:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(186px,1fr) auto auto;
+    margin:0; padding:4px var(--suite-pad) 5px; gap:12px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain;
+  }
+  .lp-camera[data-capture-state=review] .lp-camera-body { grid-template-rows:minmax(180px,1fr) auto; }
+  .lp-photo-viewfinder {
+    position:relative; display:grid; grid-template-columns:minmax(0,1fr); place-items:center; padding:16px;
+    min-width:0; min-height:0; overflow:hidden; isolation:isolate; border-radius:26px; color:white;
+    background:radial-gradient(ellipse at 90% 110%,color-mix(in srgb,var(--lp-accent) 28%,#171324),transparent 60%),
+      radial-gradient(ellipse at 10% 5%,color-mix(in srgb,var(--lp-accent) 35%,#191923),transparent 68%),#101018;
+    box-shadow:inset 0 0 0 1px #ffffff16;
+  }
+  .lp-photo-viewfinder::before {
+    content:''; position:absolute; inset:0; pointer-events:none; z-index:-1;
+    background:linear-gradient(to right,#ffffff14 1px,transparent 1px) 0 0/33.33% 100%,linear-gradient(#ffffff14 1px,transparent 1px) 0 0/100% 33.33%;
+  }
+  .lp-photo-viewfinder > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#08080a; }
+  .lp-camera-subject { display:grid; justify-items:center; gap:8px; text-align:center; font-size:calc(var(--suite-meta) + 1px); }
+  .lp-camera-subject svg { color:color-mix(in srgb,#fff 55%,var(--lp-accent)); width:clamp(44px,17cqw,78px); stroke-width:1.25; }
+  .lp-camera-subject strong { font-size:calc(var(--suite-body) + 3px); letter-spacing:-.025em; overflow-wrap:anywhere; line-height:1.2; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .lp-camera-subject span { max-width:25ch; line-height:1.4; color:#ffffffcf; }
+  .lumiphone-shell .lp-camera-floating-brief { border-radius:20px; padding:13px 15px; background:var(--lp-glass); box-shadow:var(--lp-glass-shadow); gap:5px; }
+  .lumiphone-shell .lp-camera-floating-brief[hidden] { display:none; }
+  .lp-camera-floating-brief .lp-field-label { color:var(--lp-label); font-size:var(--suite-meta); }
+  .lumiphone-shell .lp-camera-floating-brief .lp-textarea {
+    border:0; min-height:50px; resize:none; font-size:max(16px,var(--suite-body)); line-height:1.4;
+    color:var(--lp-text); background:none; padding:0; border-radius:6px; box-shadow:none;
+  }
+  .lp-camera-floating-brief .lp-textarea::placeholder { color:var(--lp-secondary); opacity:1; }
+  .lp-camera-bottom-strip { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:9px; }
+  .lp-camera-bottom-strip > .lp-button-quiet { font-size:var(--suite-meta); color:var(--lp-label); }
+  .lp-camera-progress { text-align:center; color:var(--lp-secondary); font-size:var(--suite-meta); overflow-wrap:anywhere; }
+  .lp-camera-progress:empty { display:none; }
+  .lp-shutter-row { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; justify-items:center; gap:8px; }
+  .lp-shutter-row .lp-suite-icon { position:relative; overflow:hidden; width:48px; height:48px; margin-bottom:19px; }
+  .lp-shutter-row .lp-camera-album { border-radius:15px; }
+  .lp-camera-album img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .lp-camera-shutter-action { display:grid; justify-items:center; gap:4px; cursor:pointer; }
+  .lp-camera-shutter-label { font-size:var(--suite-meta); font-weight:600; color:var(--lp-label); line-height:1.2; }
+  .lp-shutter {
+    appearance:none; display:grid; place-items:center; cursor:pointer; width:68px; aspect-ratio:1; padding:4px; border:3px solid var(--lp-text);
+    background:var(--lp-bg); border-radius:50%; box-shadow:var(--lp-glass-shadow);
+  }
+  .lp-shutter::after { content:''; width:100%; height:100%; border-radius:50%; background:var(--lp-text); transition:transform .15s var(--lp-ease); }
+  .lp-shutter:enabled:active::after { transform:scale(.86); }
+  .lp-shutter:disabled { opacity:.4; cursor:default; }
+  .lp-shutter[data-busy=true]::after { width:55%; height:55%; border-radius:7px; background:var(--lp-destructive); }
+  .lp-portrait-variants { min-width:0; display:flex; gap:7px; overflow:auto; padding:3px; justify-content:safe center; scrollbar-width:thin; }
+  .lp-portrait-choice { appearance:none; cursor:pointer; flex:none; width:46px; height:52px; padding:2px; border:2px solid transparent; border-radius:12px; background:var(--lp-surface); }
+  .lp-portrait-choice[aria-pressed=true] { border-color:var(--lp-label); }
+  .lp-portrait-choice img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+  .lp-camera-review-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .lp-camera-options-chip,.lp-camera-review-actions .lp-camera-accept {
+    appearance:none; border:0; padding:9px; border-radius:25px; background:var(--lp-surface); min-height:46px; min-width:0;
+    font:inherit; font-size:calc(var(--suite-meta) + 1px); font-weight:600; line-height:1.25; color:var(--lp-label); cursor:pointer;
+  }
+  .lp-camera-review-actions .lp-camera-accept { color:white; background:var(--lp-outgoing); }
+  .lp-camera-sheet-fields,.lp-camera-option-basics,.lp-avatar-framing-controls { display:grid; gap:12px; min-width:0; grid-template-columns:minmax(0,1fr); text-align:start; }
+  .lp-camera-options .lp-sheet-panel { grid-template-columns:minmax(0,1fr); }
+  .lp-camera-options .lp-title { font-size:calc(20px * var(--pocket-ui-scale)); letter-spacing:-.025em; }
+  .lp-camera-options :is(.lp-copy,.lp-label,.lp-field-label,.lp-camera-profile-status) { overflow-wrap:anywhere; color:var(--lp-secondary); font-size:max(13px,var(--pocket-font-md)); }
+  .lp-camera-enhance { display:flex; align-items:center; gap:10px; cursor:pointer; min-height:44px; }
+  .lp-camera-enhance input { flex:none; width:20px; height:20px; accent-color:var(--lp-outgoing); }
+  .lp-camera-profile-status { display:grid; gap:6px; min-width:0; padding:14px; border-radius:16px; background:var(--lp-surface); }
+  .lp-camera-profile-status strong { color:var(--lp-text); }
+  .lp-camera-profile-status small { font-size:max(12px,var(--pocket-font-sm)); line-height:1.45; }
+  .lp-camera-advanced > summary { font-size:max(13px,var(--pocket-font-md)); }
+  .lp-camera-advanced .lp-model-combobox input { box-sizing:border-box; max-width:100%; }
+  .lp-avatar-framing { display:grid; place-items:center; }
+  .lp-avatar-framing img { width:min(160px,65%); aspect-ratio:1; border-radius:50%; object-fit:cover; }
+  .lp-avatar-framing-controls input { width:100%; height:32px; accent-color:var(--lp-accent); }
+  @container handset (max-width:300px) {
+    .lp-camera-body { gap:8px; }
+    .lp-camera-mode { font-size:12px; }
+    .lp-shutter { width:60px; }
+  }
+`;
+
+// src/frontend/components/timeline-styles.ts
+var TIMELINE_STYLES = `
+  .lp-timeline-clock {
+    border-radius:23px; padding:0 var(--suite-pad); color:var(--lp-text); overflow-wrap:anywhere;
+    background:linear-gradient(116deg,color-mix(in srgb,var(--lp-accent) 15%,var(--lp-surface)),var(--lp-surface) 85%);
+  }
+  .lp-timeline-clock summary, .lp-event-people summary {
+    display:flex; align-items:center; gap:clamp(8px,3cqw,14px); list-style:none; cursor:pointer; padding-block:16px; border-radius:16px;
+  }
+  :is(.lp-timeline-clock,.lp-event-people) summary::-webkit-details-marker { display:none; }
+  .lp-timeline-clock summary > svg { flex:none; width:19px; height:19px; transform:rotate(-90deg); color:var(--lp-label); }
+  .lp-timeline-clock[open] summary > svg { transform:rotate(90deg); }
+  .lp-timeline-stamp {
+    flex:none; display:grid; justify-items:center; align-content:center; width:clamp(51px,17cqw,74px); aspect-ratio:1;
+    border-radius:17px; color:var(--lp-label); background:var(--lp-glass); box-shadow:var(--lp-glass-shadow);
+    font-weight:650; font-size:12px; line-height:1.15; text-transform:uppercase;
+  }
+  .lp-timeline-stamp strong { color:var(--lp-text); font-size:clamp(23px,8cqw,34px); font-weight:600; letter-spacing:-.04em; }
+  .lp-timeline-now { display:grid; flex:1; min-width:0; gap:3px; font-size:var(--suite-meta); font-variant-numeric:tabular-nums; }
+  .lp-timeline-now strong { font-size:calc(var(--suite-body) + 1px); letter-spacing:-.025em; font-weight:690; }
+  .lp-timeline-now small { font-size:inherit; color:var(--lp-secondary); }
+  .lp-clock-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; border-top:1px solid var(--lp-border); padding:14px 0; }
+  .lp-clock-fields p { margin:0; color:var(--lp-secondary); font-size:var(--suite-meta); }
+  .lp-timeline-section h2 { margin:8px 0 11px; font-weight:670; font-size:calc(var(--suite-body) + 5px); letter-spacing:-.03em; }
+  .lp-timeline-section + .lp-timeline-section { margin-top:22px; }
+  .lp-timeline-section ol { list-style:none; padding:0; margin:0; }
+  .lp-event { --beat:color-mix(in srgb,var(--event-color,var(--lp-accent)) 68%,var(--lp-text)); position:relative; padding-left:28px; }
+  .lp-event:not(:last-child) { padding-bottom:12px; }
+  .lp-event:not(:last-child)::before { content:''; position:absolute; top:23px; left:9px; height:100%; width:2px; background:var(--lp-border); }
+  .lp-event-dot { position:absolute; left:4px; top:17px; width:12px; height:12px; border-radius:50%; background:var(--beat); box-shadow:0 0 0 4px var(--lp-bg),0 0 0 5px color-mix(in srgb,var(--beat) 35%,transparent); }
+  .lp-event[data-completed=true] .lp-event-dot { left:0; top:13px; width:20px; height:20px; background:var(--lp-bg); color:var(--beat); box-shadow:inset 0 0 0 1.5px currentColor; }
+  .lp-event-dot svg { display:block; width:100%; height:100%; padding:2px; stroke-width:2.6; }
+  .lp-event-card {
+    appearance:none; border:0; width:100%; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; text-align:start;
+    padding:14px var(--suite-pad); border-radius:21px; font:inherit; color:var(--lp-text); background:var(--lp-surface); cursor:pointer;
+    overflow-wrap:anywhere; line-height:1.32; font-size:var(--suite-meta);
+  }
+  .lp-event-card:hover,.lp-event-card:focus-visible { background:color-mix(in srgb,var(--beat) 9%,var(--lp-surface)); }
+  .lp-event-card:active,.lp-timeline-link:active { opacity:.68; }
+  .lp-event-card > strong { font-size:calc(var(--suite-body) + 1px); letter-spacing:-.018em; font-weight:650; }
+  .lp-event-when,.lp-event-guests,.lp-event-meta { display:flex; align-items:center; gap:6px; min-width:0; }
+  .lp-event-when { color:color-mix(in srgb,var(--beat) 67%,var(--lp-text)); font-weight:600; }
+  .lp-event-card svg { flex:none; width:16px; height:16px; }
+  .lp-event-description,.lp-event-guests span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; color:var(--lp-secondary); font-size:calc(var(--suite-meta) + 1px); line-height:1.4; }
+  .lp-event-meta { gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .lp-event-lane { color:var(--lp-text); background:color-mix(in srgb,var(--beat) 15%,transparent); border-radius:12px; padding:4px 9px; font-weight:550; }
+  .lp-event-guests { color:var(--lp-secondary); }
+  .lp-event-guests span { -webkit-line-clamp:1; font-size:inherit; }
+  .lp-event-editor > :is(.lp-event-fields,.lp-event-people,.lp-event-complete) { border-radius:21px; padding:0 var(--suite-pad); background:var(--lp-surface); }
+  .lp-event-fields,.lp-event-times:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr); }
+  .lp-event-fields :is(.lp-label,.lp-field) { padding:12px 0 8px; gap:3px; color:var(--lp-secondary); font-size:var(--suite-meta); font-weight:560; overflow-wrap:anywhere; }
+  .lp-event-fields > * + *,.lp-event-times > * + * { border-top:1px solid var(--lp-border); }
+  .lp-event-fields .lp-field-label { color:inherit; font-size:inherit; font-weight:inherit; }
+  .lp-suite .lp-event-fields :is(input,textarea,select) { border:0; border-radius:6px; padding:6px 0; font-size:max(16px,var(--suite-body)); font-weight:430; color:var(--lp-text); background:transparent; }
+  .lp-event-fields select option { color:var(--lp-text); background:var(--lp-surface); }
+  .lp-suite .lp-event-fields .lp-event-title { font-size:calc(var(--suite-body) + 6px); letter-spacing:-.025em; font-weight:650; }
+  .lp-suite .lp-event-fields textarea { min-height:72px; field-sizing:content; max-height:220px; }
+  .lp-suite .lp-event-fields :is(input,textarea)::placeholder { color:var(--lp-secondary); opacity:1; }
+  .lp-event-editor :is(summary,.lp-event-complete) { font-size:var(--suite-body); font-weight:570; cursor:pointer; }
+  .lp-event-people summary svg { color:var(--lp-label); width:21px; height:21px; }
+  .lp-event-count { margin-inline-start:auto; color:var(--lp-secondary); }
+  .lp-event-people summary::after { content:''; width:8px; height:8px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+  .lp-event-people[open] summary::after { transform:rotate(225deg); }
+  .lp-event-people .lp-contact-check { color:var(--lp-text); font-size:var(--suite-body); overflow-wrap:anywhere; cursor:pointer; }
+  .lp-event-people .lp-contact-check input { accent-color:var(--lp-outgoing); }
+  .lp-event-people .lp-contact-check:last-child { border:0; }
+  .lp-event-people .lp-copy { font-size:var(--suite-meta); color:var(--lp-secondary); }
+  .lp-event-complete { display:flex; align-items:center; justify-content:space-between; min-height:57px; gap:8px; }
+  .lp-event-complete input { appearance:none; margin:0; width:48px; height:29px; padding:3px; border-radius:28px; background:color-mix(in srgb,var(--lp-text) 32%,var(--lp-surface)); cursor:pointer; }
+  .lp-event-complete input::after { content:''; display:block; background:white; border-radius:50%; width:23px; height:23px; box-shadow:0 1px 3px #0003; }
+  .lp-event-complete input:checked { background:var(--lp-outgoing); }
+  .lp-event-complete input:checked::after { transform:translateX(19px); }
+  .lp-timeline-link { appearance:none; padding:8px 14px; min-height:44px; margin:0; border:0; border-radius:24px; color:var(--lp-label); font:inherit; font-size:var(--suite-body); font-weight:560; background:none; cursor:pointer; }
+  .lp-timeline-link:hover { background:color-mix(in srgb,currentColor 7%,transparent); }
+  .lp-timeline-remove { color:color-mix(in srgb,var(--lp-text) 40%,#f33); }
+  .lp-event-confirm { display:grid; gap:14px; min-width:0; }
+  .lp-event-confirm p { margin:0; overflow-wrap:anywhere; font-size:var(--pocket-font-md); }
+`;
+
+// src/frontend/components/tracker-page-styles.ts
+var TRACKER_PAGE_STYLES = `
+  .lp-suite .lp-nav .lp-tracker-menu-toggle[aria-expanded=true] { background:color-mix(in srgb,var(--lp-accent) 18%,var(--lp-surface)); }
+  .lp-tracker-menu {
+    position:absolute; inset:calc(100% + 3px) var(--suite-pad) auto auto; z-index:20; display:grid;
+    width:min(222px,calc(100cqw - 2 * var(--suite-pad))); max-height:55dvh; overflow:auto; padding:5px;
+    border-radius:21px; background:var(--lp-glass); backdrop-filter:blur(26px) saturate(1.35);
+    box-shadow:var(--lp-glass-shadow),var(--lp-elevation);
+  }
+  .lp-tracker-menu-item {
+    appearance:none; min-height:46px; padding:10px 14px; border:0; border-radius:16px; background:none;
+    color:var(--lp-text); text-align:start; font:inherit; font-size:var(--suite-body); overflow-wrap:anywhere; cursor:pointer;
+  }
+  .lp-tracker-menu-item:first-child { color:var(--lp-label); font-weight:600; }
+  .lumiphone-shell .lp-tracker-menu-item:is(:hover,:focus-visible,:active) { background:color-mix(in srgb,var(--lp-accent) 13%,transparent); outline-offset:-3px; }
+
+  /* The wallpaper gallery also uses this scrolling rail. */
+  .lp-tracker-filters { display:flex; min-width:0; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+  .lp-tracker-dashboard > .lp-tracker-filters { gap:8px; padding-block:2px; }
+  .lp-tracker-filter {
+    flex:none; appearance:none; border:0; border-radius:24px; min-height:44px; padding:8px 16px; cursor:pointer;
+    background:var(--lp-surface); color:var(--lp-secondary); font:inherit; font-size:calc(var(--suite-meta) + 1px); font-weight:600;
+  }
+  .lp-tracker-filter[aria-pressed=true], .lp-tracker-primary { color:white; background:var(--lp-outgoing); }
+  .lumiphone-shell .lp-tracker-filter:focus-visible { outline-offset:-4px; outline-color:currentColor; }
+  .lp-tracker-filter[aria-pressed=false]:hover { background:color-mix(in srgb,var(--lp-accent) 12%,var(--lp-surface)); }
+  .lp-suite > .lp-content.lp-tracker-dashboard > [hidden] { display:none; }
+  .lp-tracker-empty { display:grid; justify-items:center; text-align:center; gap:10px; padding:12cqw 4px; }
+  .lp-tracker-empty h2 { margin:0; font-size:calc(var(--suite-body) + 5px); letter-spacing:-.03em; }
+  .lp-tracker-empty p { margin:0 0 12px; max-width:30ch; font-size:var(--suite-body); line-height:1.45; color:var(--lp-secondary); }
+  .lp-tracker-primary {
+    appearance:none; border:0; border-radius:28px; min-height:48px; padding:10px 18px; cursor:pointer;
+    font:inherit; font-size:var(--suite-body); font-weight:650; overflow-wrap:anywhere;
+  }
+  .lp-tracker-primary:enabled:hover { filter:brightness(1.08); }
+  .lp-tracker-filter:active, .lp-tracker-empty .lp-tracker-primary:active, .lp-tracker-settings button:enabled:active { opacity:.68; }
+
+  .lp-tracker-settings :is(.lp-tracker-group,.lp-tracker-macros) {
+    min-width:0; grid-template-columns:minmax(0,1fr); gap:10px; padding:var(--suite-pad); border:0;
+    border-radius:21px; background:var(--lp-surface); box-shadow:none; overflow-wrap:anywhere;
+  }
+  .lp-tracker-group:not([hidden]), .lp-tracker-macros:not([hidden]) { display:grid; }
+  .lp-tracker-settings :is(h2,h3,.lp-field-label) {
+    margin:0; color:var(--lp-text); font-size:var(--suite-body); font-weight:650; letter-spacing:-.02em; line-height:1.3; text-transform:none;
+  }
+  .lp-tracker-group.lp-settings-section .lp-field-label { font-size:calc(var(--suite-meta) + 1px); font-weight:550; }
+  .lp-tracker-group .lp-field + .lp-field, .lp-tracker-macros > .lp-settings-section { border-top:1px solid var(--lp-border); padding-top:12px; }
+  .lp-tracker-settings :is(.lp-field-help,.lp-tracker-help,.lp-copy) {
+    color:var(--lp-secondary); font-size:var(--suite-meta); margin:0; line-height:1.45; opacity:1;
+  }
+  .lp-tracker-settings .lp-tracker-group :is(input,select,textarea) {
+    min-width:0; min-height:44px; font-size:max(16px,var(--suite-body)); padding:10px; border-color:transparent; background:var(--lp-bg);
+  }
+  .lp-tracker-settings :disabled { opacity:.5; cursor:default; }
+  .lp-tracker-settings .lp-tracker-reset, .lp-tracker-settings .lp-tracker-macros button {
+    justify-self:start; min-height:44px; max-width:100%; border:0; border-radius:16px; padding:8px 12px; cursor:pointer;
+    background:color-mix(in srgb,var(--lp-accent) 10%,transparent); color:var(--lp-label); font:inherit; font-size:var(--suite-meta); font-weight:600;
+  }
+  .lp-tracker-settings .lp-tracker-reset:disabled { cursor:default; }
+  .lp-tracker-settings :is(.lp-tracker-reset,.lp-tracker-macros button):enabled:hover { background:color-mix(in srgb,var(--lp-accent) 17%,transparent); }
+  .lp-tracker-context-group { display:grid; min-width:0; gap:10px; padding-top:8px; }
+  .lp-tracker-context-group h2 { margin-inline:4px; }
+  .lp-tracker-context-group pre { margin:0; line-height:1.5; font-size:var(--suite-meta); }
+
+  /* Also rendered by the context settings macro library. */
+  .lp-tracker-macros { gap:10px; }
+  .lp-tracker-macros[hidden], .lumiphone-shell .lp-tracker-settings [hidden] { display:none; }
+  .lp-tracker-macros code { font-size:var(--suite-meta,12px); overflow-wrap:anywhere; user-select:text; }
+  @container handset (max-width:310px) {
+    .lp-tracker-settings .lp-tracker-group select { font-size:14px; padding-inline:5px; }
+    .lp-tracker-filter { padding-inline:12px; }
+  }
+`;
+
+// src/frontend/components/setup-styles.ts
+var SETUP_STYLES = `
+  .lumiphone-shell .lp-home-setup {
+    display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:3px 12px;
+    padding:14px; border-radius:23px; color:var(--lp-text); background:var(--lp-glass);
+    backdrop-filter:blur(22px) saturate(140%); box-shadow:var(--lp-glass-shadow); overflow-wrap:anywhere;
+  }
+  .lp-home-setup .lp-setup-icon {
+    grid-row:1 / 3; display:grid; place-items:center; width:44px; height:44px; border-radius:13px;
+    background:linear-gradient(145deg,color-mix(in srgb,var(--lp-accent) 30%,var(--lp-surface)),var(--lp-surface));
+    box-shadow:var(--lp-glass-shadow); color:var(--lp-label);
+  }
+  .lp-home-setup .lp-setup-icon svg { width:30px; height:30px; stroke-width:1.5; }
+  .lp-home-setup strong { font-size:calc(16px * var(--pocket-ui-scale,1)); letter-spacing:-.025em; line-height:1.25; }
+  .lp-home-setup p { margin:0; color:var(--lp-secondary); font-size:calc(13px * var(--pocket-ui-scale,1)); line-height:1.38; }
+  .lp-home-setup .lp-setup-actions { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; }
+  .lumiphone-shell .lp-home-setup .lp-button { flex:1 1 auto; font-size:var(--pocket-font-md); }
+
+  /* The system modal is outside the themed handset. Keep its own scroll and dismissal chrome. */
+  .lp-setup {
+    --lp-text:var(--lumiverse-text,#f5f4f7); --lp-surface:var(--lumiverse-bg-elevated,#201e25);
+    --lp-surface-2:var(--lumiverse-surface-raised,var(--lp-surface)); --lp-accent:var(--lumiverse-primary,#aac5ff);
+    --lp-border:var(--lumiverse-border,color-mix(in srgb,var(--lp-text) 14%,transparent));
+    --lp-secondary:color-mix(in srgb,var(--lp-text) 74%,var(--lp-surface));
+    --lp-label:color-mix(in srgb,var(--lp-accent) 55%,var(--lp-text));
+    --setup-fill:color-mix(in srgb,var(--lp-text) 6%,transparent);
+    container:pocket-setup / inline-size; display:grid; grid-template-columns:minmax(0,1fr); gap:12px;
+    width:100%; min-width:0; color:var(--lp-text); font:400 14px/1.42 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+    overflow-wrap:anywhere; padding:3px;
+  }
+  .lp-setup, .lp-setup * { box-sizing:border-box; }
+  .lp-setup :is(.lp-setup-stage,.lp-setup-profile,.lp-identity-library) {
+    min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding:clamp(12px,3cqi,18px);
+    background:var(--lp-surface-2); border:1px solid var(--lp-border); border-radius:20px;
+  }
+  .lp-setup .lp-setup-stage-heading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+  .lp-setup .lp-setup-stage-title { margin:0; font-weight:700; font-size:17px; line-height:1.3; letter-spacing:-.025em; }
+  .lp-setup .lp-setup-status { margin-inline-start:auto; color:var(--lp-secondary); font-size:13px; }
+  .lp-setup .lp-setup-status[data-ready=true] { color:var(--lp-label); font-weight:600; }
+  .lp-setup .lp-setup-status[data-ready=true]::before { content:'✓ '; }
+  .lp-setup .lp-copy, .lp-setup-mode-copy > span { color:var(--lp-secondary); font-size:13px; line-height:1.45; margin:0; }
+  .lp-setup .lp-row, .lp-setup-footer { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .lp-setup-footer .lp-copy { flex:1 1 160px; }
+  .lp-setup :is(.lp-button,.lp-select,.lp-input,.lp-textarea), .lumiphone-shell .lp-home-setup .lp-button {
+    max-width:100%; min-width:0; min-height:44px; border:0; border-radius:99px; padding:10px 16px;
+    font-family:inherit; font-weight:600; line-height:1.35; color:var(--lp-label); background:color-mix(in srgb,var(--lp-accent) 13%,transparent);
+  }
+  .lp-setup .lp-button, .lumiphone-shell .lp-home-setup .lp-button { cursor:pointer; white-space:normal; overflow-wrap:anywhere; }
+  .lp-setup .lp-button { font-size:14px; }
+  .lp-setup .lp-button-quiet, .lumiphone-shell .lp-home-setup .lp-button-quiet { color:var(--lp-text); background:color-mix(in srgb,var(--lp-text) 7%,transparent); }
+  .lp-setup .lp-setup-start { color:var(--lumiverse-text-on-primary,#15151a); background:var(--lp-accent); }
+  .lumiphone-shell .lp-home-setup .lp-setup-start { flex-grow:2; color:white; background:var(--lp-outgoing); }
+  .lp-setup .lp-setup-back { background:none; color:var(--lp-label); padding-inline:0; }
+  .lp-setup :is(.lp-select,.lp-input,.lp-textarea) {
+    width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--lp-border); font-size:15px; font-weight:400;
+    color:var(--lp-text); background:var(--setup-fill);
+  }
+  .lp-setup .lp-select option { color:var(--lp-text); background:var(--lp-surface); }
+  .lp-setup .lp-textarea { min-height:78px; resize:vertical; }
+  .lp-setup :is(.lp-textarea,.lp-input)::placeholder { color:var(--lp-secondary); }
+  .lp-setup :is(.lp-button,.lp-select,.lp-input,.lp-textarea):disabled { opacity:.55; cursor:default; }
+  :is(.lp-setup,.lp-home-setup) :is(button,input,select,textarea):focus-visible { outline:2px solid var(--lp-accent); outline-offset:2px; }
+  @media(hover:hover) {
+    :is(.lp-setup,.lp-home-setup) .lp-button:enabled:hover, .lp-setup-mode:hover { box-shadow:inset 0 0 0 1px var(--lp-label); }
+  }
+  :is(.lp-setup,.lp-home-setup) .lp-button:enabled:active { opacity:.7; }
+  .lp-setup-modes, .lp-setup-generation { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .lp-setup-generation > select { grid-column:1 / -1; }
+  .lp-setup .lp-model-combobox { min-width:0; }
+  .lp-setup .lp-setup-connection-select [role=listbox] { position:relative; inset:auto; margin-top:6px; }
+  .lp-setup-mode { display:flex; align-items:flex-start; gap:9px; cursor:pointer; padding:12px; border-radius:14px; background:var(--setup-fill); }
+  .lp-setup-mode:has(:checked) { background:color-mix(in srgb,var(--lp-accent) 12%,transparent); box-shadow:inset 0 0 0 1.5px var(--lp-accent); }
+  .lp-setup-mode input { flex:none; appearance:auto; margin:2px 0 0; accent-color:var(--lp-accent); width:17px; height:17px; }
+  .lp-setup-mode-copy { display:grid; gap:3px; min-width:0; }
+  .lp-setup-title { margin:2px 0 4px; font-size:25px; line-height:1.2; letter-spacing:-.04em; }
+  .lp-setup-field { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; font-size:13px; font-weight:600; }
+  .lp-setup-profile-actions .lp-setup-start { margin-inline-start:auto; }
+  .lp-setup .lp-enrichment-stop { background:color-mix(in srgb,var(--lumiverse-danger,#ed7181) 18%,transparent); color:var(--lp-text); }
+  .lp-setup .lp-operation-progress { font-size:13px; }
+  .lp-setup .lp-operation-progress[data-phase=error] { border-color:var(--lumiverse-danger,#ed7181); }
+  @media(prefers-reduced-motion:reduce) { .lp-setup .lp-indeterminate::after { animation:none; left:0; } }
+  @container pocket-setup (min-width:480px) {
+    .lp-setup .lp-setup-profile { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 10px; }
+    .lp-setup-profile .lp-setup-field:has(select,textarea) { grid-column:1 / -1; }
+  }
+  @container pocket-setup (max-width:479px) {
+    .lp-setup-modes, .lp-setup-generation { grid-template-columns:minmax(0,1fr); }
+    .lp-setup-footer .lp-copy { flex-basis:100%; }
+    .lp-setup :is(.lp-row,.lp-setup-footer) .lp-button { flex:1 1 auto; padding-inline:12px; }
+    .lp-setup :is(.lp-input,.lp-select,.lp-textarea) { font-size:16px; }
+  }
+`;
 
 // src/frontend/components/tracker-design-styles.ts
 var TRACKER_DESIGN_STYLES = `
@@ -54629,6 +55790,10 @@ var SURFACE_TOKENS = `
     --lp-incoming:color-mix(in srgb,var(--lp-text) 8%,var(--lp-bg)); --lp-destructive:#ed7c8c; --lp-success:#71cfa1;
     --lp-ease:cubic-bezier(.2,.8,.2,1); --lp-sheet-bg:var(--lp-bg,#141319);
     --lp-elevation:0 12px 36px #0002;
+    --lp-glass:color-mix(in srgb,var(--lp-surface) 86%,transparent);
+    --lp-glass-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lp-text) 10%,transparent),inset 0 1px 1px #ffffff29,0 2px 4px #0001,0 5px 14px #12132912;
+    --lp-label:color-mix(in srgb,var(--lp-accent) 54%,var(--lp-text));
+    --lp-secondary:color-mix(in srgb,var(--lp-text) 72%,var(--lp-surface));
     --pocket-font-xs:calc(10px * var(--pocket-ui-scale,1));
     --pocket-font-sm:calc(12px * var(--pocket-ui-scale,1));
     --pocket-font-md:calc(14px * var(--pocket-ui-scale,1));
@@ -54700,36 +55865,42 @@ ${SURFACE_TOKENS}
   :is(.lumiphone-shell :is(.lp-accent-control,.lp-palette-sections),.lp-icon-pack-colors) .lp-color-input::-webkit-color-swatch-wrapper { padding:0; }
   :is(.lumiphone-shell :is(.lp-accent-control,.lp-palette-sections),.lp-icon-pack-colors) .lp-color-input::-webkit-color-swatch { border:0; border-radius:50%; }
   :is(.lumiphone-shell :is(.lp-accent-control,.lp-palette-sections),.lp-icon-pack-colors) .lp-color-input::-moz-color-swatch { border:0; border-radius:50%; }
-  .lp-theme-live { display:grid; gap:12px; border-radius:22px; padding:20px; min-height:145px; border:1px solid var(--lp-border); }
-  .lp-theme-live .lp-message-surface { justify-self:end; }
+  .lumiphone-shell .lp-bezel-finishes { display:flex; flex-wrap:wrap; gap:4px; justify-content:space-evenly; }
+  .lp-bezel-finishes button { appearance:none; border:0; padding:0; border-radius:50%; width:44px; height:44px; background:none; cursor:pointer; display:grid; place-items:center; }
+  .lp-bezel-finishes button::before { content:''; width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#fff7,transparent 55%,#0003),var(--lp-finish); box-shadow:inset 0 0 0 1px #fff5,0 1px 3px #0003; }
+  .lp-bezel-finishes button[aria-pressed=true]::before { outline:2px solid var(--lp-label); outline-offset:3px; }
+  .lp-theme-live { display:grid; gap:9px; border-radius:27px; padding:16px; min-height:145px; border:4px solid var(--lp-preview-finish); box-shadow:inset 0 0 0 3px #060608,0 5px 14px #0001; }
+  .lp-theme-live .lp-theme-preview-header { text-align:center; font-size:14px; }
+  .lp-theme-live :is(.lp-message-surface,.lp-theme-preview-incoming) { justify-self:end; font-size:15px; padding:var(--lp-bubble-padding,8px) 14px; border-radius:var(--lp-bubble-radius,19px); }
+  .lp-theme-live .lp-theme-preview-incoming { justify-self:start; }
   .lumiphone-shell .lp-color-grid { grid-template-columns:minmax(0,1fr); }
   .lumiphone-shell .lp-home-activity-item { grid-template-columns:minmax(0,1fr) 16px; gap:4px 8px; padding:12px; border-radius:18px; }
   .lp-home-activity-item strong { grid-column:1; font-size:12px; }
   .lp-home-activity-item > span:not(.lp-home-activity-arrow) { grid-row:2; grid-column:1; font-size:11px; }
   .lp-home-activity-arrow { grid-column:2; grid-row:1 / 3; }
-  .lumiphone-shell .lp-conversation-row { width:100%; min-height:80px; background:transparent; color:var(--lp-text); border:0; border-bottom:1px solid var(--lp-border); text-align:left; padding:12px 0; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-conversation-row { width:100%; min-height:80px; background:transparent; color:var(--lp-text); border:0; border-bottom:1px solid var(--lp-border); text-align:left; padding:12px 0; }
   .lumiphone-shell .lp-avatar { width:calc(44px * var(--pocket-ui-scale,1)); height:calc(44px * var(--pocket-ui-scale,1)); flex:0 0 calc(44px * var(--pocket-ui-scale,1)); aspect-ratio:1; font-size:calc(17px * var(--pocket-ui-scale,1)); }
   .lumiphone-shell .lp-identity-line { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
   .lumiphone-shell .lp-identity-name { font-size:14px; line-height:1.35; }
   .lumiphone-shell .lp-identity-meta { font-size:10px; }
   .lumiphone-shell .lp-identity-description { font-size:12px; line-height:1.5; }
-  .lp-conversation-row .lp-identity-line { flex-wrap:nowrap; justify-content:space-between; }
-  .lp-conversation-row .lp-identity-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .lp-conversation-row .lp-identity-meta { white-space:nowrap; flex-shrink:0; }
-  .lumiphone-shell .lp-bubbles { gap:12px; padding:16px 12px 24px; }
-  .lp-message-surface, .lumiphone-shell .lp-bubble { padding:10px 13px; border-radius:var(--lp-radius-bubble,18px); font-size:var(--pocket-font-md,14px); line-height:1.5; overflow-wrap:anywhere; box-shadow:none; }
-  .lumiphone-shell .lp-bubble { max-width:86%; position:relative; }
-  .lumiphone-shell .lp-bubble[data-sender="persona"] { background:var(--lp-outgoing); color:#fff; border-bottom-right-radius:7px; }
-  .lumiphone-shell .lp-bubble[data-sender="contact"] { background:var(--lp-incoming); border-bottom-left-radius:7px; }
-  .lumiphone-shell .lp-bubble::after { display:none; }
-  .lumiphone-shell .lp-bubble[data-burst-continuation="true"] { margin-top:-8px; }
-  .lumiphone-shell .lp-bubble[data-burst-continuation="true"][data-sender="persona"] { border-top-right-radius:7px; }
-  .lumiphone-shell .lp-bubble[data-burst-continuation="true"][data-sender="contact"] { border-top-left-radius:7px; }
-  .lumiphone-shell .lp-group-message { max-width:94%; margin-top:0; }
-  .lumiphone-shell .lp-group-message[data-continuation="true"] { margin-top:-8px; }
-  .lumiphone-shell .lp-group-message .lp-bubble { max-width:100%; margin-top:0; }
-  .lumiphone-shell .lp-bubble-time { font-size:9px; opacity:.78; padding-right:30px; min-height:22px; margin-top:6px; }
-  .lp-message-more { position:absolute; bottom:2px; right:2px; width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:inherit; font-size:20px; cursor:pointer; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row .lp-identity-line { flex-wrap:nowrap; justify-content:space-between; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row .lp-identity-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row .lp-identity-meta { white-space:nowrap; flex-shrink:0; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubbles { gap:12px; padding:16px 12px 24px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble { padding:10px 13px; border-radius:var(--lp-radius-bubble,18px); font-size:var(--pocket-font-md,14px); line-height:1.5; overflow-wrap:anywhere; box-shadow:none; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble { max-width:86%; position:relative; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender="persona"] { background:var(--lp-outgoing); color:#fff; border-bottom-right-radius:7px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender="contact"] { background:var(--lp-incoming); border-bottom-left-radius:7px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble::after { display:none; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-burst-continuation="true"] { margin-top:-8px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-burst-continuation="true"][data-sender="persona"] { border-top-right-radius:7px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-burst-continuation="true"][data-sender="contact"] { border-top-left-radius:7px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-group-message { max-width:94%; margin-top:0; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-group-message[data-continuation="true"] { margin-top:-8px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-group-message .lp-bubble { max-width:100%; margin-top:0; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble-time { font-size:9px; opacity:.78; padding-right:30px; min-height:22px; margin-top:6px; }
+  :where([data-pocket-app="dating"]) .lp-message-more { position:absolute; bottom:2px; right:2px; width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:inherit; font-size:20px; cursor:pointer; }
   .lp-sheet { box-sizing:border-box; width:min(440px,calc(100% - 24px)); max-height:calc(100dvh - 48px); border:1px solid var(--lp-border,#ffffff25); border-radius:calc(24px * var(--pocket-ui-scale,1)); padding:0; background:var(--lp-sheet-bg,#17151d); color:var(--lp-text,#f7f5ff); box-shadow:0 24px 80px #0008; }
   .lp-sheet::backdrop { background:#0006; backdrop-filter:blur(4px); }
   .lp-sheet-panel { display:grid; gap:calc(16px * var(--pocket-ui-scale,1)); padding:calc(20px * var(--pocket-ui-scale,1)); padding-bottom:max(calc(20px * var(--pocket-ui-scale,1)),env(safe-area-inset-bottom)); }
@@ -54742,25 +55913,8 @@ ${SURFACE_TOKENS}
   .lp-notification-dismiss { min-width:44px; align-self:start; height:44px; }
   .lp-notification-open time { margin-top:6px; }
   .lp-notification-open strong { font-size:13px; }
-  .lumiphone-shell .lp-note-editor { display:flex; flex-direction:column; min-height:calc(100% - 64px); gap:8px; }
-  .lumiphone-shell .lp-note-editor :is(.lp-note-title,.lp-note-body) { border:0; background:transparent; padding:8px 0; border-radius:0; }
-  .lumiphone-shell .lp-note-editor .lp-note-title { font-size:24px; font-weight:700; }
-  .lumiphone-shell .lp-note-editor .lp-note-body { flex:1; min-height:240px; line-height:1.8; resize:vertical; }
-  .lumiphone-shell .lp-note-card { text-align:left; color:var(--lp-text); }
-  .lumiphone-shell .lp-weather-hero { min-height:280px; border-radius:24px; padding:24px; }
-  .lp-weather-note { margin:8px 4px; font-size:14px; line-height:1.7; color:var(--lp-muted); }
-  .lumiphone-shell .lp-event[data-completed="true"] { opacity:1; }
-  .lumiphone-shell .lp-event[data-completed="true"] .lp-title { text-decoration:none; color:var(--lp-muted); }
-  .lp-event-card { width:100%; text-align:left; color:var(--lp-text); }
-  .lp-event-card .lp-status-badge { margin-top:8px; }
   .lumiphone-shell .lp-status-badge { font-size:10px; }
-  .lumiphone-shell .lp-camera { min-height:100%; }
-  .lumiphone-shell .lp-viewfinder { min-height:240px; border-radius:0; margin:0; }
-  .lumiphone-shell .lp-camera-controls { gap:6px; }
-  .lp-camera .lp-disclosure { background:#16161a; }
-  .lp-camera .lp-disclosure > summary { color:#e9e7ef; }
   .lp-media-viewer { --lp-text:#f7f5ff; --lp-bg:#141319; --lp-muted:#b9b5c5; --lp-border:#ffffff22; }
-  .lp-media-viewer .lp-gallery-actions { display:flex; flex-wrap:wrap; justify-content:space-around; gap:8px; padding:16px 0; }
   .lp-media-viewer .lp-button { min-height:44px; font-size:13px; color:var(--lp-text); background:#ffffff0b; }
   .lp-bubble.lp-call-history { align-self:center; max-width:90%; border-radius:16px; background:var(--lp-surface); border:1px solid var(--lp-border); text-align:center; }
   @container (max-width:360px) {
@@ -54829,7 +55983,6 @@ var LAUNCHER_STYLES = `
   .lumiphone-shell .lp-launcher .lp-home-head { padding:10px 2px 14px; flex-wrap:wrap; gap:16px; }
   .lumiphone-shell .lp-launcher .lp-home-clock { font-size:clamp(36px,calc(46px * var(--pocket-ui-scale)),58px); font-weight:300; letter-spacing:-.055em; }
   .lp-launcher .lp-home-date { margin-bottom:7px; font-weight:500; }
-  .lp-launcher .lp-home-weather { min-height:44px; max-width:100%; cursor:pointer; }
   .lumiphone-shell .lp-launcher .lp-app-grid { gap:var(--lp-launcher-row-gap) 8px; grid-auto-rows:minmax(var(--lp-launcher-row),auto); flex:none; }
   .lp-launcher .lp-app-grid > .lp-app-icon { align-self:start; align-content:start; height:var(--lp-launcher-row); }
   .lumiphone-shell .lp-launcher .lp-app-icon { gap:8px; min-height:74px; border-radius:16px; padding:3px 0; }
@@ -54862,19 +56015,28 @@ var LAUNCHER_STYLES = `
   .lp-launcher-widget[data-size="compact"] .lp-tracker-update { display:none; }
   .lp-launcher-widget .lp-tracker-readout { overflow-wrap:anywhere; }
   .lp-launcher-widget .lp-tracker-reading { min-width:0; }
-  .lp-launcher-weather-card { height:100%; padding:14px; border:1px solid #ffffff25; border-radius:18px; background:linear-gradient(145deg,#305e87,#20394f); color:#fff; display:grid; align-content:start; gap:6px; }
-  .lp-launcher-weather-card h3, .lp-launcher-clock-card h3 { margin:0; font-family:inherit; font-size:12px; line-height:1.4; font-weight:600; }
-  .lp-launcher-weather-card p { margin:0; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
-  .lp-launcher-weather-location, .lp-launcher-weather-range { opacity:.75; }
-  .lp-launcher-weather-reading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
-  .lp-launcher-weather-temp { font-size:clamp(24px,calc(28px * var(--pocket-ui-scale)),36px); font-weight:400; line-height:1.2; }
-  .lp-launcher-weather-card .lp-weather-glyph { width:36px; height:36px; flex:none; color:#ffe6b2; }
-  .lp-launcher-weather-card[data-variant="card"] { align-content:space-between; }
-  .lp-launcher-weather-card[data-variant="stripe"] { padding:10px; container-type:inline-size; }
-  .lp-launcher-weather-card[data-variant="stripe"] :is(h3,.lp-launcher-weather-location,.lp-launcher-weather-range) { display:none; }
-  .lp-launcher-weather-card[data-variant="stripe"] .lp-weather-glyph { width:24px; height:24px; }
-  .lp-launcher-weather-card[data-variant="stripe"] .lp-launcher-weather-reading { flex-wrap:nowrap; gap:6px; }
-  .lp-launcher-weather-card[data-variant="stripe"] .lp-launcher-weather-temp { font-size:min(calc(26px * var(--pocket-ui-scale)),20cqw); }
+  .lp-launcher-clock-card h3 { margin:0; font-family:inherit; font-size:12px; line-height:1.4; font-weight:600; }
+  .lp-launcher-weather-card {
+    height:100%; padding:12px; border-radius:18px; container-type:inline-size;
+    display:grid; grid-template:'place place' auto 'reading icon' 1fr 'condition condition' auto 'range range' auto / minmax(0,1fr) auto;
+    align-items:center; gap:3px; font-size:clamp(12px,calc(13px * var(--pocket-ui-scale)),15px); line-height:1.25;
+  }
+  .lp-launcher-weather-card > * { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .lp-launcher-weather-card h3 { grid-area:place; margin:0; font:inherit; font-weight:650; }
+  .lp-launcher-weather-temp { grid-area:reading; font-size:min(44px,26cqw); line-height:1.12; font-weight:360; letter-spacing:-.045em; }
+  .lp-launcher-weather-temp small { font-size:.5em; vertical-align:top; line-height:1.65; }
+  .lp-launcher-weather-condition { grid-area:condition; font-weight:600; }
+  .lp-launcher-weather-range { grid-area:range; white-space:pre; font-size:.94em; }
+  .lp-launcher-weather-card .lp-weather-glyph { grid-area:icon; width:min(32cqw,68px); }
+  .lp-launcher-weather-card[data-variant="stripe"] { padding:8px 11px; grid-template:'reading icon' auto 'condition condition' auto / minmax(0,1fr) auto; gap:0 3px; align-content:center; }
+  .lp-launcher-weather-card[data-variant="stripe"] :is(h3,.lp-launcher-weather-range) { display:none; }
+  .lp-launcher-weather-card[data-variant="stripe"] .lp-weather-glyph { width:min(30cqw,34px); }
+  .lp-launcher-weather-card[data-variant="stripe"] .lp-launcher-weather-temp { font-size:min(28px,24cqw); }
+  .lp-launcher-widget[data-size="wide"] .lp-launcher-weather-card[data-variant="stripe"] {
+    grid-template:'reading place icon' auto 'reading condition icon' auto / auto minmax(0,1fr) auto; gap:2px 10px;
+  }
+  .lp-launcher-widget[data-size="wide"] .lp-launcher-weather-card[data-variant="stripe"] h3 { display:block; }
+  .lp-launcher-widget[data-size="wide"] .lp-launcher-weather-card[data-variant="stripe"] .lp-launcher-weather-temp { max-width:36cqw; }
   .lp-launcher-clock-card { height:100%; padding:4px 2px; border:0; background:transparent; color:#fff; display:grid; align-content:center; gap:4px; container-type:inline-size; text-shadow:0 2px 12px #0006; }
   .lp-launcher-clock-date { margin:0; font-size:clamp(10px,calc(11px * var(--pocket-ui-scale)),13px); line-height:1.4; opacity:.82; }
   .lp-launcher-clock-time { font-size:min(calc(34px * var(--pocket-ui-scale)),22cqw); line-height:1.1; font-weight:300; white-space:nowrap; letter-spacing:-.045em; }
@@ -54915,7 +56077,6 @@ var LAUNCHER_STYLES = `
   .lp-launcher-empty { grid-column:1/-1; font-size:13px; line-height:1.6; color:#ffffffb0; padding:22px 10px; text-align:center; }
   .lp-launcher-error { padding:12px; border-radius:12px; background:#771d35; color:#fff; font-size:13px; }
   .lp-launcher .lp-home-activity { margin:4px 0 0; }
-  .lp-launcher .lp-home-setup { margin-bottom:0; }
   :is(.lp-launcher,.lp-store) .lp-icon-messages { background:linear-gradient(145deg,#66d694,#249c69); }
   :is(.lp-launcher,.lp-store) .lp-icon-camera { background:linear-gradient(145deg,#657081,#323b4b); }
   :is(.lp-launcher,.lp-store) .lp-icon-gallery { background:linear-gradient(145deg,#edac79,#c66792); }
@@ -54929,158 +56090,143 @@ var LAUNCHER_STYLES = `
 
 // src/frontend/components/app-store-styles.ts
 var APP_STORE_STYLES = `
-  .lumiphone-shell .lp-store { gap:18px; }
-  .lp-store-discovery { display:grid; gap:24px; min-width:0; }
-  .lp-store-intro h2 { margin:7px 0 0; font-size:clamp(23px,calc(25px * var(--pocket-ui-scale)),30px); line-height:1.13; letter-spacing:-.04em; font-weight:650; color:var(--lp-text); }
-  .lp-store-eyebrow { display:block; font-size:9px; font-weight:650; letter-spacing:.12em; opacity:.7; }
-  .lp-store-note { margin:0; font-size:11px; line-height:1.5; color:var(--lp-muted); }
-  .lp-store .lp-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
-  .lp-store-search { display:flex; align-items:center; gap:9px; width:100%; min-width:0; position:sticky; top:0; z-index:4; border:1px solid var(--lp-border); border-radius:999px; padding:0 14px; background:color-mix(in srgb,var(--lp-surface) 94%,var(--lp-bg)); backdrop-filter:blur(20px); box-shadow:0 3px 14px #0000000a; }
-  .lp-store-search-icon { width:19px; height:19px; flex:none; display:grid; place-items:center; color:var(--lp-muted); }
-  .lp-store-search-icon svg { display:block; width:100%; height:100%; }
-  .lumiphone-shell .lp-store-search input { flex:1; width:100%; min-width:0; min-height:46px; padding:10px 0; border:0; border-radius:0; background:transparent; box-shadow:none; font-size:clamp(12px,calc(13px * var(--pocket-ui-scale)),15px); }
-  .lp-store-search:focus-within { border-color:var(--lp-accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--lp-accent) 18%,transparent); }
-  .lp-store .lp-store-search input:focus-visible { outline:0; }
-  .lp-store-filters { display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px; }
-  .lp-store-filter { flex:none; border:1px solid var(--lp-border); border-radius:999px; padding:7px 12px; min-height:34px; font:inherit; font-size:11px; color:var(--lp-muted); background:transparent; cursor:pointer; }
-  .lp-store-filter[aria-pressed="true"] { color:var(--lp-text); background:var(--lp-surface-2); border-color:var(--lp-accent); }
-  .lp-store-collection { min-width:0; display:grid; gap:10px; }
-  .lp-store-section-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .lp-store-section-heading h2, .lp-store-catalog-title { margin:0; font-size:clamp(17px,calc(18px * var(--pocket-ui-scale)),22px); font-weight:650; letter-spacing:-.025em; color:var(--lp-text); }
-  .lp-store-rail-controls { display:flex; gap:4px; flex:none; }
-  .lp-store-rail-control { width:30px; height:30px; border:1px solid var(--lp-border); border-radius:50%; padding:0; background:var(--lp-surface); color:var(--lp-text); font:inherit; font-size:20px; cursor:pointer; }
-  .lp-store-rail { min-width:0; width:100%; display:grid; grid-auto-flow:column; grid-auto-columns:min(86%,300px); gap:12px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x proximity; scroll-padding:4px; overscroll-behavior-x:contain; scrollbar-width:none; padding:4px 4px 10px; border-radius:8px; }
-  .lp-store-rail:focus-visible { outline:2px solid var(--lp-accent); outline-offset:2px; }
-  .lp-store-rail > * { scroll-snap-align:start; min-width:0; }
-  .lp-store-feature { border:1px solid var(--lp-border); border-radius:22px; overflow:hidden; background:var(--lp-surface); }
-  .lp-store-banner { position:relative; overflow:hidden; width:100%; aspect-ratio:16/10; background:#434466; }
+  .lp-store-page {
+    --store-pad:17px;
+    --store-body:clamp(14px,calc(16px * var(--pocket-ui-scale)),19px);
+    --store-small:clamp(12px,calc(13px * var(--pocket-ui-scale)),16px);
+    --store-wash:color-mix(in srgb,var(--lp-text) 8%,transparent);
+    --store-target:36px;
+    display:flex; flex-direction:column; container:store / size; overflow-anchor:none;
+    scroll-padding-block:76px; scrollbar-width:none;
+  }
+  .lp-store-page [hidden] { display:none !important; }
+  .lp-store-page :where(button) { appearance:none; padding:0; margin:0; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; }
+  .lp-store-page button:focus-visible, .lp-store-rail:focus-visible { outline:2px solid var(--lp-label); outline-offset:-2px; }
+  .lp-store-page button:disabled { cursor:default; }
+  .lp-store-page button:enabled:active { opacity:.66; }
+  .lp-store-page :where(h2,h3,p) { margin:0; color:inherit; }
+  .lp-store-page h2, .lp-store-page h3 { font-size:clamp(18px,calc(20px * var(--pocket-ui-scale)),24px); font-weight:675; line-height:1.22; letter-spacing:-.031em; }
+  .lp-store-page small, .lp-store-count, .lp-store-note { display:block; font-size:var(--store-small); line-height:1.34; color:var(--lp-secondary); font-weight:430; letter-spacing:-.01em; }
+  .lp-store-page .lp-sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .lumiphone-shell .lp-store-page .lp-nav {
+    display:flex; flex:none; align-items:center; gap:8px; justify-content:space-between; padding:6px var(--store-pad) 12px;
+    background:color-mix(in srgb,var(--lp-bg) 92%,transparent); border:0;
+  }
+  .lumiphone-shell .lp-store-page .lp-nav-title { font-size:clamp(15px,calc(17px * var(--pocket-ui-scale)),20px); font-weight:650; letter-spacing:-.025em; }
+  .lumiphone-shell .lp-store-page[data-store-screen=catalog] .lp-nav-title { margin-right:auto; font-size:clamp(24px,9.4cqw,35px); font-weight:735; letter-spacing:-.04em; line-height:1.12; }
+  .lumiphone-shell .lp-store-page .lp-nav-action, .lp-store-close {
+    display:grid; place-items:center; width:44px; height:44px; flex:none; padding:0; border-radius:50%; background:var(--lp-glass);
+    color:var(--lp-label); box-shadow:var(--lp-glass-shadow);
+  }
+  .lp-store-page .lp-nav svg, .lp-store-close svg { width:22px; height:22px; }
+  .lp-store-notice { position:absolute; inset:100% var(--store-pad) auto; display:flex; align-items:center; gap:8px; padding:6px 6px 6px 12px; border-radius:14px; background:var(--lp-surface); color:var(--lp-text); box-shadow:var(--lp-glass-shadow); font-size:var(--store-small); overflow-wrap:anywhere; }
+  .lp-store-error { flex:1; max-height:30cqh; overflow:auto; }
+  .lp-store-dismiss { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:50%; }
+  .lumiphone-shell .lp-content.lp-store { display:flex; flex:1 0 auto; flex-direction:column; gap:0; padding:0 var(--store-pad) 7px; font-size:var(--store-body); line-height:1.28; overflow-wrap:anywhere; }
+  .lp-store-overview { flex:auto; }
+  .lp-store-search {
+    order:1; display:flex; flex:none; align-items:center; gap:8px; position:sticky; bottom:7px; z-index:3; min-height:45px;
+    border-radius:25px; margin-top:15px; padding:0 13px; color:var(--lp-secondary); background:var(--lp-glass);
+    box-shadow:var(--lp-glass-shadow); backdrop-filter:blur(18px) saturate(150%);
+  }
+  .lp-store-search::before { content:''; position:absolute; inset:-12px calc(-1 * var(--store-pad)) -10px; z-index:-1; pointer-events:none; background:linear-gradient(transparent,var(--lp-bg) 22%); mask:linear-gradient(black 0 0) content-box exclude,linear-gradient(black 0 0); padding:12px var(--store-pad) 10px; }
+  .lp-store-search-icon, .lp-store-search-icon svg { display:block; width:20px; height:20px; }
+  .lumiphone-shell .lp-store-search .lp-input { flex:1; min-width:0; min-height:44px; padding:0; border:0; background:transparent; font-size:max(16px,var(--store-body)); box-shadow:none; }
+  .lp-store-search input::placeholder { color:var(--lp-secondary); opacity:1; }
+  .lp-store-search:focus-within { outline:2px solid var(--lp-label); outline-offset:1px; }
+  .lp-store-filters { display:flex; align-items:stretch; padding:3px; background:var(--store-wash); border-radius:23px; }
+  .lp-store-filter { flex:auto; min-width:0; padding:3px 5px; min-height:var(--store-target); border-radius:21px; font-size:var(--store-small); line-height:1.2; font-weight:560; color:var(--lp-secondary); }
+  .lp-store-filter[aria-pressed=true] { background:var(--lp-surface); color:var(--lp-text); box-shadow:0 1px 5px #0002; }
+  .lp-store-section-heading { margin:12px 0 6px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .lp-store-count { flex:none; }
+  .lp-store-rail-controls { display:flex; flex:none; }
+  .lp-store-rail-control { display:grid; place-items:center; width:var(--store-target); height:var(--store-target); color:var(--lp-label); border-radius:50%; }
+  .lp-store-rail-control:disabled { opacity:.35; }
+  .lp-store-rail-control svg, .lp-store-library-item > span:last-child svg { width:18px; height:18px; }
+  .lp-store-rail { display:grid; grid-auto-flow:column; grid-auto-columns:100%; gap:12px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; padding:3px 3px 9px; margin:0 -3px; border-radius:23px; }
+  .lp-store-rail > * { min-width:0; scroll-snap-align:center; }
+  .lp-store-feature, .lp-store-soon, .lp-store-tile { border-radius:23px; overflow:hidden; background:var(--lp-surface); box-shadow:0 2px 6px #0001; }
+  .lp-store-cover { display:block; position:relative; width:100%; text-align:left; }
+  .lp-store-banner { overflow:hidden; width:100%; aspect-ratio:1.85; background:var(--lp-surface-2); }
   .lp-store-banner > svg { display:block; width:100%; height:100%; }
-  .lp-store-feature .lp-store-banner::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 24%,#172137a6); }
-  .lp-store-feature-headline { position:absolute; z-index:1; left:14px; right:14px; bottom:14px; color:#fff; text-shadow:0 2px 9px #0003; }
-  .lp-store-feature-headline .lp-store-eyebrow { font-size:8px; opacity:.85; }
-  .lp-store-feature-headline h3 { margin:6px 0 0; font-size:clamp(20px,calc(22px * var(--pocket-ui-scale)),26px); line-height:1.07; font-weight:650; letter-spacing:-.035em; }
-  .lp-store-feature-caption { display:grid; grid-template-columns:34px minmax(0,1fr) auto; align-items:center; gap:9px; min-height:78px; padding:12px; }
-  .lp-store-feature-caption .lp-store-app-icon { width:34px; height:34px; border-radius:10px; }
-  .lp-store-feature-caption .lp-store-app-icon svg { width:21px; height:21px; }
-  .lp-store-feature-caption > div { display:grid; gap:3px; min-width:0; }
-  .lp-store-feature-caption h3 { margin:0; color:var(--lp-text); font-size:12px; line-height:1.35; font-weight:650; }
-  .lp-store-feature-caption > div > span { color:var(--lp-muted); font-size:10px; line-height:1.4; }
-  .lp-store-rail-everyday { grid-auto-columns:min(43%,160px); }
-  .lp-store-tile { display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:9px; padding:14px; min-height:186px; border:1px solid var(--lp-border); border-radius:20px; color:var(--lp-text); background:color-mix(in srgb,var(--lp-text) 4%,var(--lp-bg)); cursor:pointer; font:inherit; }
-  .lp-store-tile strong { font-size:13px; font-weight:650; }
-  .lp-store-tile-tagline { font-size:11px; line-height:1.4; color:var(--lp-muted); }
-  .lp-store-tile-action { margin-top:auto; font-size:11px; font-weight:650; color:var(--lp-accent); }
-  .lp-store-tile:hover, .lp-store-feature:focus-within { border-color:color-mix(in srgb,var(--lp-accent) 60%,var(--lp-border)); }
-  .lp-store-list { display:grid; gap:4px; }
-  .lp-store-app { display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:10px; align-items:center; padding:15px 0; border-bottom:1px solid var(--lp-border); }
-  .lp-store-app[data-highlighted="true"] { outline:1px solid var(--lp-accent); outline-offset:4px; border-radius:12px; }
-  .lp-store-app-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:13px; color:#fff; box-shadow:inset 0 1px #ffffff40; }
-  .lp-store-app-icon > span { width:100%; height:100%; display:grid; place-items:center; }
-  .lp-store-app-icon svg { display:block; width:25px; height:25px; }
+  .lp-store-feature-headline { position:absolute; inset:auto 0 0; padding:34px 15px 13px; color:white; background:linear-gradient(transparent,#101328c7); font-size:clamp(18px,calc(20px * var(--pocket-ui-scale)),24px); letter-spacing:-.032em; font-weight:690; }
+  .lp-store-app, .lp-store-feature-caption { display:flex; gap:10px; align-items:center; }
+  .lp-store-app { border-bottom:1px solid var(--lp-border); padding:6px 0; min-height:calc(40px + var(--store-target)); }
+  .lp-store-app[data-highlighted=true] { background:color-mix(in srgb,var(--lp-accent) 7%,transparent); }
+  .lp-store-feature-caption { padding:12px; }
+  .lp-store-info { display:flex; flex:1; min-width:0; gap:11px; align-items:center; text-align:left; border-radius:12px; }
+  .lp-store-app-icon { display:grid; place-items:center; flex:none; width:var(--icon-size,48px); aspect-ratio:1; border-radius:24%; color:white; box-shadow:inset 0 1px #ffffff40; }
+  .lp-store-app-icon > span { display:grid; place-items:center; width:100%; height:100%; }
+  .lp-store-app-icon svg { display:block; width:62%; height:62%; }
   .lp-store-copy { min-width:0; }
-  .lp-store-copy h3 { margin:0 0 3px; font-size:13px; line-height:1.35; font-weight:650; color:var(--lp-text); }
-  .lp-store-tagline { font-size:10px; line-height:1.4; color:var(--lp-muted); }
-  .lp-store-copy p { margin:5px 0 0; font-size:10px; line-height:1.5; color:var(--lp-muted); overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .lp-store-actions { display:grid; justify-items:center; gap:4px; }
-  .lp-store-get { min-width:56px; min-height:34px; border:1px solid color-mix(in srgb,var(--lp-accent) 35%,var(--lp-border)); border-radius:18px; background:color-mix(in srgb,var(--lp-accent) 14%,var(--lp-surface)); color:var(--lp-text); padding:6px 12px; font:inherit; font-size:11px; font-weight:650; cursor:pointer; }
-  .lp-store-remove { appearance:none; border:0; background:transparent; color:var(--lp-muted); font:inherit; font-size:9px; min-height:28px; padding:4px 7px; cursor:pointer; }
-  .lp-store-system { font-size:8px; color:var(--lp-muted); padding:6px 0; }
-  .lp-store :is(button,input):focus-visible { outline:2px solid var(--lp-accent); outline-offset:3px; }
-  .lp-store button:disabled { opacity:.5; cursor:default; }
-  .lp-store [hidden] { display:none !important; }
-  .lp-store-error { border:1px solid #f1859a60; border-radius:12px; padding:12px; color:var(--lp-text); background:#8d294022; font-size:12px; }
-  .lp-store-soon { display:grid; gap:8px; padding:16px; border:1px solid var(--lp-border); border-radius:18px; background:var(--lp-surface); }
-  .lp-store-soon .lp-store-banner { aspect-ratio:16/7; border-radius:12px; margin-bottom:5px; }
-  .lp-store-soon strong { font-size:17px; font-weight:600; }
-  .lp-store-soon p { margin:0; color:var(--lp-muted); font-size:11px; line-height:1.5; }
-  .lp-store-coming { color:var(--lp-muted); font-size:10px; }
+  .lp-store-copy strong { display:block; font-weight:610; margin-bottom:3px; }
+  .lp-store-actions { display:grid; justify-items:center; align-items:center; }
+  .lp-store-get { width:4.5em; min-height:var(--store-target); white-space:nowrap; border-radius:24px; background:var(--store-wash); color:var(--lp-label); font-size:clamp(14px,calc(15px * var(--pocket-ui-scale)),17px); font-weight:690; }
+  .lp-store-get[data-get=true] { background:var(--lp-outgoing); color:white; }
+  .lp-store-get:disabled, .lp-store-remove:disabled { opacity:.56; }
+  .lp-store-get[data-saving]::before { content:''; display:inline-block; width:.6em; height:.6em; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; margin-right:4px; }
+  @media (prefers-reduced-motion:no-preference) {
+    .lp-store-get[data-saving]::before { animation:lp-store-spin .85s linear infinite; }
+  }
+  @keyframes lp-store-spin { to { transform:rotate(1turn); } }
+  .lp-store-remove { min-height:26px; padding:2px 6px; border-radius:18px; font-size:var(--store-small); color:var(--lp-secondary); }
+  .lp-store-empty { text-align:center; color:var(--lp-secondary); padding:48px 0; }
+  .lp-store-soon { margin-top:20px; }
+  .lp-store-soon h2 { margin:15px 12px 4px; }
+  .lp-store-soon p { margin:0 12px 6px; color:var(--lp-secondary); font-size:var(--store-small); }
+  .lp-store-rail-everyday { grid-auto-columns:min(46%,170px); scroll-padding-inline:3px; }
+  .lp-store-rail-everyday > * { scroll-snap-align:start; }
+  .lp-store-tile, .lp-store-tile .lp-store-info { flex-direction:column; align-items:start; }
+  .lp-store-note { margin-top:14px; }
+  .lp-store-detail { display:grid; grid-template-columns:minmax(0,1fr); gap:17px; padding:4px 0 16px; }
+  .lp-store-hero { display:flex; align-items:center; gap:14px; --icon-size:min(24cqw,85px); }
+  .lp-store-detail :is(h2,h3) { font-size:clamp(21px,calc(23px * var(--pocket-ui-scale)),28px); }
+  .lp-store-hero .lp-store-get { display:block; margin-top:10px; }
+  .lp-store-meta { display:flex; padding:14px 0; border-block:1px solid var(--lp-border); text-align:center; color:var(--lp-secondary); font-size:var(--store-small); }
+  .lp-store-meta span { display:grid; gap:5px; flex:1; padding:0 3px; min-width:0; }
+  .lp-store-meta span + span { border-left:1px solid var(--lp-border); }
+  .lp-store-meta b { color:var(--lp-text); font-weight:600; font-size:min(4.2cqw,var(--store-body)); }
+  .lp-store-detail .lp-store-banner { border-radius:20px; }
+  .lp-store-detail .lp-store-access { display:grid; }
+  .lp-store-access > span { grid-area:1/1; }
+  .lp-store-access[data-installed=true] > span:first-child, .lp-store-access[data-installed=false] > span:last-child { visibility:hidden; }
+  .lp-store-detail p, .lp-store-library p { font-size:clamp(14px,calc(15px * var(--pocket-ui-scale)),18px); line-height:1.43; }
+  .lp-store-detail .lp-store-remove { background:var(--lp-glass); box-shadow:var(--lp-glass-shadow); min-height:44px; color:color-mix(in srgb,#f14558 58%,var(--lp-text)); font-size:var(--store-body); font-weight:550; border-radius:23px; }
+  .lp-store-page:has(> .lp-store-overlay) { overflow:hidden; }
+  .lp-store-overlay { position:sticky; top:0; z-index:20; flex:none; height:100cqh; margin-bottom:-100cqh; background:#06061166; display:flex; align-items:end; }
+  .lp-store-library { width:100%; max-height:94%; overflow:auto; overscroll-behavior:contain; scroll-padding-top:68px; background:var(--lp-bg); border-radius:28px 28px 0 0; padding:0 var(--store-pad) 20px; font-size:var(--store-body); }
+  .lp-store-library header { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; padding:12px 0; background:inherit; }
+  .lp-store-library p { color:var(--lp-secondary); margin-bottom:12px; }
+  .lp-store-library > div { border-radius:20px; overflow:hidden; background:var(--lp-surface); }
+  .lp-store-library-item { --icon-size:34px; display:flex; width:100%; align-items:center; gap:12px; padding:11px 14px; text-align:left; }
+  .lp-store-library-item + .lp-store-library-item { border-top:1px solid var(--lp-border); }
+  .lp-store-library-item > span:last-child { margin-left:auto; color:var(--lp-secondary); }
   .lp-launcher .lp-icon-appstore { background:linear-gradient(145deg,#89c9f4,#507cce); }
-  @media (pointer:coarse) { .lp-store :is(.lp-store-get,.lp-store-remove,.lp-store-filter) { min-height:44px; } .lp-store-rail-control { width:44px; height:44px; } }
+  @media (hover:hover) {
+    .lp-store-page :is(.lp-store-info,.lp-store-library-item,.lp-store-rail-control,.lp-store-remove,.lp-store-filter[aria-pressed=false]):enabled:hover { background:var(--store-wash); }
+    .lp-store-page :is(.lp-store-get,.lp-store-cover,.lp-nav-action,.lp-store-close):enabled:hover { filter:brightness(.92); }
+  }
+  @media (pointer:coarse) {
+    .lp-store-page { --store-target:44px; }
+    .lp-store-app { min-height:101px; }
+    .lp-store-remove { min-height:44px; }
+  }
+  @container store (max-width:330px) {
+    .lp-store-page > :is(.lp-nav,.lp-store,.lp-store-overlay) { --store-pad:12px; --icon-size:40px; }
+    .lp-store-info, .lp-store-feature-caption, .lp-store-app { gap:7px; }
+    .lp-store-filter { font-size:12px; }
+  }
+  @container store (max-height:360px) {
+    .lp-store-page .lp-nav { position:relative; }
+  }
 `;
 
 // src/frontend/components/contacts-media-styles.ts
 var CONTACTS_MEDIA_STYLES = `
-  .lumiphone-shell .lp-directory,.lumiphone-shell .lp-npc-review { height:100%; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
-  .lp-directory > .lp-nav,.lp-npc-review > .lp-nav { flex:none; }
-  .lumiphone-shell .lp-directory .lp-content { flex:1; min-height:0; display:block; padding:0 16px 20px; min-width:0; overflow:auto; scroll-padding-top:174px; }
-  .lp-directory-sticky { position:sticky; top:0; z-index:4; display:grid; gap:10px; padding:14px 0 10px; background:var(--lp-bg); }
-  .lp-directory .lp-input { min-height:40px; border-radius:13px; }
-  .lp-directory-pills { display:flex; gap:6px; padding:2px; }
-  .lp-directory-pill { appearance:none; border:0; background:transparent; color:var(--lp-muted); border-radius:10px; padding:9px 12px; min-height:36px; font:inherit; font-size:12px; font-weight:600; line-height:1.2; cursor:pointer; flex:1; }
-  .lp-directory-pill:is([aria-pressed="true"],[aria-selected="true"]) { background:color-mix(in srgb,var(--lp-accent) 17%,var(--lp-surface)); color:var(--lp-text); }
-  .lp-directory-library { display:flex; gap:16px; justify-content:space-between; border-bottom:1px solid var(--lp-border); padding-bottom:10px; }
-  .lp-directory-link { font:inherit; font-size:11px; font-weight:600; line-height:1.4; color:var(--lp-accent); border:0; background:transparent; padding:8px 2px; cursor:pointer; min-height:34px; }
-  .lp-directory-list { display:flex; flex-direction:column; min-width:0; }
-  .lp-directory .lp-directory-row { display:flex; align-items:center; justify-content:flex-start; gap:12px; width:100%; min-width:0; min-height:62px; padding:10px 0; background:none; border:0; border-bottom:1px solid var(--lp-border); border-radius:0; color:var(--lp-text); font:inherit; text-align:left; box-shadow:none; }
-  button.lp-directory-row { cursor:pointer; }
-  button.lp-directory-row:hover { background:color-mix(in srgb,var(--lp-text) 4%,transparent); }
-  .lp-directory-identity { display:flex; flex:1; flex-direction:column; min-width:0; gap:4px; }
-  .lp-directory-identity strong { font-size:13px; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .lp-directory-identity small { font-size:10px; color:var(--lp-muted); line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .lp-directory-avatar { flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; overflow:hidden; font-size:16px; font-weight:600; background:color-mix(in srgb,var(--person-color,var(--lp-accent)) 38%,var(--lp-surface)); color:var(--lp-text); }
-  .lp-directory-avatar img { width:100%; height:100%; object-fit:cover; }
-  .lp-directory-here { flex:none; font-size:9px; color:var(--lp-accent); }
-  .lp-directory-letter { font-size:10px; font-weight:650; color:var(--lp-muted); margin:0; padding:14px 0 4px; scroll-margin-top:180px; }
-  .lp-directory-body { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; }
-  .lp-directory-index { position:sticky; top:175px; align-self:start; display:flex; flex-direction:column; width:20px; background:var(--lp-bg); border-radius:10px; }
-  .lp-directory-jump { border:0; background:transparent; color:var(--lp-accent); min-height:23px; min-width:22px; padding:2px; font:inherit; font-size:10px; font-weight:600; line-height:1.2; cursor:pointer; }
-  .lp-directory-alphabet { display:flex; overflow-x:auto; }
-  .lp-directory-alphabet .lp-directory-jump { flex:none; }
-  .lp-directory-scene { margin:0 0 6px; border:0; background:none; padding:0; }
-  .lp-directory-scene > summary { font-size:10px; color:var(--lp-muted); padding:8px 0; cursor:pointer; }
-  .lp-directory-creator { padding:16px; margin:16px 0; background:var(--lp-surface); border:1px solid var(--lp-border); border-radius:18px; }
-  .lp-directory-creator h2 { font-size:15px; margin:0 0 4px; }
-  .lp-directory-creator p { margin:0 0 12px; }
-  .lp-directory-creator .lp-textarea { min-height:60px; margin:0; }
-  .lp-directory-creator-actions { display:flex; gap:12px; align-items:center; margin-top:10px; }
-  .lp-directory-creator-actions .lp-button { flex:1; }
-  .lp-directory-global-search { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
-  .lp-directory-global-search .lp-input { min-width:0; flex:1; }
-  .lp-directory-sources { display:flex; flex-direction:column; }
-  .lp-directory-source { display:flex; align-items:center; width:100%; gap:12px; padding:15px 4px; border:0; border-bottom:1px solid var(--lp-border); color:var(--lp-text); background:none; text-align:left; font:inherit; cursor:pointer; }
-  .lp-directory-source-count { font-size:11px; color:var(--lp-muted); }
-  .lp-directory-chevron { font-size:22px; color:var(--lp-muted); }
-  .lp-directory-add { border:0; border-radius:12px; background:color-mix(in srgb,var(--lp-accent) 18%,var(--lp-surface)); color:var(--lp-accent); padding:8px 12px; min-height:34px; min-width:48px; font:inherit; font-size:11px; font-weight:600; line-height:1.3; cursor:pointer; flex:none; }
-  .lp-directory-add:disabled { background:none; color:var(--lp-muted); opacity:.7; }
-  .lp-directory-stack { display:flex; width:65px; flex:none; padding-left:8px; }
-  .lp-directory-stack .lp-directory-avatar { width:30px; height:30px; font-size:12px; margin-left:-8px; border:2px solid var(--lp-bg); }
-  .lp-directory-count { margin:0; font-size:10px; color:var(--lp-muted); }
-  .lp-directory-pagination { display:flex; justify-content:space-between; align-items:center; font-size:11px; padding:12px 0; }
-  .lp-directory-resume { display:flex; align-items:center; gap:12px; border:1px solid var(--lp-border); background:var(--lp-surface); padding:12px; border-radius:14px; width:100%; color:var(--lp-text); text-align:left; cursor:pointer; margin:6px 0; }
-  .lp-bank-hero { display:grid; justify-items:center; gap:8px; padding:24px 0 12px; }
-  .lp-bank-hero .lp-directory-avatar { width:84px; height:84px; font-size:30px; }
-  .lp-bank-hero :is(h2,p) { margin:0; text-align:center; }
-  .lp-bank-hero h2 { font-size:20px; }
-  .lp-bank-bio { font-size:12px; line-height:1.65; }
-  .lp-bank-tags { color:var(--lp-accent); font-size:9px; line-height:1.5; overflow-wrap:anywhere; }
-  .lp-bank-info { padding:12px 0; border-top:1px solid var(--lp-border); }
-  .lp-bank-info h3 { font-size:11px; margin:0 0 6px; }
-  .lp-bank-info p { margin:0; }
-  .lp-npc-library .lp-content > .lp-button { width:100%; margin-top:14px; }
-  .lp-bank-remove { display:block; color:var(--lp-destructive,#ff899a); margin:10px auto; }
-  .lumiphone-shell .lp-npc-review .lp-content { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:14px; padding:16px; align-items:stretch; }
-  .lp-npc-review-photo { display:block; flex:none; width:100%; max-height:300px; aspect-ratio:4/3; border-radius:18px; object-fit:cover; }
-  .lp-npc-review-placeholder { display:grid; place-items:center; height:150px; border-radius:18px; font-size:52px; background:linear-gradient(135deg,var(--lp-surface),color-mix(in srgb,var(--lp-accent) 30%,var(--lp-bg))); color:var(--lp-text); }
-  .lp-npc-review-heading h2 { font-size:23px; margin:0 0 5px; }
-  .lp-npc-review-heading p { margin:0; }
-  .lp-npc-review-tools { display:flex; gap:8px; flex-wrap:wrap; }
-  .lp-npc-review-tools .lp-button { flex:1; min-width:74px; padding:9px 5px; font-size:10px; }
-  .lp-npc-review-tools .lp-directory-link { flex:1; }
-  .lp-camera-option-basics { display:grid; gap:12px; min-width:0; }
-  .lp-camera-enhance { display:flex; align-items:center; gap:10px; width:100%; min-height:42px; font-size:12px; }
-  .lp-camera-enhance input { flex:none; }
-  .lp-camera-profile-status { display:grid; gap:5px; padding:10px 12px; border-radius:12px; background:#ffffff0b; border:1px solid var(--lp-border); font-size:11px; }
-  .lp-camera-profile-status small { color:var(--lp-muted); line-height:1.45; font-size:10px; }
-  .lp-camera-advanced { padding:0; border:0; background:none; }
-  .lp-camera-advanced > summary { padding:10px 0; cursor:pointer; font-size:12px; color:var(--lp-text); }
-  .lp-camera-advanced > .lp-field { margin:12px 0; }
-  .lp-camera-profile-detail { overflow-wrap:anywhere; }
-  .lp-directory :is(button,input,select,textarea,summary):focus-visible,.lp-npc-review :is(button,summary):focus-visible { outline:2px solid var(--lp-accent); outline-offset:3px; }
-  .lp-directory [hidden],.lp-npc-review [hidden] { display:none !important; }
   .lp-media-viewer { --lp-accent:#a99bff; font:400 13px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
   .lp-media-viewer .lp-sheet { font-family:inherit; }
-  .lp-media-viewer .lp-wallpaper-choice .lp-button-primary { background:#8b7dff; color:#fff; }
-  .lp-wallpaper-choice label:has(input:checked) { border-color:var(--lp-accent,#a99bff); background:#a99bff0d; }
+  .lp-media-viewer .lp-wallpaper-choice .lp-button-primary { background:var(--lp-outgoing,#6857ce); color:#fff; }
+  .lp-wallpaper-choice label:has(input:checked) { border-color:var(--lp-accent,#a99bff); background:color-mix(in srgb,var(--lp-accent,#a99bff) 8%,transparent); }
   .lp-wallpaper-choice { display:grid; gap:14px; min-width:0; }
   .lp-wallpaper-choice fieldset { border:0; margin:0; padding:0; min-width:0; display:grid; gap:8px; }
   .lp-wallpaper-choice legend { margin:0 0 8px; color:var(--lp-muted); font-size:11px; }
@@ -55090,16 +56236,317 @@ var CONTACTS_MEDIA_STYLES = `
   .lp-wallpaper-result { font-size:12px; line-height:1.5; color:var(--lp-text); margin:0; }
 `;
 
+// src/frontend/components/contacts-styles.ts
+var CONTACTS_STYLES = `
+  /* Keep the measured nav and search rows out of the list's scrollport. */
+  .lp-suite.lp-contacts {
+    --people-fill:color-mix(in srgb,var(--lp-text) 8%,var(--lp-bg));
+    --people-rule:color-mix(in srgb,var(--lp-text) 14%,transparent);
+    --people-inset:clamp(10px,3.8cqw,16px);
+    height:100%; min-height:0; display:grid; grid-template:auto minmax(0,1fr) / minmax(0,1fr); overflow:hidden;
+  }
+  .lp-suite.lp-directory-browser { grid-template:auto auto minmax(0,1fr) / minmax(0,1fr) auto; }
+  .lp-suite.lp-directory-browser > :is(.lp-nav,.lp-directory-sticky) { grid-column:1/-1; }
+  .lp-suite.lp-contacts > .lp-content {
+    position:relative; min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+    align-content:start; grid-auto-rows:max-content; overflow-wrap:anywhere; padding-bottom:28px;
+  }
+  .lp-suite.lp-directory-browser > .lp-content { grid-column:1; display:block; padding-top:0; scroll-padding-top:32px; }
+  .lp-suite.lp-directory-browser > .lp-content:has(+ .lp-directory-index:not([hidden])) { padding-right:0; scrollbar-width:none; }
+  .lp-suite .lp-directory-sticky { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; padding:6px var(--suite-pad) 10px; border-bottom:1px solid var(--people-rule); }
+  .lp-suite.lp-contacts input[type=search] {
+    appearance:none; min-width:0; border:0; border-radius:14px; padding:8px 10px 8px 36px; min-height:42px;
+    font-size:var(--suite-body); background:var(--people-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") 10px center / 19px no-repeat;
+  }
+  .lp-suite .lp-directory-pills { display:flex; padding:3px; gap:2px; background:var(--people-fill); border-radius:13px; }
+  .lp-suite .lp-directory-pill { flex:1; min-width:0; min-height:36px; border:0; border-radius:10px; padding:5px 2px; cursor:pointer; background:none; font-family:inherit; font-size:min(var(--suite-meta),4.15cqw); font-weight:550; line-height:1.2; color:var(--lp-secondary); }
+  .lp-suite .lp-directory-pill:is([aria-pressed=true],[aria-selected=true]) { background:var(--lp-surface); box-shadow:var(--lp-glass-shadow); color:var(--lp-text); font-weight:660; opacity:1; }
+  .lp-suite .lp-directory-library,.lp-suite .lp-directory-pagination { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:var(--suite-meta); }
+  .lp-suite .lp-directory-link,.lp-suite .lp-directory-add,.lp-suite .lp-directory-jump { appearance:none; border:0; background:none; padding:4px 1px; min-height:42px; font:inherit; font-size:var(--suite-meta); font-weight:590; color:var(--lp-label); cursor:pointer; }
+  .lp-suite .lp-directory-add { flex:none; min-width:54px; padding:7px 12px; border-radius:24px; background:color-mix(in srgb,var(--lp-accent) 14%,var(--lp-surface)); }
+  .lp-suite .lp-directory-add:disabled { background:none; color:var(--lp-secondary); }
+  .lp-suite .lp-directory-count { margin:0; font-size:var(--suite-meta); text-align:center; color:var(--lp-secondary); }
+  .lp-suite .lp-directory-list + .lp-directory-count { padding:18px 0; }
+  .lp-suite .lp-directory-list,.lp-suite .lp-directory-section { min-width:0; }
+  .lp-suite .lp-directory-letter { position:sticky; top:0; z-index:1; padding:5px 0; margin:0; font-size:var(--suite-meta); line-height:1.25; font-weight:680; color:var(--lp-secondary); background:var(--lp-bg); border-bottom:1px solid var(--people-rule); }
+  .lp-suite .lp-directory-index { grid-column:2; width:30px; min-height:0; overflow-y:auto; scrollbar-width:none; overscroll-behavior:contain; display:flex; flex-direction:column; justify-content:safe center; padding-block:4px; }
+  .lp-suite .lp-directory-jump { flex:0 0 auto; padding:0; min-height:24px; min-width:28px; font-size:12px; font-weight:700; line-height:1; border-radius:8px; }
+  .lp-suite .lp-directory-alphabet { display:flex; min-width:0; overflow-x:auto; }
+  .lp-suite .lp-directory-alphabet:empty { display:none; }
+  .lp-suite .lp-directory-alphabet .lp-directory-jump { min-height:32px; min-width:32px; }
+  .lp-suite :is(.lp-directory-row,.lp-directory-source,.lp-directory-resume) {
+    position:relative; display:flex; align-items:center; gap:11px; width:100%; min-width:0; min-height:62px; padding:9px 0; border:0; border-radius:0;
+    font:inherit; text-align:left; color:var(--lp-text); background:none;
+  }
+  .lp-suite :is(button,label).lp-directory-row,.lp-suite :is(.lp-directory-source,.lp-directory-resume) { cursor:pointer; }
+  .lp-suite .lp-directory-row + .lp-directory-row::before { content:''; position:absolute; inset:0 0 auto 54px; height:1px; background:var(--people-rule); }
+  .lp-suite .lp-directory-identity { display:grid; flex:1; min-width:0; gap:2px; }
+  .lp-suite .lp-directory-identity :is(strong,small) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.3; }
+  .lp-suite .lp-directory-identity strong { font-size:var(--suite-body); font-weight:610; letter-spacing:-.015em; }
+  .lp-suite :is(.lp-directory-identity small,.lp-directory-date,.lp-directory-source-count) { color:var(--lp-secondary); font-size:var(--suite-meta); }
+  .lp-suite .lp-directory-avatar {
+    position:relative; display:grid; flex:none; place-items:center; width:43px; aspect-ratio:1; overflow:hidden; border-radius:50%;
+    background:linear-gradient(155deg,color-mix(in srgb,var(--person-color) 54%,#69798c),color-mix(in srgb,var(--person-color) 45%,#202a43));
+    font-size:16px; line-height:1; letter-spacing:-.035em; font-weight:600; color:white;
+  }
+  .lp-suite .lp-directory-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .lp-suite .lp-directory-stack { display:flex; flex:none; padding-left:10px; }
+  .lp-suite .lp-directory-stack .lp-directory-avatar { width:31px; margin-left:-10px; border:2px solid var(--lp-surface); font-size:12px; }
+  .lp-suite .lp-directory-here { display:inline-flex; align-items:center; gap:5px; font-weight:550; font-size:var(--suite-meta); color:var(--lp-secondary); }
+  .lp-suite:not(.lp-npc-library) .lp-directory-here::before { content:''; width:7px; height:7px; background:var(--lp-success); border-radius:50%; }
+  .lp-suite .lp-directory-resume { margin-bottom:8px; padding:10px; background:var(--lp-surface); border-radius:16px; box-shadow:var(--lp-glass-shadow); }
+  .lp-suite .lp-directory-scene { margin-bottom:6px; background:var(--people-fill); border-radius:12px; }
+  .lp-suite .lp-directory-scene > summary { padding:11px; min-height:40px; color:var(--lp-secondary); font-size:var(--suite-meta); font-weight:550; }
+
+  .lp-suite.lp-contacts :is(.lp-bank-info,.lp-bank-bio,.lp-directory-creator,.lp-directory-sources,.lp-contact-fields,.lp-card,.lp-disclosure:not(.lp-directory-scene)) {
+    margin:0; background:var(--lp-surface); border:0; box-shadow:none; border-radius:18px; min-width:0;
+  }
+  .lp-suite.lp-contacts :is(.lp-bank-info,.lp-bank-bio,.lp-directory-creator,.lp-card) { padding:var(--people-inset); }
+  .lp-suite.lp-contacts :is(.lp-copy,.lp-section-help,.lp-field-help,.lp-control-help) { font-size:var(--suite-meta); line-height:1.45; color:var(--lp-secondary); margin:0; }
+  .lp-suite.lp-contacts :is(.lp-section-label,.lp-title,.lp-disclosure:not(.lp-directory-scene) > summary,.lp-control-label) { font-size:var(--suite-body); font-weight:570; line-height:1.3; text-transform:none; letter-spacing:-.01em; }
+  .lp-suite.lp-contacts .lp-field-label { font-size:var(--suite-meta); font-weight:570; line-height:1.3; text-transform:none; letter-spacing:0; }
+  .lp-suite.lp-contacts .lp-button { min-width:0; min-height:44px; white-space:normal; font-size:var(--suite-meta); font-weight:600; line-height:1.28; border-radius:15px; }
+  .lp-suite.lp-contacts .lp-button-quiet { color:var(--lp-label); background:var(--people-fill); border:0; }
+  .lp-suite.lp-contacts .lp-button-primary { background:var(--lp-outgoing); color:white; border:0; }
+  .lp-suite.lp-contacts :is(.lp-directory-creator-actions,.lp-npc-review-tools,.lp-actions,.lp-contact-roster,.lp-directory-global-search) { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .lp-suite.lp-contacts :is(.lp-npc-review-tools,.lp-actions,.lp-directory-creator-actions) > button { flex:1 1 105px; }
+  .lp-suite .lp-directory-creator { display:grid; gap:10px; }
+  .lp-suite .lp-directory-creator h2 { margin:0; font-size:calc(var(--suite-body) + 3px); }
+  .lp-suite .lp-directory-global-search .lp-input { flex:1 1 135px; }
+  .lp-suite .lp-directory-sources { padding-inline:var(--people-inset); }
+  .lp-suite .lp-directory-source { font-size:var(--suite-body); font-weight:550; }
+  .lp-suite .lp-directory-source + .lp-directory-source { border-top:1px solid var(--people-rule); }
+  .lp-suite .lp-directory-chevron { font-size:23px; color:var(--lp-secondary); }
+  .lp-suite .lp-bank-tags { color:var(--lp-label); font-size:var(--suite-meta); margin:0; }
+  .lp-suite .lp-bank-remove { color:var(--lp-destructive); }
+  .lp-suite :is(.lp-bank-hero,.lp-contact-detail,.lp-contact-photo-editor,.lp-npc-review-heading) { display:grid; gap:6px; justify-items:center; text-align:center; min-width:0; }
+  .lp-suite :is(.lp-bank-hero,.lp-contact-detail,.lp-contact-photo-editor) > .lp-directory-avatar,.lp-suite.lp-bank-editor .lp-content > .lp-directory-avatar { width:clamp(84px,29cqw,118px); font-size:clamp(32px,11cqw,44px); justify-self:center; }
+  .lp-suite :is(.lp-bank-hero,.lp-contact-detail,.lp-npc-review-heading) h2 { margin:3px 0 0; font-size:clamp(23px,7.6cqw,30px); line-height:1.12; font-weight:665; letter-spacing:-.035em; }
+  .lp-suite .lp-bank-info { display:grid; gap:6px; }
+  .lp-suite .lp-bank-info h3 { margin:0; font-size:var(--suite-meta); color:var(--lp-label); }
+  .lp-suite :is(.lp-bank-info p,.lp-bank-bio) { margin:0; line-height:1.48; font-size:var(--suite-body); white-space:pre-line; }
+  .lp-suite .lp-contact-shortcuts .lp-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+  .lp-suite .lp-contact-shortcuts svg { width:21px; height:21px; }
+  .lp-suite :is(.lp-contact-presence,.lp-section-body,.lp-contact-phone-profile) { display:grid; gap:9px; min-width:0; }
+  .lp-suite .lp-contact-photo-editor .lp-actions { margin-top:6px; width:100%; }
+  .lp-suite .lp-contact-fields { padding-inline:var(--people-inset); }
+  .lp-suite.lp-contacts .lp-disclosure > :not(summary) { margin:0 var(--people-inset) 12px; }
+  .lp-suite.lp-contacts .lp-contact-fields > * { padding-block:12px; }
+  .lp-suite.lp-contacts .lp-contact-fields > * + * { border-top:1px solid var(--people-rule); }
+  .lp-suite.lp-contacts .lp-control-row { padding-inline:0; border-radius:0; }
+  .lp-suite .lp-contact-fields :is(.lp-input,.lp-textarea,.lp-select) { font-size:var(--suite-body); background:none; border:0; border-radius:6px; padding:4px 0; min-height:36px; }
+  .lp-suite .lp-contact-fields .lp-textarea { resize:vertical; min-height:80px; line-height:1.4; }
+  .lp-suite.lp-contacts .lp-disclosure .lp-contact-fields { padding:0; }
+  .lp-suite.lp-contacts input[type=checkbox] { flex:none; width:22px; height:22px; accent-color:var(--lp-accent); cursor:pointer; }
+  .lp-suite .lp-contact-members-list .lp-identity { flex:1; min-width:0; }
+  .lp-suite .lp-contact-members-list .lp-identity-line { flex-direction:column; align-items:flex-start; gap:2px; }
+  .lp-suite .lp-contact-members-list .lp-identity-name { font-size:var(--suite-body); }
+  .lp-suite .lp-contact-members-list .lp-identity-meta { font-size:var(--suite-meta); }
+  .lp-suite .lp-contact-roster p { flex:1; }
+  .lp-suite.lp-contact-members .lp-actions .lp-copy { width:100%; }
+  .lp-suite.lp-contact-members .lp-content { scroll-padding-bottom:62px; }
+  .lp-suite.lp-contact-members .lp-content > .lp-button-primary { position:sticky; bottom:0; }
+  .lp-suite :is(.lp-npc-review-photo,.lp-npc-review-placeholder) { display:grid; place-items:center; width:100%; max-height:290px; aspect-ratio:4/3; border-radius:22px; object-fit:cover; background:var(--people-fill); font-size:54px; }
+
+  .lp-suite.lp-contacts :is(select,.lp-directory-index,.lp-field)[hidden] { display:none; }
+  .lp-suite.lp-contacts :is(button,input,select,textarea,summary):focus-visible { outline:2px solid var(--lp-accent); outline-offset:-2px; }
+  .lp-suite.lp-contacts :is(button:enabled,summary):active { opacity:.67; }
+  @media (hover:hover) {
+    .lp-suite.lp-contacts :is(button.lp-directory-row,.lp-directory-source,.lp-directory-link,.lp-directory-jump):enabled:hover,
+    .lp-suite.lp-contacts label.lp-directory-row:hover { background:var(--people-fill); }
+  }
+  @container handset (max-width:310px) {
+    .lp-suite .lp-directory-pill { font-size:12px; }
+    .lp-suite .lp-directory-library { gap:0; }
+    .lp-suite .lp-directory-library .lp-directory-link { font-size:12px; }
+    .lp-suite .lp-directory-row { gap:7px; }
+    .lp-suite .lp-directory-index { width:25px; }
+    .lp-suite .lp-directory-index .lp-directory-jump { min-width:24px; }
+    .lp-suite.lp-contacts .lp-contact-shortcuts > button { flex-basis:80px; padding-inline:4px; }
+    .lp-suite .lp-directory-row .lp-directory-avatar { width:36px; font-size:14px; }
+    .lp-suite .lp-directory-stack .lp-directory-avatar:not(:first-child) { display:none; }
+    .lp-suite.lp-contacts .lp-directory-global-search .lp-input { flex-basis:100%; }
+  }
+`;
+
 // src/frontend/components/message-management-styles.ts
 var MESSAGE_MANAGEMENT_STYLES = `
-  .lp-inbox-actions > summary { min-width:40px; min-height:40px; border-radius:10px; }
-  .lp-inbox-actions .lp-conversation-menu-action { min-height:42px; font-size:12px; }
-  .lp-inbox-actions > summary:focus-visible,.lp-inbox-actions button:focus-visible { outline:2px solid var(--lp-accent); outline-offset:2px; }
-  .lp-conversation-selection-tools { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; position:sticky; top:0; z-index:2; background:var(--lp-bg); }
-  .lp-conversation-selection-tools .lp-button { min-height:42px; font-size:12px; padding:10px 12px; }
-  .lp-conversation-select { cursor:pointer; }
-  .lp-conversation-select input[type=checkbox] { flex:none; width:20px; height:20px; margin:0; accent-color:var(--lp-accent); }
-  .lp-conversation-select:has(input:checked) { background:color-mix(in srgb,var(--lp-accent) 8%,transparent); }
+  /* The phone, not the window, sets the available reading area. */
+  .lp-messages-inbox,.lp-messages-thread {
+    container:messages / size; color:var(--lp-text); min-width:0;
+    --msg-body:clamp(15px,calc(16px * var(--pocket-ui-scale,1)),21px);
+    --msg-note:clamp(12px,calc(12px * var(--pocket-ui-scale,1)),16px);
+    --msg-wash:color-mix(in srgb,var(--lp-text) 8%,transparent);
+  }
+  .lp-messages-inbox { height:100%; display:grid; grid-template: auto minmax(0,1fr) auto / minmax(0,1fr); background:var(--lp-bg); }
+  .lumiphone-app-view.lp-messages-inbox { overflow:hidden; }
+  .lp-messages-icon,.lp-messages-icon svg { display:block; flex:none; width:1em; height:1em; }
+  .lumiphone-shell :is(.lp-messages-head,.lp-messages-thread-head) { border:0; color:var(--lp-text); background:transparent; backdrop-filter:none; gap:8px; position:relative; min-height:0; }
+  .lumiphone-shell .lp-messages-head { display:flex; align-items:center; padding:10px 16px 18px; }
+  .lumiphone-shell .lp-messages-head .lp-nav-title { flex:1; text-align:left; margin:0; font-size:clamp(25px,8.6cqw,35px); line-height:1.12; font-weight:730; letter-spacing:-.04em; }
+  .lumiphone-shell :is(.lp-messages-circle,.lp-messages-pill,.lp-messages-nameplate,.lp-messages-search,.lp-messages-inputbar,.lp-messages-attach) {
+    background:var(--lp-glass); box-shadow:var(--lp-glass-shadow); color:var(--lp-text); border:1px solid var(--lp-border); backdrop-filter:blur(18px) saturate(1.2);
+    display:flex; align-items:center; justify-content:center; border-radius:99px; min-width:0;
+  }
+  .lumiphone-shell :is(.lp-messages-circle,.lp-messages-pill,.lp-messages-attach) { cursor:pointer; font:inherit; font-size:22px; min-height:44px; min-width:44px; padding:0; flex:none; }
+  .lumiphone-shell .lp-messages-pill { font-size:max(14px,var(--pocket-font-md)); padding:7px 14px; font-weight:550; }
+  .lp-messages-menu > .lp-messages-circle[data-active=true],.lp-messages-menu[open] > .lp-messages-circle { box-shadow:0 0 0 2px var(--lp-label); }
+  :is(.lp-messages-thread,.lp-messages-inbox) :is(summary,button,input,[tabindex]):focus-visible,.lp-messages-picker .lp-picker-row:focus-within { outline:2px solid var(--lp-label); outline-offset:1px; }
+  :is(.lp-messages-inbox,.lp-messages-thread) :is(button,summary):not(:disabled):active { opacity:.72; }
+  :is(.lp-messages-inbox,.lp-messages-thread) button:disabled { cursor:not-allowed; opacity:.48; }
+  .lp-messages-menu { position:relative; justify-self:end; }
+  :is(.lp-messages-menu,.lp-messages-thread .lp-speaker-menu) > summary { list-style:none; cursor:pointer; }
+  :is(.lp-messages-menu,.lp-messages-thread .lp-speaker-menu) > summary::-webkit-details-marker { display:none; }
+  .lp-messages-menu .lp-conversation-menu-sheet,.lp-messages-thread .lp-speaker-sheet {
+    display:grid; gap:2px; padding:7px; position:absolute; z-index:4; overflow:auto; overscroll-behavior:contain;
+    border:1px solid var(--lp-border); border-radius:20px; background:var(--lp-bg); box-shadow:var(--lp-elevation); color:var(--lp-text);
+  }
+  .lp-messages-menu .lp-conversation-menu-sheet { top:calc(100% + 6px); right:0; width:min(232px,calc(100cqw - 92px)); max-height:calc(100cqh - 90px); }
+  .lp-messages-menu .lp-conversation-menu-action,.lp-messages-thread .lp-speaker-option {
+    text-align:left; background:transparent; color:inherit; border:0; border-radius:12px; min-height:44px; padding:9px 12px; font:inherit; font-size:var(--msg-body); cursor:pointer; overflow-wrap:anywhere;
+  }
+  .lp-messages-menu button[aria-pressed=true] { color:var(--lp-label); font-weight:650; }
+  .lp-messages-menu button[aria-pressed=true]::after { content:'✓'; float:right; }
+  .lp-messages-menu button[data-destructive=true],.lp-messages-dock .lp-button-destructive { color:var(--lp-destructive); }
+  .lp-messages-list { min-height:0; overflow:auto; overscroll-behavior:contain; padding-bottom:10px; }
+  .lp-messages-list [hidden],.lp-messages-picker [hidden] { display:none; }
+  .lp-messages-list .lp-conversation-row:where(:not([hidden])) {
+    display:flex; width:100%; min-width:0; align-items:center; padding:0 16px 0 6px; text-align:left; font:inherit; color:inherit; background:transparent; border:0; cursor:pointer;
+  }
+  .lp-messages-list .lp-conversation-row:focus-visible { outline-offset:-3px; }
+  .lp-messages-marker { display:grid; place-items:center start; width:16px; flex:none; }
+  .lp-messages-dot { width:9px; height:9px; border-radius:50%; background:var(--lp-outgoing); }
+  .lp-conversation-select .lp-messages-marker { width:32px; justify-items:center; }
+  .lp-conversation-select input { width:21px; height:21px; margin:0; accent-color:var(--lp-accent); }
+  .lp-conversation-select:has(input:checked),.lp-messages-menu button:is(:hover,:focus-visible),.lp-messages-thread .lp-speaker-option:hover,.lp-messages-list .lp-conversation-row:hover { background:var(--msg-wash); }
+  .lp-messages-portrait { --size:50px; position:relative; width:var(--size); height:var(--size); flex:none; display:grid; place-items:center; border-radius:50%; background:var(--lp-incoming); }
+  .lp-messages-face { position:absolute; inset:0; border-radius:inherit; display:grid; place-items:center; overflow:hidden; color:white; font-weight:550; font-size:calc(var(--size) * .4); }
+  .lp-messages-face img,.lp-messages-thread .lp-group-avatar img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+  .lp-messages-face:not(:only-child) { width:61%; height:61%; font-size:calc(var(--size) * .25); box-shadow:0 0 0 1.5px var(--lp-bg); }
+  .lp-messages-face:nth-child(2) { inset:auto 0 0 auto; }
+  .lp-messages-face:nth-child(3) { inset:0 2% auto auto; width:39%; height:39%; font-size:calc(var(--size) * .19); }
+  .lp-messages-summary { margin-left:12px; padding:12px 0; min-width:0; flex:1; min-height:82px; border-top:1px solid var(--lp-border); }
+  .lp-messages-line { display:flex; align-items:center; gap:5px; margin-bottom:3px; color:var(--lp-secondary); font-size:calc(var(--msg-note) + 1px); }
+  .lp-messages-line strong,.lp-messages-nameplate span:first-child { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lp-messages-line strong { flex:1; color:var(--lp-text); font-size:calc(var(--msg-body) + .5px); font-weight:640; letter-spacing:-.025em; }
+  .lp-messages-preview { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; color:var(--lp-secondary); font-size:max(14px,calc(var(--msg-body) - 1.5px)); line-height:1.32; }
+  .lp-messages-pins:not(:empty) { display:flex; gap:6px; justify-content:space-evenly; padding:4px 12px 16px; }
+  .lp-messages-pins .lp-messages-pin { display:grid; grid-template-columns:auto minmax(0,auto); justify-content:center; justify-items:center; flex:1; padding:4px; border-radius:16px; }
+  .lp-messages-pin .lp-messages-portrait { --size:min(19cqw,72px); grid-column:1/-1; grid-row:1; margin-bottom:7px; }
+  .lp-messages-pin :is(.lp-messages-preview,time,.lp-messages-icon,.lp-messages-marker:empty) { display:none; }
+  .lp-messages-pin .lp-messages-summary { min-height:0; padding:0; border:none; margin:0; grid-column:2; }
+  .lp-messages-pin .lp-messages-line strong { font-size:max(14px,var(--pocket-font-md)); font-weight:540; }
+  .lp-messages-dock { display:flex; align-items:center; gap:10px; padding:10px 14px 6px; }
+  .lp-messages-search { flex:1; min-height:46px; padding:0 14px; gap:8px; }
+  .lp-messages-search .lp-messages-icon { font-size:20px; color:var(--lp-secondary); }
+  .lp-messages-search input { flex:1; width:0; min-width:0; color:inherit; border:0; background:transparent; font:inherit; font-size:var(--msg-body); min-height:40px; }
+  .lp-messages-search input::placeholder,.lp-messages-inputbar textarea::placeholder { color:var(--lp-secondary); opacity:1; }
+  .lp-messages-dock .lp-button-destructive { flex:1; min-width:0; }
+  .lp-messages-picker :is(.lp-picker-row,.lp-message-picker-row) { min-height:58px; }
+  .lp-messages-picker .lp-selected-members { max-height:120px; overflow:auto; overscroll-behavior:contain; }
+  .lp-messages-picker .lp-selected-members .lp-chip { max-width:100%; white-space:normal; }
+  .lp-messages-picker :is(.lp-input,.lp-identity-name) { font-size:max(15px,var(--pocket-font-md)); }
+  .lp-messages-picker :is(.lp-chip,.lp-identity-meta,.lp-copy) { font-size:max(13px,var(--pocket-font-sm)); overflow-wrap:anywhere; }
+
+  /* One fixed header and composer surround the only scrolling message log. */
+  .lumiphone-shell .lp-messages-thread-head { display:grid; grid-template-columns:minmax(62px,1fr) minmax(0,2.55fr) minmax(62px,1fr); align-items:start; justify-items:center; padding:6px 14px 8px; }
+  .lumiphone-shell .lp-messages-thread-head .lp-messages-pill { padding:0 8px; justify-self:start; font-size:22px; }
+  .lp-messages-count { display:grid; place-items:center; min-width:21px; height:20px; padding-inline:4px; color:var(--lp-bg); background:var(--lp-text); border-radius:99px; font-size:13px; }
+  .lp-messages-person { display:flex; flex-direction:column; align-items:center; max-width:100%; padding:0; background:none; border:0; color:inherit; cursor:pointer; font:inherit; border-radius:25px; }
+  .lp-messages-person .lp-messages-portrait { --size:56px; }
+  .lp-messages-person .lp-messages-nameplate { position:relative; gap:3px; margin-top:-3px; padding:5px 8px 5px 12px; max-width:100%; font-size:max(14px,var(--pocket-font-md)); font-weight:620; }
+  .lp-messages-nameplate .lp-messages-icon { opacity:.68; }
+  .lp-messages-thread .lp-reference-slot { max-height:36cqh; overflow:auto; overscroll-behavior:contain; }
+  .lp-messages-log { display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden auto; overflow-anchor:none; overscroll-behavior:contain; padding:8px 16px 14px; gap:4px; }
+  .lp-messages-log > * { flex-shrink:0; min-width:0; }
+  :where(.lp-messages-log) .lp-bubble {
+    --fill:var(--lp-incoming); position:relative; align-self:flex-start; width:fit-content; max-width:82%; margin-top:8px;
+    background:var(--fill); color:var(--lp-text); white-space:pre-wrap; overflow-wrap:anywhere; font-size:var(--msg-body); font-weight:420; letter-spacing:-.012em; line-height:1.36;
+    border-radius:calc(var(--lp-bubble-radius,21px) * var(--pocket-ui-scale,1)); padding:calc(var(--lp-bubble-padding,9px) * var(--pocket-ui-scale,1)) clamp(11px,calc(14px * var(--pocket-ui-scale,1)),17px);
+  }
+  .lp-messages-log .lp-bubble[data-sender=persona] { --fill:var(--lp-outgoing); color:white; align-self:flex-end; }
+  .lp-messages-log .lp-bubble-time:not(.lp-visually-hidden) { display:block; font-size:var(--msg-note); margin-top:4px; }
+  .lp-messages-log .lp-bubble:has(.lp-message-more) { cursor:pointer; min-height:38px; }
+  .lp-messages-log .lp-bubble:has(.lp-voice-message,.lp-message-photo) { width:min(82%,280px); }
+  .lp-messages-log .lp-bubble[data-sender=system] { background:transparent; align-self:center; text-align:center; font-size:calc(var(--msg-note) + 1px); color:var(--lp-secondary); }
+  .lp-messages-log .lp-bubble[data-burst-continuation=true] { margin-top:0; }
+  .lp-messages-log .lp-messages-tail::after { content:''; position:absolute; bottom:0; left:-5px; width:min(17px,var(--lp-bubble-radius,19px)); height:18px; background:var(--fill); clip-path:path('M 6 0 Q 7 13 0 18 Q 12 18 16 10 Z'); pointer-events:none; }
+  .lp-messages-log .lp-messages-tail[data-sender=persona]::after { left:auto; right:-5px; transform:scaleX(-1); }
+  .lp-messages-log .lp-sticker-message .lp-sticker-caption { display:block; width:fit-content; color:var(--lp-text); background:var(--lp-bg); border-radius:12px; padding:6px 10px; }
+  .lp-messages-log .lp-message-photo { border-radius:min(16px,var(--lp-bubble-radius,21px)); }
+  .lp-messages-stamp,.lp-messages-receipt,.lp-messages-detail { text-align:center; color:var(--lp-secondary); font-weight:540; font-size:var(--msg-note,var(--pocket-font-sm)); line-height:1.35; }
+  .lp-messages-detail { text-align:left; padding:0 4px 8px; }
+  .lp-messages-stamp,.lp-messages-receipt { overflow-wrap:anywhere; border-radius:14px; padding:3px 9px; background:color-mix(in srgb,var(--lp-bg) 80%,transparent); }
+  .lp-messages-stamp { align-self:center; max-width:94%; }
+  .lp-messages-log .lp-bubble:has(.lp-messages-receipt) { margin-bottom:calc(var(--msg-note)*1.35 + 9px); }
+  .lp-messages-receipt { position:absolute; top:calc(100% + 3px); right:0; text-transform:capitalize; width:max-content; }
+  .lp-messages-receipt[data-status=failed] { color:var(--lp-destructive); }
+  /* The bubble is tappable. A sibling hit area keeps the same actions discoverable on hover and keyboard focus without obscuring links or media. */
+  .lp-messages-log .lp-message-more { position:absolute; left:100%; bottom:0; border:none; background:transparent; color:var(--lp-text); font:inherit; font-size:19px; line-height:1; width:34px; height:36px; padding:0; border-radius:20px; cursor:pointer; opacity:0; }
+  .lp-messages-log [data-sender=persona] .lp-message-more { right:100%; left:auto; }
+  .lp-messages-log :is(.lp-bubble:hover,.lp-bubble:focus-within) .lp-message-more,.lp-messages-log .lp-bubble:has(.lp-message-photo,.lp-voice-message) .lp-message-more { opacity:1; background:var(--lp-glass); }
+  .lp-messages-log .lp-bubble:has(.lp-messages-love) { margin-top:16px; }
+  .lp-messages-love { display:grid; place-items:center; position:absolute; right:-11px; top:-13px; width:33px; height:31px; border-radius:18px; background:var(--lp-incoming); color:#f54260; font-size:18px; border:2px solid var(--lp-bg); box-shadow:0 1px 4px #0001; }
+  [data-sender=persona] .lp-messages-love { right:auto; left:-11px; }
+  .lumiphone-shell .lp-sheet .lp-bubble-action.lp-messages-action::before { content:none; }
+  .lp-messages-action .lp-messages-icon { width:24px; font-size:19px; color:var(--lp-label); }
+  .lp-messages-log .lp-group-message { display:grid; grid-template-columns:30px minmax(0,1fr); align-items:end; align-self:flex-start; gap:8px; max-width:calc(100% - 36px); }
+  .lp-messages-log .lp-group-message .lp-bubble { max-width:100%; }
+  .lp-messages-log .lp-group-message .lp-bubble:has(.lp-voice-message,.lp-message-photo) { width:100%; }
+  .lp-messages-log .lp-group-avatar { position:relative; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--message-accent); background:var(--lp-incoming); font-size:14px; font-weight:630; overflow:hidden; cursor:pointer; }
+  .lp-messages-log .lp-group-avatar-spacer { visibility:hidden; }
+  .lp-messages-log .lp-bubble-sender { display:block; min-height:26px; margin-bottom:2px; font-size:calc(var(--msg-note) + 1px); color:color-mix(in srgb,var(--message-accent) 27%,var(--lp-text)); max-width:100%; overflow-wrap:anywhere; font-weight:650; }
+  .lp-messages-log .lp-group-typing { display:flex; align-items:center; gap:8px; align-self:flex-start; padding:10px 14px; border-radius:20px; background:var(--lp-incoming); color:var(--lp-secondary); font-size:max(14px,var(--pocket-font-md)); overflow-wrap:anywhere; max-width:100%; }
+  .lp-messages-log .lp-bubble-pending { min-width:54px; }
+  .lp-messages-log .lp-conversation-status { font-size:var(--msg-note); overflow-wrap:anywhere; color:var(--lp-secondary); }
+  .lp-messages-log .lp-story-day { padding:8px; border:none; font-weight:560; }
+  .lp-messages-thread .lp-compose-stack { min-width:0; background:color-mix(in srgb,var(--lp-bg) 85%,transparent); }
+  .lp-messages-thread > .lp-conversation-status { justify-self:center; font-size:var(--msg-note); }
+  .lp-messages-thread .lp-attach-menu { left:10px; max-width:calc(100% - 20px); max-height:max(80px,calc(100cqh - 172px)); overflow:auto; overscroll-behavior:contain; }
+  .lp-messages-thread .lp-attach-menu-item { font-size:max(14px,var(--pocket-font-md)); }
+  .lp-messages-thread .lp-speaker-menu { position:relative; padding:6px 14px 0; font-size:calc(var(--msg-note) + 1px); }
+  .lp-messages-thread .lp-speaker-menu summary { width:fit-content; max-width:100%; padding:8px 12px; border-radius:20px; color:var(--lp-label); background:var(--msg-wash); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lp-messages-thread .lp-speaker-menu .lp-messages-icon { display:inline-block; vertical-align:middle; margin-left:6px; transform:rotate(-90deg); }
+  .lp-messages-thread .lp-speaker-menu[open] .lp-messages-icon { transform:rotate(90deg); }
+  .lp-messages-thread .lp-speaker-sheet { left:10px; right:10px; bottom:100%; max-height:min(320px,45cqh); }
+  .lp-messages-thread .lp-speaker-option { min-width:0; }
+  .lp-messages-thread .lp-speaker-sheet strong { padding:6px 12px; }
+  .lp-messages-composer { display:flex; align-items:center; padding:9px 14px 6px; gap:8px; }
+  .lp-messages-composer .lp-compose-input { display:flex; align-items:center; min-width:0; gap:8px; flex:1; order:-1; }
+  .lp-messages-composer .lp-compose-attach svg { width:23px; height:23px; }
+  .lp-messages-composer .lp-messages-inputbar { flex:1; border-radius:24px; padding:3px 4px 3px 13px; gap:4px; }
+  .lp-messages-composer .lp-messages-inputbar .lp-textarea { display:block; flex:1; min-width:0; max-height:112px; min-height:36px; resize:none; border:none; background:none; box-shadow:none; padding:7px 0; color:inherit; font:inherit; font-size:max(16px,var(--msg-body)); line-height:1.375; overflow-wrap:anywhere; }
+  .lp-messages-inputbar:focus-within,.lp-messages-search:focus-within { outline:2px solid var(--lp-label); outline-offset:1px; }
+  .lp-messages-composer .lp-textarea:focus-visible,.lp-messages-search input:focus-visible { outline:none; }
+  .lp-messages-composer :is(.lp-messages-send,.lp-messages-generate) { flex:none; display:grid; place-items:center; border:0; padding:0; min-height:0; border-radius:50%; font-size:18px; color:white; background:var(--lp-outgoing); width:36px; height:36px; }
+  .lp-messages-composer .lp-messages-generate { width:44px; height:44px; color:var(--lp-label); background:var(--msg-wash); }
+  .lp-messages-composer:has(textarea:placeholder-shown) .lp-messages-send { background:var(--msg-wash); color:var(--lp-secondary); }
+  .lp-messages-composer:has(textarea:placeholder-shown) .lp-messages-generate:not(.lp-reply-stop) { background:var(--lp-outgoing); color:white; }
+  .lp-messages-composer .lp-reply-stop { color:var(--lp-destructive); }
+  .lp-messages-composer .lp-button-icon :is(span,svg) { display:block; width:19px; height:19px; }
+  @media (forced-colors:active) {
+    .lp-messages-log .lp-bubble,.lp-messages-list .lp-messages-dot { border:1px solid CanvasText; }
+    .lp-messages-log .lp-messages-tail::after { content:none; }
+  }
+  @container messages (width < 350px) {
+    .lumiphone-shell .lp-messages-head { padding-inline:10px; gap:6px; }
+    .lp-messages-summary { margin-left:8px; }
+    .lp-messages-list .lp-messages-portrait { --size:43px; }
+    .lp-messages-dock,.lp-messages-composer { padding-inline:8px; gap:5px; }
+    .lp-messages-composer .lp-compose-input { gap:5px; }
+    .lp-messages-dock .lp-messages-pill { padding-inline:9px; }
+    .lp-messages-log { padding-inline:12px; }
+  }
+  @container messages (height < 590px) {
+    .lp-messages-person .lp-messages-portrait { --size:40px; }
+    .lumiphone-shell :is(.lp-messages-thread-head,.lp-messages-head) { padding-block:4px; }
+    .lp-messages-composer { padding-block:5px; }
+  }
+  @container messages (height < 440px) {
+    .lp-messages-person .lp-messages-portrait { display:none; }
+    .lp-messages-thread-head .lp-messages-person { align-self:center; }
+    .lp-messages-thread .lp-reference-slot { max-height:23cqh; }
+  }
   .lp-conversation-delete-confirm { display:grid; gap:16px; font-size:13px; line-height:1.65; min-width:0; }
   .lp-conversation-delete-confirm p { margin:0; }
   .lp-conversation-delete-confirm ul { margin:0; padding-left:20px; max-height:200px; overflow:auto; }
@@ -56025,40 +57472,6 @@ var PHONE_STYLES = `
     color: #f7f5ff; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   .lumiphone-handset-host { margin:auto; cursor:default; overscroll-behavior:contain; }
-  .lp-setup { --lp-accent:var(--lumiverse-primary,#9399ab); --lp-text:var(--lumiverse-text,#eee); --lp-muted:var(--lumiverse-text-muted,#a5a3ac); --lp-border:var(--lumiverse-border,#ffffff14); --lp-setup-surface:var(--lumiverse-bg-elevated,#201e25); font:400 14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif; color:var(--lp-text); display:grid; gap:16px; min-width:0; }
-  .lp-setup, .lp-setup * { box-sizing:border-box; }
-  .lp-setup .lp-setup-hero { display:flex; align-items:center; gap:18px; padding:22px; border:1px solid var(--lp-border); border-radius:16px; background:linear-gradient(90deg,transparent 23px,var(--lp-border) 24px,transparent 25px),linear-gradient(transparent 23px,var(--lp-border) 24px,transparent 25px); background-size:24px 24px; }
-  .lp-setup .lp-setup-intro { flex:1; min-width:0; }
-  .lp-setup .lp-setup-code { font:600 10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.12em; color:var(--lp-accent); }
-  .lp-setup .lp-setup-title { font-size:25px; line-height:1.15; letter-spacing:-.04em; font-weight:700; margin:9px 0; color:var(--lp-text); }
-  .lp-setup .lp-setup-diagram { flex:none; width:60px; height:80px; padding:13px; border:1px solid color-mix(in srgb,var(--lp-accent) 35%,var(--lp-border)); border-radius:14px; background:var(--lp-setup-surface); color:var(--lp-accent); box-shadow:0 6px 16px #0002; transform:rotate(7deg); }
-  .lp-setup .lp-setup-diagram svg { width:100%; height:100%; }
-  .lp-setup > .lp-card { display:grid; gap:12px; padding:18px; border:1px solid var(--lp-border); border-radius:14px; background:var(--lp-setup-surface); box-shadow:0 3px 10px #0001; min-width:0; }
-  .lp-setup .lp-setup-stage-heading { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  .lp-setup .lp-setup-index { color:var(--lp-accent); font:600 11px ui-monospace,Consolas,monospace; border-right:1px solid var(--lp-border); padding-right:10px; }
-  .lp-setup .lp-setup-stage-title { font:650 14px/1.4 Inter,ui-sans-serif,system-ui,sans-serif; color:var(--lp-text); margin:0; flex:1; min-width:140px; }
-  .lp-setup .lp-setup-status { font:500 10px/1.5 ui-monospace,Consolas,monospace; color:var(--lp-muted); padding:3px 7px; border:1px solid var(--lp-border); border-radius:6px; }
-  .lp-setup .lp-setup-status[data-ready="true"] { color:var(--lp-accent); border-color:color-mix(in srgb,var(--lp-accent) 30%,var(--lp-border)); }
-  .lp-setup .lp-copy { font-size:12px; line-height:1.6; color:var(--lp-muted); margin:0; overflow-wrap:anywhere; }
-  .lp-setup .lp-row { display:flex; flex-wrap:wrap; gap:8px; }
-  .lp-setup :is(.lp-select,.lp-input,.lp-textarea) { width:100%; min-width:0; min-height:42px; font:inherit; color:var(--lp-text); padding:10px; background:var(--lumiverse-fill-subtle,#ffffff05); border:1px solid var(--lp-border); border-radius:9px; }
-  .lp-setup .lp-button { appearance:none; border:1px solid var(--lp-border); border-radius:9px; min-height:40px; padding:9px 14px; font:600 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif; color:var(--lp-text); background:var(--lumiverse-fill,#ffffff08); cursor:pointer; white-space:normal; }
-  .lp-setup .lp-button:disabled { opacity:.45; cursor:default; }
-  .lp-setup :is(button,input,select,textarea):focus-visible { outline:2px solid var(--lp-accent); outline-offset:3px; }
-  .lp-setup .lp-setup-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-  .lp-setup .lp-setup-mode { display:flex; align-items:flex-start; gap:9px; border:1px solid var(--lp-border); border-radius:10px; padding:13px; cursor:pointer; background:var(--lumiverse-fill-subtle,#ffffff03); }
-  .lp-setup .lp-setup-mode:has(input:checked) { border-color:color-mix(in srgb,var(--lp-accent) 55%,var(--lp-border)); background:color-mix(in srgb,var(--lp-accent) 7%,var(--lp-setup-surface)); }
-  .lp-setup .lp-setup-mode input { appearance:auto; accent-color:var(--lp-accent); margin:3px 0 0; width:14px; height:14px; flex:none; }
-  .lp-setup .lp-setup-mode-copy { display:grid; gap:5px; min-width:0; }
-  .lp-setup .lp-setup-mode-copy strong { font-size:13px; }
-  .lp-setup .lp-setup-mode-copy > span { font-size:11px; line-height:1.5; color:var(--lp-muted); }
-  .lp-setup .lp-setup-field { display:grid; gap:7px; font-size:11px; font-weight:600; color:var(--lp-muted); min-width:0; }
-  .lp-setup .lp-setup-profile { gap:16px; }
-  .lp-setup .lp-setup-footer { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:12px; padding:8px 0 2px; }
-  .lp-setup .lp-setup-start { background:var(--lp-accent); color:var(--lumiverse-text-on-primary,#111); border-color:transparent; }
-  .lp-setup .lp-operation-progress { display:grid; gap:7px; padding:12px; border:1px solid var(--lp-border); border-radius:9px; background:var(--lumiverse-fill-subtle,#ffffff05); font-size:12px; }
-  .lp-setup .lp-operation-progress[data-phase="error"] { border-color:var(--lumiverse-danger,#c65c65); }
-  .lp-setup .lp-setup-connection-select [role="listbox"] { position:relative; top:auto; left:auto; right:auto; margin-top:6px; }
   .lumiphone-device-search { width:100%; min-height:38px; padding:8px 11px; margin:0 0 14px; border:1px solid var(--pocket-border,var(--lumiverse-border,#ffffff14)); border-radius:9px; background:var(--lumiverse-fill-subtle,#ffffff05); color:var(--lumiverse-text,#eee); font:inherit; }
   .lumiphone-device-row[hidden], .lumiphone-device-section[hidden] { display:none; }
   .lumiphone-shell .lp-sheet .lp-bubble-tools { display:grid; grid-template-columns:1fr; gap:calc(6px * var(--pocket-ui-scale)); }
@@ -56074,14 +57487,6 @@ var PHONE_STYLES = `
   .lp-theme-custom-label { position:absolute; bottom:40px; left:0; width:100%; color:#fff; font-size:var(--pocket-font-sm); text-shadow:0 1px 4px #000; }
   .lumiphone-shell .lp-theme-miniature { display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:100%; aspect-ratio:9 / 12; padding:14px 6px 6px; border-radius:10px; border:1px solid var(--lp-border); background-color:var(--theme-color); background-size:cover; background-position:center; color:#fff; font-size:17px; font-weight:400; text-shadow:0 1px 5px #0007; }
   .lumiphone-shell .lp-theme-miniature-dock { width:100%; border-radius:6px; padding:3px; background:#0004; font-size:12px; letter-spacing:5px; }
-  .lumiphone-shell .lp-theme-preview-incoming { padding:11px 14px; border-radius:14px 14px 14px 4px; background:var(--lp-surface); justify-self:start; font-size:13px; }
-  .lumiphone-shell .lp-contact-list { display:grid; gap:2px; }
-  .lumiphone-shell .lp-contact-row { border-radius:10px; min-height:64px; padding:10px 12px; background:transparent; border:1px solid transparent; }
-  .lumiphone-shell .lp-contact-row:hover { background:color-mix(in srgb,var(--lp-text) 4%,var(--lp-surface)); border-color:var(--lp-border); }
-  .lumiphone-shell .lp-contact-presence-label { font-size:10px; color:var(--lp-success); padding:4px 7px; border-radius:6px; background:color-mix(in srgb,var(--lp-success) 8%,transparent); }
-  .lumiphone-shell .lp-contact-presence-away { color:var(--lp-muted); background:color-mix(in srgb,var(--lp-text) 4%,transparent); }
-  .lp-setup-generation { display:grid; gap:10px; min-width:0; }
-  @media(max-width:480px) { .lp-setup .lp-setup-modes { grid-template-columns:1fr; } .lp-setup .lp-setup-hero { padding:18px; } .lp-setup .lp-setup-diagram { width:48px; height:66px; padding:10px; } .lp-setup .lp-setup-footer { grid-template-columns:1fr 1fr; } .lp-setup .lp-setup-footer > p { grid-column:1 / -1; } }
   .lumiphone-launcher {
     appearance: none; width: 58px; height: 58px; padding: 0; border: 0;
     border-radius: 18px; display: grid; place-items: center; position: relative; cursor: pointer;
@@ -56117,10 +57522,15 @@ var PHONE_STYLES = `
     --pocket-font-xs:calc(8px * var(--pocket-ui-scale)); --pocket-font-sm:calc(10px * var(--pocket-ui-scale));
     --pocket-font-md:calc(13px * var(--pocket-ui-scale)); --pocket-control-h:calc(38px * var(--pocket-ui-scale));
     --pocket-gap:calc(10px * var(--pocket-ui-scale)); --pocket-icon:calc(54px * var(--pocket-ui-scale));
-    width: 100%; height: 100%; min-width: 0; min-height: 0; aspect-ratio: var(--pocket-device-ratio); overflow: hidden; position: relative; isolation: isolate;
-    border: 8px solid var(--lp-bezel); border-radius: 45px; background: var(--lp-bg); color: var(--lp-text);
-    box-shadow: 0 36px 90px var(--lp-shadow), 0 0 0 1px rgba(255,255,255,.09) inset;
-    display: grid; grid-template-columns:minmax(0,1fr); grid-template-rows: 34px minmax(0,1fr) 24px;
+    --lp-edge:11px; --lp-corner:52px; --lp-status-height:46px; --lp-safe-top:0px; --lp-safe-bottom:0px;
+    width:100%; height:100%; min-width:0; min-height:0; aspect-ratio:var(--pocket-device-ratio); color:var(--lp-text);
+  }
+  ${handsetFrame('.lumiphone-handset-host[data-fullscreen="false"] .lumiphone-shell')}
+  .lumiphone-display {
+    height:100%; min-width:0; min-height:0; position:relative; isolation:isolate; overflow:clip;
+    border-radius:calc(var(--lp-corner) - var(--lp-edge)); background:var(--lp-bg);
+    display:grid; grid-template-columns:minmax(0,1fr);
+    grid-template-rows:calc(var(--lp-status-height) + var(--lp-safe-top)) minmax(0,1fr) calc(24px + var(--lp-safe-bottom));
   }
   .lumiphone-shell[hidden], .lumiphone-launcher[hidden] { display: none !important; }
   .lumiphone-shell[data-theme="pink"] { --lp-surface-2:#f4d4e6; --lp-muted:#754b63; --lp-border:rgba(56,18,44,.18); --lp-shadow:rgba(80,20,55,.24); }
@@ -56128,29 +57538,26 @@ var PHONE_STYLES = `
   .lumiphone-shell[data-theme="rose"] { --lp-bg:#171318; --lp-surface:#271e25; --lp-surface-2:#3b2b31; --lp-text:#fff5ec; --lp-muted:#d1b8ad; --lp-border:rgba(255,201,160,.17); --lp-shadow:rgba(28,16,23,.5); }
   .lumiphone-shell[data-theme="forest"] { --lp-bg:#0d1713; --lp-surface:rgba(23,48,38,.9); --lp-surface-2:rgba(38,77,59,.76); --lp-text:#effcf5; --lp-muted:#9ebcad; --lp-border:rgba(204,255,224,.12); --lp-shadow:rgba(3,26,16,.54); }
   .lumiphone-statusbar {
-    height: 34px; padding: 5px 16px 0; display: grid; grid-template-columns: minmax(0,1fr) 92px minmax(0,1fr); align-items: start;
-    position: relative; z-index: 20; font-size: 10px; font-weight: 760; letter-spacing: .01em; user-select: none;
+    padding:var(--lp-safe-top) 6% 0; display:grid; grid-template-columns:minmax(0,1fr) clamp(75px,30cqw,110px) minmax(0,1fr);
+    align-items:center; position:relative; z-index:20; font-size:clamp(12px,4cqw,15px); font-weight:680; letter-spacing:-.025em; user-select:none;
   }
-  .lumiphone-status-leading { min-width:0; display:flex; align-items:flex-start; gap:4px; }
-  .lumiphone-dismiss { appearance:none; width:22px; height:22px; padding:4px; border:0; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb,var(--lp-surface) 72%,transparent); color:var(--lp-text); cursor:pointer; }
-  .lumiphone-dismiss svg { width:14px; height:14px; }
-  .lumiphone-time { padding-top: 3px; }
-  .lumiphone-island {
-    appearance:none; padding:0 9px; color:inherit; cursor:pointer;
-    width: 92px; height: 23px; border-radius: 999px; background: #050506; border: 1px solid rgba(255,255,255,.07);
-    display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+  .lumiphone-status-leading { display:flex; align-items:center; min-width:0; }
+  .lumiphone-dismiss { appearance:none; border:0; flex:none; width:32px; height:36px; padding:0; margin-inline:-8px 0; border-radius:50%; display:grid; place-items:center; background:transparent; color:inherit; cursor:pointer; }
+  .lumiphone-dismiss svg { width:18px; height:18px; }
+  .lumiphone-time { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .lumiphone-island { appearance:none; position:relative; height:100%; width:100%; padding:0; border:0; background:none; border-radius:30px; cursor:pointer; display:grid; place-items:center; color:inherit; }
+  .lumiphone-island::before { content:''; position:absolute; inset:19% 0; border-radius:99px; background:#030304; box-shadow:0 0 0 1px #ffffff19; }
+  .lumiphone-island::after { content:''; position:absolute; right:10px; width:10px; height:10px; border-radius:50%; background:radial-gradient(ellipse at 35% 32%,#3b4a73,#101021 24%,#0a0e18 60%,#202139); box-shadow:0 0 1px 1px #111218; }
+  .lumiphone-island[data-unread="true"]::before { box-shadow:0 0 0 2px var(--lp-label); }
+  .lumiphone-island svg { display:none; }
+  .lumiphone-signals { justify-self:end; width:min(68px,20cqw); margin-inline-end:4px; }
+  .lumiphone-signals svg { display:block; width:100%; height:auto; }
+  @container (max-width:300px) {
+    .lumiphone-display { --lp-status-height:40px; }
+    .lumiphone-statusbar { grid-template-columns:1fr 25% 1fr; padding-inline:5%; }
+    .lumiphone-dismiss { width:26px; margin-inline-start:-4px; }
   }
-  .lumiphone-island[data-unread="true"] { box-shadow:0 0 0 2px color-mix(in srgb,var(--lp-accent) 70%,transparent); }
-  .lumiphone-island::before { content:""; width: 31px; height: 5px; border-radius: 99px; background: #111; }
-  .lumiphone-island::after { content:""; width: 5px; height: 5px; border-radius: 50%; background: #17203c; box-shadow: inset 0 0 0 1px #253568; }
-  .lumiphone-signals { padding-top: 3px; display: flex; justify-content: flex-end; align-items: center; gap: 5px; }
-  .lumiphone-signal-bars { display:flex; align-items:flex-end; gap:1px; height:9px; }
-  .lumiphone-signal-bars i { display:block; width:2px; border-radius:1px; background:currentColor; }
-  .lumiphone-signal-bars i:nth-child(1){height:3px}.lumiphone-signal-bars i:nth-child(2){height:5px}.lumiphone-signal-bars i:nth-child(3){height:7px}.lumiphone-signal-bars i:nth-child(4){height:9px}
-  .lumiphone-battery { width:14px; height:7px; border:1px solid currentColor; border-radius:2px; padding:1px; position:relative; opacity:.9; }
-  .lumiphone-battery::before { content:""; display:block; width:75%; height:100%; border-radius:1px; background:currentColor; }
-  .lumiphone-battery::after { content:""; position:absolute; width:1px; height:3px; top:1px; right:-3px; border-radius:0 1px 1px 0; background:currentColor; }
-  .lumiphone-screen { min-height: 0; overflow: hidden; position: relative; background: var(--lp-bg); }
+  .lumiphone-screen { width:100%; height:100%; min-height:0; min-width:0; max-width:none; margin:0; padding:0; overflow:clip; position:relative; background:var(--lp-bg); }
   .lumiphone-app-view { width:100%; height:100%; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--lp-accent) 42%,transparent) transparent; }
   .lumiphone-app-view[data-animate="spring"] { animation: lp-spring var(--lp-animation-ms) cubic-bezier(.2,.9,.28,1.12); }
   .lumiphone-app-view[data-animate="slide"] { animation: lp-slide var(--lp-animation-ms) cubic-bezier(.2,.8,.2,1); }
@@ -56158,18 +57565,17 @@ var PHONE_STYLES = `
   @keyframes lp-spring { from{opacity:.25;transform:scale(.88) translateY(16px);filter:blur(4px)} to{opacity:1;transform:none;filter:none} }
   @keyframes lp-slide { from{opacity:.2;transform:translateX(32px)} to{opacity:1;transform:none} }
   @keyframes lp-fade { from{opacity:0} to{opacity:1} }
-  .lumiphone-homebar { display:grid; place-items:start center; background:var(--lp-bg); position:relative; z-index:20; }
-  .lumiphone-homebar button { appearance:none; width:112px; height:17px; padding:0; border:0; background:transparent; cursor:pointer; position:relative; }
-  .lumiphone-homebar button::after { content:""; position:absolute; left:8px; right:8px; top:7px; height:4px; border-radius:99px; background:var(--lp-text); opacity:.88; }
+  .lumiphone-homebar { display:grid; place-items:stretch center; padding-bottom:var(--lp-safe-bottom); position:relative; z-index:20; }
+  .lumiphone-homebar button { appearance:none; width:min(45%,150px); padding:0; border:0; border-radius:14px; background:transparent; cursor:pointer; display:grid; place-items:center; }
+  .lumiphone-homebar button::after { content:''; width:86%; height:5px; border-radius:99px; background:var(--lp-text); opacity:.93; }
+  .lumiphone-display:has(.lp-home) { background-image:var(--lp-wallpaper); background-size:var(--lp-home-wallpaper-size,cover); background-position:var(--lp-home-wallpaper-position,center); background-repeat:no-repeat; }
+  .lumiphone-display:has(.lp-home) :is(.lumiphone-statusbar,.lumiphone-homebar) { color:white; text-shadow:0 1px 4px #0009; background:#11121d47; --lp-text:white; }
+  .lumiphone-display:has(.lp-home) .lumiphone-screen { background:transparent; }
 
-  .lp-home { min-height:100%; padding: 14px 16px 18px; background-image:var(--lp-wallpaper); background-size:var(--lp-home-wallpaper-size,cover); background-position:var(--lp-home-wallpaper-position,center); background-repeat:no-repeat; color:#fff; display:flex; flex-direction:column; }
-  .lumiphone-shell .lp-home-setup { display:grid; gap:10px; padding:14px; margin-bottom:16px; border:1px solid var(--lp-border); border-radius:14px; background:var(--lp-surface); box-shadow:0 4px 14px #0002; color:var(--lp-text); }
-  .lumiphone-shell .lp-home-setup p { margin:0; font-size:12px; line-height:1.5; color:var(--lp-muted); }
-  .lp-setup .lp-enrichment-stop { border-color:var(--lumiverse-danger,#c65c65); color:var(--lumiverse-danger,#c65c65); }
+  .lp-home { min-height:100%; padding:14px 16px 18px; color:#fff; display:flex; flex-direction:column; }
   .lp-home-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; padding:10px 3px 20px; text-shadow:0 2px 12px rgba(0,0,0,.35); }
   .lp-home-date { font-size:11px; font-weight:650; opacity:.82; }
   .lp-home-clock { margin-top:1px; font-size:34px; line-height:1; font-weight:310; letter-spacing:-.045em; }
-  .lp-home-weather { color:inherit; display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid rgba(255,255,255,.18); border-radius:15px; background:rgba(15,13,24,.22); backdrop-filter:blur(18px); font-size:11px; }
   .lp-app-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px 10px; align-content:start; }
   .lp-app-icon { appearance:none; min-width:0; padding:0; border:0; background:transparent; color:#fff; cursor:pointer; display:grid; justify-items:center; gap:6px; font:inherit; }
   .lp-app-icon:hover .lp-app-icon-box { transform:translateY(-2px) scale(1.035); }
@@ -56228,13 +57634,6 @@ var PHONE_STYLES = `
   .lp-textarea { min-height:96px; resize:vertical; line-height:1.5; }
   .lp-label { display:grid; gap:5px; color:var(--lp-muted); font-size:9px; font-weight:680; }
   .lp-fields { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .lp-contact-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:calc(10px * var(--pocket-ui-scale)); }
-  .lp-contact-filters { flex:none; }
-  .lp-contact-library { margin-left:auto; display:flex; align-items:center; gap:calc(6px * var(--pocket-ui-scale)); padding-left:calc(10px * var(--pocket-ui-scale)); border-left:1px solid var(--lp-border); }
-  .lp-contact-library-label { color:var(--lp-muted); font-size:var(--pocket-font-xs); letter-spacing:.06em; text-transform:uppercase; }
-  .lp-contact-library-action { appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:calc(6px * var(--pocket-ui-scale)); min-height:calc(34px * var(--pocket-ui-scale)); padding:calc(7px * var(--pocket-ui-scale)) calc(10px * var(--pocket-ui-scale)); border:1px solid var(--lp-border); border-radius:calc(9px * var(--pocket-ui-scale)); background:var(--lp-surface); color:var(--lp-text); font:inherit; font-size:var(--pocket-font-sm); white-space:nowrap; cursor:pointer; }
-  .lp-contact-library-action:hover { background:var(--lp-surface-2); border-color:var(--lp-accent); }
-  .lp-contact-library-action svg { width:calc(13px * var(--pocket-ui-scale)); height:calc(13px * var(--pocket-ui-scale)); flex:none; }
   .lp-chipbar { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
   .lp-chip { appearance:none; white-space:nowrap; min-height:29px; padding:5px 9px; border:1px solid var(--lp-border); border-radius:99px; background:var(--lp-surface); color:var(--lp-muted); font:inherit; font-size:9px; font-weight:700; cursor:pointer; }
   .lp-chip[aria-pressed="true"] { border-color:transparent; background:var(--lp-accent); color:#fff; }
@@ -56246,21 +57645,19 @@ var PHONE_STYLES = `
   .lp-thread { height:100%; min-height:0; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; background-image:var(--lp-chat-wallpaper); background-color:var(--lp-bg); background-size:var(--lp-chat-wallpaper-size,cover); background-position:var(--lp-chat-wallpaper-position,center); background-repeat:no-repeat; }
   .lp-thread .lp-nav { position:relative; }
   .lumiphone-app-view.lp-thread { overflow:hidden; }
-  .lp-thread .lp-bubbles { overscroll-behavior:contain; }
-  .lp-bubbles > .lp-handoff-activity { flex-shrink:0; }
-  .lp-thread .lp-bubbles { min-width:0; overflow-x:hidden; scrollbar-gutter:stable; }
-  .lp-thread .lp-bubbles > .lp-bubble[data-sender="persona"] { align-self:flex-end; margin-inline-start:auto; margin-inline-end:0; width:fit-content; max-width:82%; }
+  .lp-thread:where([data-pocket-app="dating"]) .lp-bubbles { overscroll-behavior:contain; min-width:0; overflow-x:hidden; scrollbar-gutter:stable; }
+  .lp-thread:where([data-pocket-app="dating"]) .lp-bubbles > .lp-bubble[data-sender="persona"] { align-self:flex-end; margin-inline-start:auto; margin-inline-end:0; width:fit-content; max-width:82%; }
   .lumiphone-shell .lp-event-invite.lp-event-update { padding:12px; border-radius:12px; box-shadow:none; }
   .lp-event-update .lp-event-invite-icon { width:28px; height:28px; }
   .lp-event-update h3 { font-size:12px; }
   .lp-event-update .lp-event-invite-when { margin:8px 0; }
-  .lp-conversation-menu { position:relative; justify-self:end; }
-  .lp-conversation-menu > summary { display:grid; place-items:center; min-width:30px; cursor:pointer; list-style:none; font-size:18px; line-height:1; }
-  .lp-conversation-menu > summary::-webkit-details-marker { display:none; }
-  .lp-conversation-menu-sheet { position:absolute; z-index:30; top:calc(100% + 5px); right:0; width:190px; padding:6px; display:grid; gap:2px; border:1px solid var(--lp-border); border-radius:13px; background:var(--lp-bg); box-shadow:0 16px 34px rgba(0,0,0,.28); }
-  .lp-conversation-menu-action { appearance:none; min-height:34px; padding:7px 9px; border:0; border-radius:8px; background:transparent; color:var(--lp-text); font:inherit; font-size:var(--pocket-font-sm); text-align:left; cursor:pointer; }
-  .lp-conversation-menu-action:hover { background:var(--lp-surface-2); }
-  .lp-conversation-menu-action:disabled { opacity:.42; cursor:not-allowed; }
+  :where([data-pocket-app="dating"]) .lp-conversation-menu { position:relative; justify-self:end; }
+  :where([data-pocket-app="dating"]) .lp-conversation-menu > summary { display:grid; place-items:center; min-width:30px; cursor:pointer; list-style:none; font-size:18px; line-height:1; }
+  :where([data-pocket-app="dating"]) .lp-conversation-menu > summary::-webkit-details-marker { display:none; }
+  :where([data-pocket-app="dating"]) .lp-conversation-menu-sheet { position:absolute; z-index:30; top:calc(100% + 5px); right:0; width:190px; padding:6px; display:grid; gap:2px; border:1px solid var(--lp-border); border-radius:13px; background:var(--lp-bg); box-shadow:0 16px 34px rgba(0,0,0,.28); }
+  :where([data-pocket-app="dating"]) .lp-conversation-menu-action { appearance:none; min-height:34px; padding:7px 9px; border:0; border-radius:8px; background:transparent; color:var(--lp-text); font:inherit; font-size:var(--pocket-font-sm); text-align:left; cursor:pointer; }
+  :where([data-pocket-app="dating"]) .lp-conversation-menu-action:hover { background:var(--lp-surface-2); }
+  :where([data-pocket-app="dating"]) .lp-conversation-menu-action:disabled { opacity:.42; cursor:not-allowed; }
   .lp-reference-slot { min-width:0; }
   .lp-reference-slot:empty { min-height:0; }
   .lp-reference-attachment { margin:7px 9px 0; padding:8px 9px; display:grid; gap:5px; border:1px solid color-mix(in srgb,var(--lp-accent) 35%,var(--lp-border)); border-radius:13px; background:color-mix(in srgb,var(--lp-surface) 94%,transparent); box-shadow:0 5px 16px rgba(0,0,0,.09); }
@@ -56295,42 +57692,41 @@ var PHONE_STYLES = `
   .lp-event-invite-actions { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; margin-top:14px; }
   .lp-event-invite-actions .lp-button { min-width:0; min-height:36px; padding:8px 10px; border-radius:10px; text-align:center; overflow-wrap:anywhere; }
   .lp-event-invite[data-status="declined"] { opacity:.65; }
-  .lp-bubbles { min-height:0; overflow:auto; padding:14px 12px; display:flex; flex-direction:column; gap:7px; }
-  .lp-bubble { max-width:79%; padding:8px 10px; border-radius:16px; font-size:11px; line-height:1.42; white-space:pre-wrap; overflow-wrap:anywhere; box-shadow:0 3px 10px rgba(0,0,0,.08); }
-  .lp-bubble[data-sender="persona"] { align-self:flex-end; border-bottom-right-radius:5px; background:var(--lp-accent); color:#fff; }
-  .lp-bubble[data-sender="contact"] { align-self:flex-start; border-bottom-left-radius:5px; background:var(--lp-surface-2); color:var(--lp-text); }
-  .lp-bubble[data-sender="system"] { align-self:center; max-width:90%; background:transparent; color:var(--lp-muted); text-align:center; font-size:9px; box-shadow:none; }
-  .lp-bubble-time { display:block; margin-top:4px; opacity:.58; font-size:7px; text-align:right; }
-  .lp-bubble-sender { display:block; margin-bottom:2px; color:var(--lp-accent); font-size:8px; }
+  :where([data-pocket-app="dating"]) .lp-bubbles { min-height:0; overflow:auto; padding:14px 12px; display:flex; flex-direction:column; gap:7px; }
+  :where([data-pocket-app="dating"]) .lp-bubble { max-width:79%; padding:8px 10px; border-radius:16px; font-size:11px; line-height:1.42; white-space:pre-wrap; overflow-wrap:anywhere; box-shadow:0 3px 10px rgba(0,0,0,.08); }
+  :where([data-pocket-app="dating"]) .lp-bubble[data-sender="persona"] { align-self:flex-end; border-bottom-right-radius:5px; background:var(--lp-accent); color:#fff; }
+  :where([data-pocket-app="dating"]) .lp-bubble[data-sender="contact"] { align-self:flex-start; border-bottom-left-radius:5px; background:var(--lp-surface-2); color:var(--lp-text); }
+  :where([data-pocket-app="dating"]) .lp-bubble[data-sender="system"] { align-self:center; max-width:90%; background:transparent; color:var(--lp-muted); text-align:center; font-size:9px; box-shadow:none; }
+  :where([data-pocket-app="dating"]) .lp-bubble-time { display:block; margin-top:4px; opacity:.58; font-size:7px; text-align:right; }
+  :where([data-pocket-app="dating"]) .lp-bubble-sender { display:block; margin-bottom:2px; color:var(--lp-accent); font-size:8px; }
   .lp-actor-link { appearance:none; border:0; padding:0; background:transparent; font:inherit; font-weight:800; text-align:left; cursor:pointer; }
-  .lp-group-message { max-width:88%; align-self:flex-start; display:grid; grid-template-columns:25px minmax(0,1fr); align-items:end; gap:6px; }
-  .lp-group-message .lp-bubble { max-width:100%; border-left:2px solid color-mix(in srgb,var(--message-accent) 72%,transparent); }
-  .lp-group-avatar { width:24px; height:24px; overflow:hidden; display:grid; place-items:center; border:2px solid var(--message-accent); border-radius:50%; background:var(--lp-surface-2); color:var(--message-accent); font-size:8px; font-weight:800; }
-  .lp-group-avatar[data-clickable="true"] { cursor:pointer; }
-  .lp-group-avatar img { width:100%; height:100%; object-fit:cover; }
-  .lp-group-avatar-spacer { visibility:hidden; }
-  .lp-group-typing { align-self:flex-start; min-height:30px; padding:6px 10px; display:flex; align-items:center; gap:7px; border-radius:13px; background:var(--lp-surface-2); color:var(--lp-muted); font-size:var(--pocket-font-sm); }
-  .lp-bubble-pending { opacity:.82; min-width:42px; }
+  :where([data-pocket-app="dating"]) .lp-group-message { max-width:88%; align-self:flex-start; display:grid; grid-template-columns:25px minmax(0,1fr); align-items:end; gap:6px; }
+  :where([data-pocket-app="dating"]) .lp-group-message .lp-bubble { max-width:100%; border-left:2px solid color-mix(in srgb,var(--message-accent) 72%,transparent); }
+  :where([data-pocket-app="dating"]) .lp-group-avatar { width:24px; height:24px; overflow:hidden; display:grid; place-items:center; border:2px solid var(--message-accent); border-radius:50%; background:var(--lp-surface-2); color:var(--message-accent); font-size:8px; font-weight:800; }
+  :where([data-pocket-app="dating"]) .lp-group-avatar[data-clickable="true"] { cursor:pointer; }
+  :where([data-pocket-app="dating"]) .lp-group-avatar img { width:100%; height:100%; object-fit:cover; }
+  :where([data-pocket-app="dating"]) .lp-group-avatar-spacer { visibility:hidden; }
+  :where([data-pocket-app="dating"]) .lp-group-typing { align-self:flex-start; min-height:30px; padding:6px 10px; display:flex; align-items:center; gap:7px; border-radius:13px; background:var(--lp-surface-2); color:var(--lp-muted); font-size:var(--pocket-font-sm); }
+  :where([data-pocket-app="dating"]) .lp-bubble-pending { opacity:.82; min-width:42px; }
   .lp-typing-dots { min-height:12px; display:flex; align-items:center; justify-content:center; gap:3px; }
   .lp-typing-dots i { width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.42; animation:lp-typing 1s ease-in-out infinite; }
   .lp-typing-dots i:nth-child(2) { animation-delay:.14s; }
   .lp-typing-dots i:nth-child(3) { animation-delay:.28s; }
-  .lp-compose-stack { border-top:1px solid var(--lp-border); background:color-mix(in srgb,var(--lp-bg) 90%,transparent); backdrop-filter:blur(18px); }
-  .lp-compose { padding:8px 9px 10px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px; align-items:end; }
-  .lp-speaker-menu { position:relative; padding:5px 9px 0; color:var(--lp-muted); font-size:var(--pocket-font-xs); }
-  .lp-speaker-menu summary { width:max-content; max-width:100%; padding:4px 8px; border:1px solid var(--lp-border); border-radius:99px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; list-style:none; }
-  .lp-speaker-menu summary::-webkit-details-marker { display:none; }
-  .lp-speaker-sheet { position:absolute; z-index:4; left:9px; right:9px; bottom:calc(100% + 5px); max-height:220px; padding:9px; overflow:auto; display:grid; gap:4px; border:1px solid var(--lp-border); border-radius:14px; background:var(--lp-bg); box-shadow:0 14px 30px rgba(0,0,0,.26); }
-  .lp-speaker-option { appearance:none; padding:7px 8px; border:0; border-radius:9px; background:transparent; color:var(--lp-text); text-align:left; font:inherit; cursor:pointer; }
-  .lp-speaker-option:hover { background:var(--lp-surface-2); }
-  .lp-compose .lp-textarea { min-height:34px; max-height:96px; padding:8px 10px; resize:none; border-radius:17px; }
-  .lp-compose .lp-button-icon { border-radius:50%; }
+  :where([data-pocket-app="dating"]) .lp-compose-stack { border-top:1px solid var(--lp-border); background:color-mix(in srgb,var(--lp-bg) 90%,transparent); backdrop-filter:blur(18px); }
+  :where([data-pocket-app="dating"]) .lp-compose { padding:8px 9px 10px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px; align-items:end; }
+  :where([data-pocket-app="dating"]) .lp-speaker-menu { position:relative; padding:5px 9px 0; color:var(--lp-muted); font-size:var(--pocket-font-xs); }
+  :where([data-pocket-app="dating"]) .lp-speaker-menu summary { width:max-content; max-width:100%; padding:4px 8px; border:1px solid var(--lp-border); border-radius:99px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; list-style:none; }
+  :where([data-pocket-app="dating"]) .lp-speaker-menu summary::-webkit-details-marker { display:none; }
+  :where([data-pocket-app="dating"]) .lp-speaker-sheet { position:absolute; z-index:4; left:9px; right:9px; bottom:calc(100% + 5px); max-height:220px; padding:9px; overflow:auto; display:grid; gap:4px; border:1px solid var(--lp-border); border-radius:14px; background:var(--lp-bg); box-shadow:0 14px 30px rgba(0,0,0,.26); }
+  :where([data-pocket-app="dating"]) .lp-speaker-option { appearance:none; padding:7px 8px; border:0; border-radius:9px; background:transparent; color:var(--lp-text); text-align:left; font:inherit; cursor:pointer; }
+  :where([data-pocket-app="dating"]) .lp-speaker-option:hover { background:var(--lp-surface-2); }
+  :where([data-pocket-app="dating"]) .lp-compose .lp-textarea { min-height:34px; max-height:96px; padding:8px 10px; resize:none; border-radius:17px; }
+  :where([data-pocket-app="dating"]) .lp-compose .lp-button-icon { border-radius:50%; }
 
   .lp-operation-progress { padding:10px; display:grid; gap:7px; border:1px solid color-mix(in srgb,var(--lp-accent) 35%,var(--lp-border)); border-radius:12px; background:var(--lp-surface); font-size:10px; }
   .lp-indeterminate { display:block; height:4px; overflow:hidden; border-radius:99px; background:color-mix(in srgb,var(--lp-accent) 16%,var(--lp-surface-2)); position:relative; }
   .lp-indeterminate::after { content:""; position:absolute; inset:0 auto 0 -42%; width:42%; border-radius:inherit; background:var(--lp-accent); animation:lp-indeterminate 1.1s ease-in-out infinite; }
   @keyframes lp-indeterminate { to { left:100%; } }
-  .lp-npc-draft { display:grid; gap:7px; border-color:color-mix(in srgb,var(--lp-accent) 42%,var(--lp-border)); }
   .lp-draft-actions { display:flex; flex-wrap:wrap; gap:6px; }
   .lp-style-control { padding:9px 2px; display:grid; gap:6px; color:var(--lp-text); font-size:var(--pocket-font-sm); }
   .lp-style-control input { width:100%; accent-color:var(--lp-accent); }
@@ -56345,7 +57741,7 @@ var PHONE_STYLES = `
   .lp-notification-open strong,.lp-notification-open span { overflow-wrap:anywhere; }
   .lp-notification-dismiss { appearance:none; width:38px; border:0; background:transparent; color:var(--lp-muted); font-size:20px; cursor:pointer; }
   .lp-notification-empty { margin:36px 12px; color:var(--lp-muted); font-size:10px; line-height:1.5; text-align:center; }
-  .lp-floating-notification { appearance:none; position:absolute; z-index:45; top:39px; left:10px; right:10px; min-height:54px; padding:8px 10px; border:1px solid color-mix(in srgb,var(--lp-accent) 35%,var(--lp-border)); border-radius:15px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; background:color-mix(in srgb,var(--lp-surface) 94%,transparent); color:var(--lp-text); backdrop-filter:blur(22px); box-shadow:0 14px 36px rgba(0,0,0,.28); text-align:left; cursor:pointer; }
+  .lp-floating-notification { appearance:none; position:absolute; z-index:45; top:calc(var(--lp-safe-top) + var(--lp-status-height)); left:10px; right:10px; min-height:54px; padding:8px 10px; border:1px solid color-mix(in srgb,var(--lp-accent) 35%,var(--lp-border)); border-radius:15px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; background:color-mix(in srgb,var(--lp-surface) 94%,transparent); color:var(--lp-text); backdrop-filter:blur(22px); box-shadow:0 14px 36px rgba(0,0,0,.28); text-align:left; cursor:pointer; }
   .lp-floating-notification > span:first-child svg { width:20px; height:20px; }
   .lp-floating-notification > .lp-grow { display:grid; gap:2px; }
   .lp-floating-notification > .lp-grow span { color:var(--lp-muted); font-size:9px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -56425,57 +57821,12 @@ var PHONE_STYLES = `
   .lp-control-label { color:var(--lp-text); font-size:11px; line-height:1.3; font-weight:720; }
   .lp-control-help { color:var(--lp-muted); font-size:8px; line-height:1.4; }
 
-  .lp-contact-list,.lp-contact-checklist,.lp-contact-source-section,.lp-contact-import { display:grid; gap:7px; }
-  .lp-contact-row { width:100%; display:flex; align-items:center; gap:10px; text-align:left; }
-  .lp-contact-row .lp-avatar { background:linear-gradient(145deg,color-mix(in srgb,var(--contact-accent,var(--lp-accent)) 82%,white),var(--contact-accent,var(--lp-accent))); }
+  .lp-contact-checklist { display:grid; gap:7px; }
   .lp-presence { width:9px; height:9px; flex:0 0 9px; border:2px solid var(--lp-surface); border-radius:50%; background:#43d67f; box-shadow:0 0 0 1px color-mix(in srgb,#43d67f 45%,transparent); }
   .lp-presence-away { background:var(--lp-muted); box-shadow:none; opacity:.42; }
-  .lp-contact-detail { display:grid; justify-items:center; gap:9px; text-align:center; }
-  .lp-contact-detail .lp-avatar { width:72px; height:72px; font-size:24px; }
   .lp-contact-checklist .lp-card span { display:grid; gap:2px; }
 
-  .lp-gallery-pagination { justify-content:space-between; gap:8px; margin:10px 0; }
-  .lp-npc-portrait-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0; }
-  .lp-npc-portrait-actions .lp-button { min-width:0; white-space:normal; }
-  .lp-gallery-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
-  .lp-gallery-item { appearance:none; aspect-ratio:1; padding:0; border:0; background:var(--lp-surface); cursor:pointer; overflow:hidden; position:relative; }
-  .lp-gallery-item img { width:100%; height:100%; object-fit:cover; transition:transform .25s ease; }
-  .lp-gallery-item:hover img { transform:scale(1.04); }
-  .lp-gallery-meta { position:absolute; left:0; right:0; bottom:0; padding:14px 5px 4px; background:linear-gradient(transparent,rgba(0,0,0,.68)); color:white; font-size:7px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
-  .lp-gallery-item[data-missing="true"] { display:grid; place-items:center; border:1px dashed var(--lp-border); }
-  .lp-gallery-missing { padding:8px; color:var(--lp-muted); font-size:9px; line-height:1.35; }
-  .lp-camera { min-height:100%; background:#050505; color:#fff; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
-  .lp-camera .lp-nav { background:rgba(4,4,4,.82); border-color:rgba(255,255,255,.1); color:#fff; }
-  .lp-viewfinder { min-height:0; margin:0 10px; border-radius:20px; overflow:hidden; position:relative; display:grid; place-items:center; background:radial-gradient(circle at 50% 42%,#2c2a31,#0b0b0d 62%); border:1px solid rgba(255,255,255,.1); }
-  .lp-viewfinder::before,.lp-viewfinder::after { content:""; position:absolute; background:rgba(255,255,255,.12); pointer-events:none; }
-  .lp-viewfinder::before { left:33.33%; top:0; bottom:0; width:1px; box-shadow:calc(33.33vw - 8px) 0 rgba(255,255,255,.12); }
-  .lp-viewfinder::after { top:33.33%; left:0; right:0; height:1px; box-shadow:0 calc(33.33vh - 70px) rgba(255,255,255,.12); }
-  .lp-viewfinder img { width:100%; height:100%; object-fit:contain; position:relative; z-index:2; background:#050505; }
-  .lp-camera-placeholder { max-width:240px; padding:22px; text-align:center; color:rgba(255,255,255,.65); font-size:10px; line-height:1.5; position:relative; z-index:3; }
-  .lp-camera-placeholder svg { width:44px; height:44px; margin-bottom:8px; }
-  .lp-camera-controls { padding:10px 12px 14px; display:grid; gap:8px; background:#050505; }
-  .lp-shutter-row { display:grid; grid-template-columns:1fr 66px 1fr; align-items:center; }
-  .lp-shutter { appearance:none; width:58px; height:58px; padding:5px; border:3px solid #fff; border-radius:50%; background:transparent; cursor:pointer; justify-self:center; }
-  .lp-shutter::after { content:""; display:block; width:100%; height:100%; border-radius:50%; background:#fff; transition:transform .12s ease; }
-  .lp-shutter:active::after { transform:scale(.84); }
-  .lp-shutter:disabled { opacity:.45; cursor:not-allowed; }
-  .lp-shutter:disabled::after { animation:lp-pulse 1s ease-in-out infinite; }
-  @keyframes lp-pulse { 50%{transform:scale(.72);opacity:.65} }
   @keyframes lp-typing { 0%,60%,100%{transform:translateY(0);opacity:.38} 30%{transform:translateY(-3px);opacity:1} }
-  .lp-camera-progress { color:rgba(255,255,255,.65); font-size:9px; text-align:center; min-height:14px; }
-
-  .lp-note-card[data-pinned="true"] { border-color:color-mix(in srgb,#ffd653 45%,var(--lp-border)); background:color-mix(in srgb,#ffd653 8%,var(--lp-surface)); }
-  .lp-note-preview { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-wrap; }
-  .lp-weather-hero { min-height:210px; padding:24px 18px; border-radius:22px; color:#fff; background:linear-gradient(155deg,#4eabf2,#5264c9 58%,#302b72); display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 20px 42px rgba(47,70,151,.28); }
-  .lp-weather-temp { font-size:64px; line-height:1; font-weight:240; letter-spacing:-.06em; }
-  .lp-weather-condition { font-size:14px; font-weight:720; }
-  .lp-weather-range { opacity:.75; font-size:10px; }
-  .lp-timeline { position:relative; display:grid; gap:10px; }
-  .lp-timeline::before { content:""; position:absolute; left:14px; top:8px; bottom:8px; width:2px; border-radius:99px; background:var(--lp-border); }
-  .lp-event { position:relative; padding-left:34px; }
-  .lp-event-dot { position:absolute; left:8px; top:15px; width:14px; height:14px; border:3px solid var(--lp-bg); border-radius:50%; background:var(--event-color,var(--lp-accent)); box-shadow:0 0 0 1px var(--lp-border); z-index:2; }
-  .lp-event[data-completed="true"] { opacity:.52; }
-  .lp-event[data-completed="true"] .lp-title { text-decoration:line-through; }
   .lp-progress { height:7px; overflow:hidden; border-radius:99px; background:var(--lp-surface-2); }
   .lp-progress span { display:block; height:100%; width:var(--progress,0%); border-radius:inherit; background:var(--tracker-color,var(--lp-accent)); transition:width .5s ease; }
   .lp-rate { color:var(--lp-muted); font-size:8px; }
@@ -56496,7 +57847,7 @@ var PHONE_STYLES = `
   .lp-permission[data-granted="true"] { color:var(--lp-text); border-color:color-mix(in srgb,#43d17e 34%,var(--lp-border)); }
   .lp-permission::before { content:"○"; margin-right:5px; }
   .lp-permission[data-granted="true"]::before { content:"●"; color:#43d17e; }
-  .lp-alert { margin:8px 12px 0; padding:9px 10px; border:1px solid color-mix(in srgb,#ff6a80 42%,var(--lp-border)); border-radius:12px; background:color-mix(in srgb,#ff6a80 10%,var(--lp-surface)); color:var(--lp-text); font-size:9px; line-height:1.4; position:absolute; left:0; right:0; top:34px; z-index:40; box-shadow:0 12px 30px rgba(0,0,0,.22); }
+  .lp-alert { margin:8px 12px 0; padding:9px 10px; border:1px solid color-mix(in srgb,#ff6a80 42%,var(--lp-border)); border-radius:12px; background:color-mix(in srgb,#ff6a80 10%,var(--lp-surface)); color:var(--lp-text); font-size:max(13px,var(--pocket-font-sm)); line-height:1.4; position:absolute; left:0; right:0; top:calc(var(--lp-safe-top) + var(--lp-status-height)); z-index:40; box-shadow:0 12px 30px rgba(0,0,0,.22); pointer-events:none; overflow-wrap:anywhere; }
   .lp-alert[hidden] { display:none; }
   .lp-alert[data-severity="success"] { border-color:color-mix(in srgb,#55d69a 42%,var(--lp-border)); background:color-mix(in srgb,#55d69a 13%,var(--lp-surface)); }
 
@@ -56560,16 +57911,18 @@ var PHONE_STYLES = `
   .lumiphone-launcher[data-sync="working"] { box-shadow:0 0 0 4px color-mix(in srgb,var(--lumiverse-primary,#8b7dff) 20%,transparent); }
 
   @media (max-width: 720px) {
-    .lumiphone-shell { border:0; border-radius:0; box-shadow:none; aspect-ratio:auto; }
     .lp-app-grid { gap:20px 8px; }
     .lp-app-icon-box { width:58px; height:58px; border-radius:17px; }
-    .lp-gallery-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
   }
   .lumiphone-widget-root[data-fullscreen="true"] { width:100%; height:var(--lp-visual-height,100%); max-width:none; overflow:hidden; contain:layout paint; }
-  .lumiphone-widget-root[data-fullscreen="true"] .lumiphone-shell { border:0; border-radius:0; box-shadow:none; aspect-ratio:auto; grid-template-rows:calc(34px + var(--app-interactive-safe-top, 0px)) minmax(0,1fr) calc(24px + env(safe-area-inset-bottom)); }
-  .lumiphone-widget-root[data-fullscreen="true"] .lumiphone-statusbar { height:calc(34px + var(--app-interactive-safe-top, 0px)); padding-top:calc(5px + var(--app-interactive-safe-top, 0px)); }
-  .lumiphone-widget-root[data-fullscreen="true"] .lumiphone-homebar { padding-bottom:env(safe-area-inset-bottom); }
-  .lumiphone-widget-root[data-fullscreen="true"] .lp-compose { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+  .lumiphone-widget-root[data-fullscreen="true"] .lumiphone-shell {
+    --lp-corner:0px; --lp-edge:0px; --lp-safe-top:var(--app-interactive-safe-top,0px); --lp-safe-bottom:env(safe-area-inset-bottom,0px);
+    --lp-status-height:42px; position:relative; isolation:isolate; aspect-ratio:auto; overflow:hidden;
+  }
+  .lumiphone-widget-root[data-fullscreen="true"] .lumiphone-island::before { display:none; }
+  .lumiphone-widget-root[data-fullscreen="true"] .lumiphone-island::after { display:none; }
+  .lumiphone-widget-root[data-fullscreen="true"] .lumiphone-island svg { display:block; width:21px; height:21px; }
+  .lumiphone-widget-root[data-fullscreen="true"] .lumiphone-island[data-unread="true"]::after { display:block; right:calc(50% - 13px); top:9px; background:var(--lp-accent); box-shadow:0 0 0 2px var(--lp-bg); }
   @media (max-width: 360px) {
     .lp-app-icon-box { width:50px; height:50px; border-radius:15px; }
     .lp-fields { grid-template-columns:1fr; }
@@ -56579,20 +57932,10 @@ var PHONE_STYLES = `
     .lumiphone-app-view, .lumiphone-launcher, .lp-app-icon-box, .lp-gallery-item img, .lp-progress span, .lp-typing-dots i { animation:none !important; transition:none !important; }
   }
   .lumiphone-shell[data-reduced-motion="true"] *, .lumiphone-shell[data-reduced-motion="true"] *::before, .lumiphone-shell[data-reduced-motion="true"] *::after { animation-duration:0ms !important; transition-duration:0ms !important; }
-  .lp-gallery-item[data-selected="true"] { outline:3px solid var(--lp-accent); outline-offset:2px; }
   .lp-bubble[data-selected="true"] { outline:3px solid color-mix(in srgb,var(--lp-accent) 62%,white); outline-offset:2px; }
 
 ${INLINE_BASE_STYLES}
-  .lumiphone-shell .lp-nav-action.lp-tracker-menu-toggle { font-size:18px; line-height:1; min-width:30px; justify-self:end; text-align:center; }
-  .lp-tracker-menu { position:absolute; top:calc(100% + 4px); right:12px; z-index:20; display:grid; width:190px; padding:6px; border:1px solid var(--lp-border); border-radius:14px; background:var(--lp-surface); box-shadow:0 8px 30px #0005; }
-  .lp-tracker-menu-item { min-height:44px; padding:10px 13px; border:0; border-radius:9px; background:transparent; color:var(--lp-text); text-align:left; font:inherit; cursor:pointer; }
-  .lp-tracker-menu-item:hover,.lp-tracker-menu-item:focus-visible { background:color-mix(in srgb,var(--lp-accent) 13%,transparent); }
-  .lp-tracker-menu-item:focus-visible { outline:2px solid var(--lp-accent); }
   .lp-tracker-context-preview, .lp-prompt-review-text { min-width:0; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; font-size:11px; max-height:360px; overflow:auto; padding:14px; border:1px solid var(--lp-border); border-radius:14px; background:var(--lp-surface); }
-  .lp-tracker-macros { display:grid; gap:10px; }
-  .lp-tracker-macros[hidden] { display:none; }
-  .lp-tracker-macros code { font-size:11px; overflow-wrap:anywhere; user-select:text; }
-  .lp-tracker-filters { display:flex; gap:6px; overflow:auto; padding-bottom:2px; scrollbar-width:none; }
   .lp-tracker-card { display:grid; gap:9px; border-left:3px solid color-mix(in srgb,var(--lp-accent) 68%,transparent); }
   .lp-tracker-card[role="button"]:focus-visible { outline:3px solid color-mix(in srgb,var(--lp-accent) 52%,white); outline-offset:2px; }
   .lp-tracker-compact { padding-block:9px; }
@@ -56625,10 +57968,6 @@ ${INLINE_BASE_STYLES}
   .lumiphone-shell .lp-app-icon-box svg { width:calc(27px * var(--pocket-ui-scale)); height:calc(27px * var(--pocket-ui-scale)); }
   .lumiphone-shell .lp-app-label { font-size:var(--pocket-font-sm); }
   .lumiphone-shell .lp-avatar { width:calc(42px * var(--pocket-ui-scale)); height:calc(42px * var(--pocket-ui-scale)); flex-basis:calc(42px * var(--pocket-ui-scale)); font-size:calc(15px * var(--pocket-ui-scale)); }
-  .lumiphone-shell .lp-bubbles { padding:calc(14px * var(--pocket-ui-scale)) calc(12px * var(--pocket-ui-scale)); gap:calc(7px * var(--pocket-ui-scale)); }
-  .lumiphone-shell .lp-bubble { padding:calc(8px * var(--pocket-ui-scale)) calc(10px * var(--pocket-ui-scale)); border-radius:calc(16px * var(--pocket-ui-scale)); font-size:calc(11px * var(--pocket-ui-scale)); }
-  .lumiphone-shell .lp-compose { padding:calc(8px * var(--pocket-ui-scale)) calc(9px * var(--pocket-ui-scale)) calc(10px * var(--pocket-ui-scale)); gap:calc(6px * var(--pocket-ui-scale)); grid-template-columns:auto minmax(0,1fr) auto; }
-  .lumiphone-shell .lp-compose .lp-textarea { min-height:calc(34px * var(--pocket-ui-scale)); max-height:calc(112px * var(--pocket-ui-scale)); border-radius:calc(17px * var(--pocket-ui-scale)); }
   .lp-conversation-status { align-self:center; max-width:92%; margin:5px 0; padding:6px 11px; border-top:1px solid var(--lp-border); border-bottom:1px solid var(--lp-border); color:var(--lp-muted); font-size:var(--pocket-font-sm); text-align:center; }
   .lp-call-history { align-self:stretch; max-width:none; flex:none; display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:4px 9px; line-height:1.5; }
   .lp-call-history-time { font-size:.85em; opacity:.75; white-space:nowrap; }
@@ -56657,11 +57996,10 @@ ${INLINE_BASE_STYLES}
   .lp-channel-diagnostic summary { cursor:pointer; text-align:center; }
   .lp-channel-diagnostic > span { display:block; margin-top:4px; overflow-wrap:anywhere; text-align:center; }
   .lp-code-block { max-height:220px; margin:8px 0 0; padding:10px; overflow:auto; border-radius:10px; background:rgba(0,0,0,.22); color:var(--lp-text); font:var(--pocket-font-xs)/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; }
-  .lp-manual-reply { color:var(--lp-muted); background:transparent; }
-  .lp-reply-stop { color:var(--lp-danger,#e85c69); background:color-mix(in srgb,var(--lp-danger,#e85c69) 12%,var(--lp-surface)); }
+  :where([data-pocket-app="dating"]) .lp-manual-reply { color:var(--lp-muted); background:transparent; }
+  :where([data-pocket-app="dating"]) .lp-reply-stop { color:var(--lp-danger,#e85c69); background:color-mix(in srgb,var(--lp-danger,#e85c69) 12%,var(--lp-surface)); }
   .lp-bubble-action { appearance:none; margin:5px 0 0 7px; padding:0; border:0; background:transparent; color:inherit; opacity:.58; font:inherit; font-size:var(--pocket-font-xs); cursor:pointer; }
   .lp-bubble-action:hover { opacity:1; text-decoration:underline; }
-  .lp-scene-note { margin:0; padding:7px 9px; border-radius:9px; background:color-mix(in srgb,var(--lp-accent) 10%,transparent); color:var(--lp-muted); font-size:var(--pocket-font-sm); }
   .lp-settings-category { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; color:var(--lp-text); text-align:left; cursor:pointer; }
   .lp-settings-category > span:first-child { display:grid; gap:2px; }
   .lp-settings-chevron { color:var(--lp-muted); font-size:22px; }
@@ -56693,13 +58031,13 @@ ${INLINE_BASE_STYLES}
   .lp-plan-stripe-action,.lp-plan-stripe-dismiss { border:0; font:inherit; font-size:var(--pocket-font-xs); cursor:pointer; min-height:32px; border-radius:9px; background:color-mix(in srgb,var(--lp-accent) 12%,var(--lp-surface)); color:var(--lp-text); padding:5px 9px; }
   .lp-plan-stripe-dismiss { width:30px; padding:0; font-size:18px; background:transparent; opacity:.7; }
   .lp-plan-stripe :is(button):focus-visible { outline:2px solid var(--lp-accent); outline-offset:1px; }
-  .lumiphone-shell .lp-compose { grid-template-columns:auto minmax(0,1fr); align-items:end; }
-  .lumiphone-shell .lp-compose > .lp-button-icon { width:calc(40px * var(--pocket-ui-scale)); height:calc(40px * var(--pocket-ui-scale)); min-height:calc(40px * var(--pocket-ui-scale)); padding:0; border-radius:50%; }
-  .lumiphone-shell .lp-compose > .lp-button-icon:not(.lp-reply-stop) { color:var(--lp-accent); border-color:color-mix(in srgb,var(--lp-accent) 22%,var(--lp-border)); background:color-mix(in srgb,var(--lp-accent) 10%,var(--lp-surface)); }
-  .lp-compose-input { display:flex; align-items:center; min-width:0; padding:3px; border:1px solid var(--lp-border); border-radius:22px; background:var(--lp-surface); }
-  .lumiphone-shell .lp-compose-input .lp-compose-attach { display:grid; place-items:center; flex:none; width:calc(30px * var(--pocket-ui-scale)); height:calc(30px * var(--pocket-ui-scale)); min-height:0; padding:0; border:0; border-radius:50%; color:var(--lp-accent); background:transparent; line-height:1; cursor:pointer; }
-  .lp-compose-attach svg { display:block; width:17px; height:17px; }
-  .lp-compose-attach:focus-visible { outline:2px solid var(--lp-accent); outline-offset:1px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-compose { grid-template-columns:auto minmax(0,1fr); align-items:end; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-compose > .lp-button-icon { width:calc(40px * var(--pocket-ui-scale)); height:calc(40px * var(--pocket-ui-scale)); min-height:calc(40px * var(--pocket-ui-scale)); padding:0; border-radius:50%; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-compose > .lp-button-icon:not(.lp-reply-stop) { color:var(--lp-accent); border-color:color-mix(in srgb,var(--lp-accent) 22%,var(--lp-border)); background:color-mix(in srgb,var(--lp-accent) 10%,var(--lp-surface)); }
+  :where([data-pocket-app="dating"]) .lp-compose-input { display:flex; align-items:center; min-width:0; padding:3px; border:1px solid var(--lp-border); border-radius:22px; background:var(--lp-surface); }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-compose-input .lp-compose-attach { display:grid; place-items:center; flex:none; width:calc(30px * var(--pocket-ui-scale)); height:calc(30px * var(--pocket-ui-scale)); min-height:0; padding:0; border:0; border-radius:50%; color:var(--lp-accent); background:transparent; line-height:1; cursor:pointer; }
+  :where([data-pocket-app="dating"]) .lp-compose-attach svg { display:block; width:17px; height:17px; }
+  :where([data-pocket-app="dating"]) .lp-compose-attach:focus-visible { outline:2px solid var(--lp-accent); outline-offset:1px; }
   .lp-message-photo { display:block; width:100%; border:0; padding:0; margin:0 0 7px; border-radius:10px; overflow:hidden; background:transparent; cursor:pointer; }
   .lp-message-photo img { display:block; width:100%; max-height:300px; object-fit:contain; }
   .lp-message-photo-status { margin-top:9px; padding:8px 0 1px; display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:8px; border-top:1px solid color-mix(in srgb,currentColor 12%,transparent); font-size:var(--pocket-font-xs); opacity:.92; }
@@ -56717,14 +58055,12 @@ ${INLINE_BASE_STYLES}
   .lp-message-photo-control:focus-visible { outline:2px solid var(--lp-accent); outline-offset:2px; }
   @keyframes lp-photo-develop { 0%,18% { transform:translateX(-55%); opacity:0; } 42% { opacity:1; } 76%,100% { transform:translateX(55%); opacity:0; } }
   @media (prefers-reduced-motion:reduce) { .lp-message-photo-indicator::before { animation:none; opacity:.55; transform:none; } }
-  .lp-compose-input:focus-within { border-color:var(--lp-accent); box-shadow:0 0 0 1px var(--lp-accent); }
-  .lumiphone-shell .lp-compose-input .lp-textarea { flex:1; min-width:0; min-height:calc(32px * var(--pocket-ui-scale)); border:0; outline:0; resize:none; background:transparent; box-shadow:none; padding:7px 9px; }
-  .lumiphone-shell .lp-compose-input .lp-button-icon { flex:none; width:calc(30px * var(--pocket-ui-scale)); height:calc(30px * var(--pocket-ui-scale)); min-height:calc(30px * var(--pocket-ui-scale)); border:0; border-radius:50%; background:var(--lp-accent); color:var(--lp-bg); }
-  .lp-compose-input .lp-button-icon svg { width:15px; height:15px; }
+  :where([data-pocket-app="dating"]) .lp-compose-input:focus-within { border-color:var(--lp-accent); box-shadow:0 0 0 1px var(--lp-accent); }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-compose-input .lp-textarea { flex:1; min-width:0; min-height:calc(32px * var(--pocket-ui-scale)); border:0; outline:0; resize:none; background:transparent; box-shadow:none; padding:7px 9px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-compose-input .lp-button-icon { flex:none; width:calc(30px * var(--pocket-ui-scale)); height:calc(30px * var(--pocket-ui-scale)); min-height:calc(30px * var(--pocket-ui-scale)); border:0; border-radius:50%; background:var(--lp-accent); color:var(--lp-bg); }
+  :where([data-pocket-app="dating"]) .lp-compose-input .lp-button-icon svg { width:15px; height:15px; }
   .lp-event-strip-summary:focus-visible { outline:2px solid var(--lp-accent); outline-offset:-3px; }
   .lp-swarm-diagnostics summary { cursor:pointer; color:var(--lp-muted); font-size:var(--pocket-font-sm); }
-  .lp-gallery-actions { margin-top:12px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .lp-gallery-actions .lp-select { grid-column:1 / -1; }
   .lp-wallpaper-control { display:grid; gap:9px; padding:10px 0; border-top:1px solid var(--lp-border); }
   .lp-wallpaper-control:first-of-type { border-top:0; }
   .lp-wallpaper-preview { min-height:120px; display:grid; place-items:center; border:1px solid var(--lp-border); border-radius:14px; background-color:var(--lp-bg); background-repeat:no-repeat; color:var(--lp-muted); font-size:var(--pocket-font-sm); overflow:hidden; }
@@ -56915,17 +58251,17 @@ ${INLINE_BASE_STYLES}
   .lp-empty > div > span:first-child { display:grid; place-items:center; }
   .lp-empty > div > span:first-child svg { display:block; margin-inline:auto; }
 
-  .lp-conversation-list { gap:0; padding-top:4px; padding-bottom:4px; }
-  .lp-conversation-row {
+  :where([data-pocket-app="dating"]) .lp-conversation-list { gap:0; padding-top:4px; padding-bottom:4px; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row {
     min-width:0; padding:10px 2px; display:flex; align-items:center; gap:10px;
     border-bottom:1px solid color-mix(in srgb,var(--lp-border) 76%,transparent);
     background:transparent; color:var(--lp-text); cursor:pointer;
   }
-  .lp-conversation-row:last-child { border-bottom:0; }
-  .lp-conversation-row:hover { background:color-mix(in srgb,var(--lp-surface-2) 42%,transparent); }
-  .lp-conversation-row:focus-visible { outline:2px solid color-mix(in srgb,var(--lp-accent) 55%,white); outline-offset:1px; border-radius:10px; }
-  .lp-conversation-row > .lp-identity { flex:1 1 auto; }
-  .lp-conversation-row .lp-identity-description { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row:last-child { border-bottom:0; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row:hover { background:color-mix(in srgb,var(--lp-surface-2) 42%,transparent); }
+  :where([data-pocket-app="dating"]) .lp-conversation-row:focus-visible { outline:2px solid color-mix(in srgb,var(--lp-accent) 55%,white); outline-offset:1px; border-radius:10px; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row > .lp-identity { flex:1 1 auto; }
+  :where([data-pocket-app="dating"]) .lp-conversation-row .lp-identity-description { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
   .lp-message-picker-row {
     appearance:none; width:100%; min-width:0; padding:9px 7px; border:0;
@@ -56968,26 +58304,6 @@ ${INLINE_BASE_STYLES}
   }
   .lp-picker-row[data-selected="true"] .lp-picker-check { border-color:var(--lp-accent); background:var(--lp-accent); color:#fff; }
 
-  .lp-bubbles[data-conversation-kind="direct"] .lp-bubble:not([data-sender="system"]) { position:relative; }
-  .lp-bubbles[data-conversation-kind="direct"] .lp-bubble[data-sender="persona"]::after {
-    content:""; position:absolute; right:-5px; bottom:1px; width:10px; height:11px;
-    background:var(--lp-accent); clip-path:polygon(0 0,0 100%,100% 100%);
-  }
-  .lp-bubbles[data-conversation-kind="direct"] .lp-bubble[data-sender="contact"]::after {
-    content:""; position:absolute; left:-5px; bottom:1px; width:10px; height:11px;
-    background:var(--lp-surface-2); clip-path:polygon(100% 0,0 100%,100% 100%);
-  }
-
-  .lp-group-message { max-width:90%; grid-template-columns:22px minmax(0,1fr); align-items:end; gap:6px; }
-  .lp-group-message[data-continuation="true"] { margin-top:-4px; }
-  .lp-group-message .lp-bubble {
-    max-width:100%; padding:7px 9px; border:1px solid color-mix(in srgb,var(--message-accent) 16%,var(--lp-border));
-    border-left:0; border-radius:13px; box-shadow:none;
-    background:color-mix(in srgb,var(--message-accent) 5%,var(--lp-surface-2));
-  }
-  .lp-group-avatar { width:21px; height:21px; border-width:1px; font-size:7px; }
-  .lp-bubble-sender { margin-bottom:3px; color:var(--message-accent,var(--lp-accent)); font-size:8px; }
-  .lp-bubble-time { margin-top:3px; }
 
   .lp-bubble-tools { margin-top:2px; display:flex; justify-content:flex-end; gap:3px; }
   .lp-bubble-action {
@@ -56997,19 +58313,6 @@ ${INLINE_BASE_STYLES}
   }
   .lp-bubble-action:hover { opacity:.9; background:rgba(127,127,127,.13); text-decoration:none; }
 
-  .lp-compose {
-    padding:7px 9px 9px;
-    grid-template-columns:calc(36px * var(--pocket-ui-scale)) minmax(0,1fr) calc(36px * var(--pocket-ui-scale));
-    gap:calc(7px * var(--pocket-ui-scale)); align-items:center;
-  }
-  .lp-compose .lp-button-icon,.lp-compose .lp-manual-reply {
-    width:calc(36px * var(--pocket-ui-scale)); height:calc(36px * var(--pocket-ui-scale));
-    min-height:calc(36px * var(--pocket-ui-scale)); padding:0; border-radius:50%;
-    display:grid; place-items:center;
-  }
-  .lp-compose .lp-textarea { min-height:calc(36px * var(--pocket-ui-scale)); padding:8px 11px; border-radius:calc(18px * var(--pocket-ui-scale)); }
-  .lp-speaker-menu { padding:4px 9px 0; }
-  .lp-speaker-menu summary { padding:3px 7px; font-size:var(--pocket-font-xs); opacity:.8; }
 
   .lp-handoff-activity {
     margin:5px 0; border-radius:11px; border-color:color-mix(in srgb,var(--lp-accent) 24%,var(--lp-border));
@@ -57025,15 +58328,11 @@ ${INLINE_BASE_STYLES}
   .lp-handoff-more > summary { padding:4px 8px; opacity:.75; }
   .lp-handoff-secondary { padding:0 8px 8px; gap:5px; }
 
-  .lp-contact-photo-editor .lp-section-body { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; }
-  .lp-contact-photo-editor .lp-avatar { width:54px; height:54px; font-size:18px; }
-  .lp-contact-photo-editor .lp-actions { justify-content:flex-start; }
 
 ${POCKET_DESIGN_SYSTEM}
 ${INLINE_FINISH_STYLES}
 
   /* Recipient columns follow the actual avatar, including profile overrides. */
-  .lumiphone-shell, .lumiphone-screen { overflow:clip; }
   .lp-message-picker-row { grid-template-columns:max-content minmax(0,1fr) auto; column-gap:14px; }
   .lp-message-picker-row .lp-identity-line,
   .lp-picker-row .lp-identity-line { flex-direction:column; align-items:flex-start; gap:3px; }
@@ -57184,7 +58483,6 @@ ${INLINE_FINISH_STYLES}
   .lp-band-meaning { grid-column:1/-1; }
   .lp-tracker-card[data-meaning="bad"] { border-color:color-mix(in srgb,var(--tracker-color) 18%,var(--lp-border)); }
 
-  .lumiphone-shell:has(.lumiphone-app-view[data-pocket-app="trackers"], .lumiphone-app-view[data-pocket-app="weather"]) .lumiphone-screen { width:100%; min-width:0; }
   .lumiphone-shell .lumiphone-app-view[data-pocket-app="trackers"], #tracker-sampler { container-type:inline-size; width:100%; }
   @container (max-width:390px) {
     .lumiphone-shell .lp-tracker-card { padding:13px 14px 12px; border-radius:24px; }
@@ -57194,142 +58492,6 @@ ${INLINE_FINISH_STYLES}
     .lp-tracker-ring { --ring-size:60px; }
     .lp-tracker-readout { font-size:29px; }
   }
-  .lp-contact-group .lp-actions,.lp-bank-profile .lp-actions { display:flex; gap:8px; flex-wrap:wrap; }
-  .lp-contact-group .lp-button,.lp-bank-profile .lp-button { flex:1 1 auto; }
-  .lumiphone-shell .lp-npc-camera { height:100%; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); background:#08080a; }
-  .lumiphone-shell .lp-npc-camera .lp-nav { background:#08080a; border-color:#ffffff12; }
-  .lumiphone-shell .lp-npc-camera .lp-content { min-height:0; padding:0; display:grid; grid-template-rows:36px minmax(320px,1fr) auto; gap:0; overflow:auto; background:#08080a; }
-  .lp-npc-viewfinder { position:relative; min-height:0; min-width:0; height:100%; width:auto; max-width:100%; aspect-ratio:3/4; justify-self:center; overflow:hidden; background:radial-gradient(ellipse at 50% 38%,#353038,#101014 72%); color:#fff; }
-  .lp-npc-viewfinder::before { content:''; position:absolute; inset:0; background:linear-gradient(to right,transparent 33%,#ffffff0b 33%,#ffffff0b 33.3%,transparent 33.3%,transparent 66.6%,#ffffff0b 66.6%,#ffffff0b 66.9%,transparent 66.9%),linear-gradient(to bottom,transparent 33%,#ffffff0b 33%,#ffffff0b 33.3%,transparent 33.3%,transparent 66.6%,#ffffff0b 66.6%,#ffffff0b 66.9%,transparent 66.9%); pointer-events:none; }
-  .lp-camera-mode { display:flex; align-items:center; justify-content:space-between; padding:0 20px; background:#08080a; border-bottom:1px solid #ffffff12; font-size:9px; letter-spacing:.09em; font-weight:750; color:#fff9; }
-  .lp-camera-subject { position:absolute; inset:18px 22px 168px; display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:0; }
-  .lumiphone-shell .lp-camera-floating-brief { position:absolute; bottom:18px; left:18px; right:18px; padding:14px; gap:8px; border:1px solid #ffffff24; border-radius:20px; background:#15151bba; backdrop-filter:blur(18px); box-shadow:0 10px 32px #0005; }
-  .lumiphone-shell .lp-camera-floating-brief .lp-field-label { color:#fffd; font-size:11px; }
-  .lumiphone-shell .lp-camera-floating-brief .lp-textarea { background:transparent; border:0; border-radius:0; padding:0; min-height:80px; max-height:130px; font-size:13px; color:#fff; resize:none; }
-  .lp-camera-floating-brief .lp-textarea::placeholder { color:#ffffff70; }
-  .lumiphone-shell .lp-camera.lp-npc-camera { min-height:0; color:#fff; }
-  .lp-photo-viewfinder > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
-  .lumiphone-shell .lp-camera-bottom-strip .lp-copy { color:#ffffff9e; }
-  .lp-camera-bottom-strip .lp-shutter-row { padding-top:12px; }
-  .lp-camera-bottom-strip .lp-disclosure { margin-top:8px; }
-  .lp-camera-options-chip { appearance:none; display:block; margin:8px auto 0; border:1px solid #ffffff24; border-radius:20px; padding:7px 14px; background:#ffffff0b; color:#ffffffb8; font:inherit; font-size:11px; cursor:pointer; }
-  .lp-camera-sheet-fields { display:grid; gap:calc(12px * var(--pocket-ui-scale)); text-align:left; }
-  .lp-avatar-framing { display:grid; place-items:center; padding:12px; }
-  .lp-avatar-framing img { width:96px; height:96px; border-radius:50%; object-fit:cover; }
-  .lp-avatar-framing-controls { display:grid; gap:12px; }
-  .lp-draft-portrait { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.45; }
-  .lp-shutter:disabled::after { animation:none; }
-  .lp-shutter[data-busy="true"]::after { animation:lp-pulse 1s ease-in-out infinite; }
-  .lp-camera-bottom-strip { background:#08080a; border-top:1px solid #ffffff12; padding:14px 18px 18px; }
-  .lp-camera-caption { margin:0; text-align:center; color:#f8d670; font-size:9px; letter-spacing:.1em; font-weight:750; }
-  .lp-focus-frame { position:relative; width:84px; height:84px; display:grid; place-items:center; color:#f8d670; background:linear-gradient(#f8d670,#f8d670) left top/16px 2px no-repeat,linear-gradient(#f8d670,#f8d670) left top/2px 16px no-repeat,linear-gradient(#f8d670,#f8d670) right top/16px 2px no-repeat,linear-gradient(#f8d670,#f8d670) right top/2px 16px no-repeat,linear-gradient(#f8d670,#f8d670) left bottom/16px 2px no-repeat,linear-gradient(#f8d670,#f8d670) left bottom/2px 16px no-repeat,linear-gradient(#f8d670,#f8d670) right bottom/16px 2px no-repeat,linear-gradient(#f8d670,#f8d670) right bottom/2px 16px no-repeat; }
-  .lp-npc-camera-mark { font-size:38px; font-weight:650; }
-  .lp-npc-camera-copy { position:relative; text-align:center; margin-top:18px; max-width:320px; max-height:110px; overflow:auto; }
-  .lp-npc-camera-copy strong { font-size:16px; }
-  .lp-npc-camera-copy p { font-size:11px; line-height:1.6; color:#fff9; }
-  .lp-quick-controls { display:grid; grid-template-columns:1fr 68px 1fr; align-items:center; padding:14px 0 0; }
-  .lp-npc-camera .lp-shutter { background:#17171c; }
-  .lp-npc-camera .lp-shutter::after { background:#fff; }
-  .lp-npc-camera .lp-shutter:focus-visible { outline:3px solid var(--lp-accent); outline-offset:5px; }
-  .lp-npc-camera .lp-shutter[data-busy="true"]::after { width:65%; height:65%; margin:17.5%; border-radius:6px; background:var(--lp-danger,#e85c69); animation:none; }
-  .lp-camera-shutter-action { justify-self:start; }
-  .lp-camera-accept { min-height:36px; font-size:12px; padding:8px 10px; border-radius:12px; }
-  .lumiphone-shell .lp-camera-floating-brief { backdrop-filter:none; background:#1c1b20; border-radius:12px; box-shadow:0 6px 18px #0004; }
-  .lumiphone-shell .lp-camera-floating-brief[hidden] { display:none; }
-  .lumiphone-shell .lp-camera-floating-brief .lp-textarea { min-height:56px; }
-  .lp-camera-album { display:grid; place-items:center; width:42px; height:42px; padding:0; overflow:hidden; border:1px solid #ffffff25; border-radius:9px; justify-self:start; }
-  .lp-camera-album img { width:100%; height:100%; object-fit:cover; }
-  .lp-camera-album svg { width:24px; height:24px; }
-  .lp-camera-shutter-action { justify-self:end; color:#fff9; font-size:10px; }
-  .lp-camera-review-actions { margin-top:12px; display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; padding-top:12px; border-top:1px solid #ffffff14; }
-  .lp-camera-review-actions .lp-camera-options-chip { margin:0; }
-  .lumiphone-shell .lp-camera-review-actions .lp-camera-accept { grid-column:1/-1; width:100%; min-height:42px; border-radius:10px; background:var(--lp-accent); color:var(--lp-on-accent,#fff); }
-  .lp-camera[data-capture-state="review"] .lp-npc-viewfinder::before { display:none; }
-  .lumiphone-shell .lumiphone-app-view[data-pocket-app="weather"], #weather-preview { container-type:inline-size; width:100%; }
-  /* Weather = a compact iOS-style live widget: semantic color, strong current conditions, and capsule forecast rows. */
-  .lumiphone-shell .lp-weather-hero {
-    --weather-a:#1788ed; --weather-b:#42b9f5; --weather-c:#2367ca;
-    position:relative; isolation:isolate; overflow:hidden; display:grid;
-    grid-template-columns:minmax(0,1fr) 112px; grid-template-areas:"top glyph" "temp glyph" "bottom bottom";
-    gap:10px 14px; min-height:224px; padding:20px; border:1px solid #ffffff26; border-radius:30px;
-    color:#fff; background:linear-gradient(145deg,var(--weather-a),var(--weather-b) 58%,var(--weather-c));
-    box-shadow:inset 0 1px #ffffff2b,0 14px 34px #00000030;
-  }
-  .lumiphone-shell .lp-weather-hero[data-condition="partly"] { --weather-a:#247ed8; --weather-b:#67b8e9; --weather-c:#3f6b9a; }
-  .lumiphone-shell .lp-weather-hero[data-condition="cloud"] { --weather-a:#4c5968; --weather-b:#758391; --weather-c:#39424d; }
-  .lumiphone-shell .lp-weather-hero[data-condition="rain"] { --weather-a:#254967; --weather-b:#47738e; --weather-c:#20364d; }
-  .lumiphone-shell .lp-weather-hero[data-condition="storm"] { --weather-a:#302e50; --weather-b:#4f5270; --weather-c:#22243d; }
-  .lumiphone-shell .lp-weather-hero[data-condition="snow"] { --weather-a:#5689ad; --weather-b:#9abdd2; --weather-c:#486b87; }
-  .lumiphone-shell .lp-weather-hero[data-condition="fog"] { --weather-a:#59636c; --weather-b:#889198; --weather-c:#495159; }
-  .lumiphone-shell .lp-weather-hero[data-condition="wind"] { --weather-a:#267386; --weather-b:#54a6aa; --weather-c:#285d6b; }
-  .lp-weather-hero-top { grid-area:top; align-self:start; min-width:0; display:grid; gap:3px; }
-  .lp-weather-hero-top .lp-copy { color:#ffffffb5; font-size:10px; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .lp-weather-condition { color:#fff; font-size:14px; font-weight:760; line-height:1.2; letter-spacing:-.015em; }
-  .lp-weather-temp { grid-area:temp; align-self:center; color:#fff; font-size:66px; line-height:.88; font-weight:660; letter-spacing:-.065em; font-variant-numeric:tabular-nums; text-shadow:0 3px 20px #0002; }
-  .lp-weather-hero > .lp-weather-glyph { grid-area:glyph; align-self:center; justify-self:end; width:108px; height:108px; color:#fff; filter:drop-shadow(0 9px 16px #0003); }
-  .lp-weather-glyph { display:inline-flex; width:26px; height:26px; flex:none; color:var(--lp-accent); }
-  .lp-weather-glyph svg { width:100%; height:100%; overflow:visible; }
-  .lp-weather-glyph .lp-weather-soft { fill:currentColor; stroke:none; opacity:.18; }
-  .lp-weather-glyph .lp-weather-cloud-fill { fill:currentColor; stroke:none; opacity:.82; }
-  .lp-weather-glyph .lp-weather-bolt { fill:currentColor; stroke:currentColor; }
-  .lp-weather-hero-bottom { grid-area:bottom; display:flex; align-items:center; gap:7px; min-width:0; padding-top:3px; }
-  .lp-weather-stat,.lp-weather-updated { min-width:0; padding:6px 9px; border-radius:999px; background:#ffffff16; border:1px solid #ffffff19; color:#ffffffe0; font-size:8.5px; font-weight:650; line-height:1.2; backdrop-filter:blur(8px); }
-  .lp-weather-updated { margin-left:auto; color:#ffffffa8; font-weight:560; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .lp-weather-note { margin:0; padding:13px 15px; border:1px solid color-mix(in srgb,var(--lp-text) 7%,var(--lp-border)); border-radius:18px; background:color-mix(in srgb,var(--lp-text) 3.5%,var(--lp-surface)); box-shadow:inset 0 1px #ffffff08; color:var(--lp-muted); font-size:11.5px; line-height:1.6; }
-
-  .lp-weather-week { display:grid; gap:8px; padding:12px; border:1px solid color-mix(in srgb,var(--lp-text) 8%,var(--lp-border)); border-radius:28px; background:color-mix(in srgb,var(--lp-text) 2.8%,var(--lp-surface)); box-shadow:inset 0 1px #ffffff08,0 8px 22px #00000018; }
-  .lp-weather-week-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:5px 5px 8px; }
-  .lp-weather-week-heading { min-width:0; display:grid; gap:2px; }
-  .lp-weather-week-heading .lp-eyebrow { color:var(--lp-muted); font-size:7.5px; font-weight:760; text-transform:uppercase; letter-spacing:.08em; }
-  .lp-weather-week-heading .lp-title { margin:0; color:var(--lp-text); font-size:14px; line-height:1.2; letter-spacing:-.02em; }
-  .lp-weather-week-badge { flex:none; padding:5px 8px; border-radius:999px; background:color-mix(in srgb,var(--lp-text) 5%,transparent); color:var(--lp-muted); font-size:7.5px; font-weight:650; }
-  .lp-weather-empty { min-height:86px; display:flex; align-items:center; gap:12px; padding:14px; border-radius:20px; background:color-mix(in srgb,var(--lp-text) 4%,transparent); color:var(--lp-muted); font-size:10.5px; line-height:1.5; }
-  .lp-weather-empty .lp-weather-glyph { width:34px; height:34px; color:var(--lp-accent); }
-
-  .lp-weather-day {
-    --weather-day-accent:#64b9ff;
-    display:grid; grid-template-columns:42px 28px minmax(0,1fr); align-items:center; gap:5px 9px;
-    min-width:0; padding:10px 11px; border:1px solid color-mix(in srgb,var(--lp-text) 6%,transparent); border-radius:20px;
-    background:color-mix(in srgb,var(--lp-text) 3.5%,transparent); font-size:10px;
-  }
-  .lp-weather-day[data-today="true"] { background:color-mix(in srgb,var(--weather-day-accent) 9%,color-mix(in srgb,var(--lp-text) 3.5%,transparent)); border-color:color-mix(in srgb,var(--weather-day-accent) 13%,var(--lp-border)); }
-  .lp-weather-day[data-condition="clear"] { --weather-day-accent:#f3b833; }
-  .lp-weather-day[data-condition="partly"] { --weather-day-accent:#e7b747; }
-  .lp-weather-day[data-condition="cloud"] { --weather-day-accent:#9aa5b2; }
-  .lp-weather-day[data-condition="rain"] { --weather-day-accent:#58a9df; }
-  .lp-weather-day[data-condition="storm"] { --weather-day-accent:#9b8ae0; }
-  .lp-weather-day[data-condition="snow"] { --weather-day-accent:#b9d9ed; }
-  .lp-weather-day[data-condition="fog"] { --weather-day-accent:#a4adb4; }
-  .lp-weather-day[data-condition="wind"] { --weather-day-accent:#67c6c6; }
-  .lp-weather-day-name { color:var(--lp-text); font-size:10px; font-weight:720; }
-  .lp-weather-day > .lp-weather-glyph { width:24px; height:24px; color:var(--weather-day-accent); }
-  .lp-weather-day-copy { min-width:0; display:grid; gap:2px; }
-  .lp-weather-day-condition { min-width:0; color:var(--lp-text); font-size:10px; font-weight:660; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .lp-weather-day-copy small { min-width:0; color:var(--lp-muted); font-size:8px; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .lp-weather-day-range { grid-column:1/-1; display:grid; grid-template-columns:30px minmax(0,1fr) 30px; align-items:center; gap:8px; padding-top:2px; }
-  .lp-weather-low,.lp-weather-high { font-size:8px; font-variant-numeric:tabular-nums; }
-  .lp-weather-low { color:var(--lp-muted); }
-  .lp-weather-high { color:var(--lp-text); text-align:right; }
-  .lp-weather-range-rail { position:relative; height:5px; border-radius:999px; background:color-mix(in srgb,var(--lp-text) 7%,transparent); overflow:hidden; }
-  .lp-weather-range-rail > span { position:absolute; height:100%; border-radius:999px; background:var(--weather-day-accent); box-shadow:0 0 8px color-mix(in srgb,var(--weather-day-accent) 18%,transparent); }
-  @container (max-width:360px) {
-    .lumiphone-shell .lp-weather-hero { grid-template-columns:minmax(0,1fr) 90px; min-height:210px; padding:17px; border-radius:26px; }
-    .lp-weather-temp { font-size:58px; }
-    .lp-weather-hero > .lp-weather-glyph { width:86px; height:86px; }
-    .lp-weather-updated { flex:1 1 100%; margin-left:0; }
-    .lp-weather-hero-bottom { flex-wrap:wrap; }
-  }
-  .lp-app-review { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .lp-app-review .lp-operation-progress { flex-basis:100%; padding:10px 0; color:var(--lp-muted); font-size:12px; }
-  .lp-app-review .lp-operation-progress[data-phase="error"] { color:var(--lp-destructive); }
-  .lp-timeline-overview { display:flex; align-items:baseline; gap:8px; padding:12px 0; }
-  .lp-timeline-overview strong { font-size:28px; font-weight:500; color:var(--lp-text); }
-  .lp-timeline-overview strong:not(:first-child) { margin-left:16px; }
-  .lp-timeline-section { position:relative; margin:12px 0 4px; padding:4px 0; background:var(--lp-bg); color:var(--lp-muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
-  .lumiphone-shell .lp-event[data-completed="true"] { opacity:1; }
-  .lumiphone-shell .lp-event[data-completed="true"] .lp-title { text-decoration:none; color:var(--lp-muted); }
-  .lumiphone-shell .lp-event-card { width:100%; padding:16px; border:1px solid var(--lp-border); border-radius:12px; background:color-mix(in srgb,var(--lp-text) 5%,var(--lp-bg)); box-shadow:0 3px 10px #0002; }
-  .lp-event-card .lp-copy { line-height:1.65; }
   .lp-wallpaper-library { display:grid; gap:14px; }
   .lp-wallpaper-presets-button { grid-column:1/-1; }
   .lp-wallpaper-library-preview { min-height:190px; border-radius:18px; background-size:cover; background-position:center; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:24px 16px 16px; color:#fff; box-shadow:inset 0 0 0 1px #ffffff18; }
@@ -57343,34 +58505,27 @@ ${INLINE_FINISH_STYLES}
   .lp-wallpaper-library-card[hidden] { display:none; }
 ${VOICE_MESSAGE_STYLES}
 ${LAUNCHER_STYLES}
+${SETUP_STYLES}
+${SUITE_PAGE_STYLES}
+${GALLERY_STYLES}
+${WEATHER_STYLES}
+${CAMERA_STYLES}
+${TIMELINE_STYLES}
+${TRACKER_PAGE_STYLES}
+${NOTES_STYLES}
 ${APP_STORE_STYLES}
 ${SOCIAL_STYLES}
 ${CONTACTS_MEDIA_STYLES}
+${CONTACTS_STYLES}
 ${LOREBOOK_CONTACT_STYLES}
 ${MESSAGE_MANAGEMENT_STYLES}
 
-  .lumiphone-shell .lp-bubble:not([data-sender="system"]) { padding:calc(6px * var(--pocket-ui-scale)) calc(9px * var(--pocket-ui-scale)); border-radius:calc(19px * var(--pocket-ui-scale)); box-shadow:none; line-height:1.55; min-height:0; flex-shrink:0; }
-  .lumiphone-shell .lp-bubble-time { margin-top:2px; min-height:calc(14px * var(--pocket-ui-scale)); line-height:calc(14px * var(--pocket-ui-scale)); padding-right:24px; }
-  .lumiphone-shell .lp-bubble[data-sender="persona"] { border-bottom-right-radius:calc(6px * var(--pocket-ui-scale)); }
-  .lumiphone-shell .lp-bubble[data-sender="contact"] { border-bottom-left-radius:calc(6px * var(--pocket-ui-scale)); }
-  .lumiphone-shell .lp-message-more { width:24px; height:24px; bottom:1px; right:2px; font-size:18px; padding:0; line-height:1; }
-  .lp-portrait-variants { display:flex; gap:8px; overflow:auto; padding:10px 0; }
-  .lp-portrait-choice { flex:0 0 64px; width:64px; height:72px; padding:2px; border:2px solid transparent; border-radius:10px; background:var(--lp-surface); }
-  .lp-portrait-choice[aria-pressed="true"] { border-color:var(--lp-accent); }
-  .lp-portrait-choice img { width:100%; height:100%; object-fit:cover; border-radius:7px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble:not([data-sender="system"]) { padding:calc(6px * var(--pocket-ui-scale)) calc(9px * var(--pocket-ui-scale)); border-radius:calc(19px * var(--pocket-ui-scale)); box-shadow:none; line-height:1.55; min-height:0; flex-shrink:0; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble-time { margin-top:2px; min-height:calc(14px * var(--pocket-ui-scale)); line-height:calc(14px * var(--pocket-ui-scale)); padding-right:24px; }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender="persona"] { border-bottom-right-radius:calc(6px * var(--pocket-ui-scale)); }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-bubble[data-sender="contact"] { border-bottom-left-radius:calc(6px * var(--pocket-ui-scale)); }
+  .lumiphone-shell :where([data-pocket-app="dating"]) .lp-message-more { width:24px; height:24px; bottom:1px; right:2px; font-size:18px; padding:0; line-height:1; }
   .lp-image-profile { padding:12px; font-weight:650; border-left:3px solid var(--lp-accent); }
-  .lp-bank-organized .lp-content,.lp-contact-create .lp-content { padding:18px; display:flex; flex-direction:column; gap:18px; }
-  .lp-bank-organized .lp-section-body { display:grid; gap:12px; }
-  .lp-bank-profile,.lp-contact-group { padding:16px; border-radius:16px; display:grid; gap:14px; }
-  .lp-bank-profile .lp-actions,.lp-contact-group .lp-actions { display:flex; flex-wrap:wrap; gap:8px; }
-  .lp-bank-organized input[type="search"] { flex:none; border-radius:14px; min-height:42px; }
-  .lp-contact-create .lp-section { border:1px solid var(--lp-border); border-radius:16px; padding:16px; background:var(--lp-surface); }
-  .lp-contact-create .lp-section-body { display:grid; gap:12px; }
-  .lp-contact-source-group > summary { display:list-item; cursor:pointer; padding:4px 0; min-height:32px; align-content:center; }
-  .lp-contact-source-group[open] > summary { margin-bottom:10px; }
-  .lp-contact-source-group > summary:focus-visible { outline:2px solid var(--lp-accent); outline-offset:3px; border-radius:5px; }
-  .lp-contact-create .lp-textarea { min-height:72px; resize:vertical; }
-  .lp-npc-resume { padding:16px; display:grid; gap:12px; border-left:3px solid var(--lp-accent); }
 ${POCKET_PORTAL_STYLES}
 ${APPEARANCE_CONTROL_STYLES}
 ${ATTACHMENT_STYLES}

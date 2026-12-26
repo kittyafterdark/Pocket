@@ -5893,6 +5893,36 @@ async function handleFrontend(payload: unknown, userId?: string): Promise<void> 
           await sendState(state,userId,'timeskip')
         });break
       }
+      case 'lumiphone:message_mark': {
+        await withStateLock(stateKey(context.chatId, context.characterId), async () => {
+          const state = await loadState(context.chatId, context.characterId, userId)
+          const owner = pocketPersonaActorId(state)
+          if (payload.deviceOwnerActorId !== owner || typeof payload.enabled !== 'boolean') throw new Error('Use your own phone to change Messages.')
+          const visible = state.conversations.filter(c => c.includesPocketPersona && !c.archived && c.channel !== 'dating')
+          const conversation = visible.find(c => c.id === payload.conversationId)
+          if (!conversation) throw new Error('That conversation is unavailable.')
+          if (payload.mark === 'pin') {
+            if (!payload.enabled) delete conversation.pinnedByActorId
+            else if (conversation.pinnedByActorId !== owner) {
+              const pins = visible.filter(c => c.pinnedByActorId === owner)
+              if (pins.length >= 3) {
+                const replace = pins.find(c => c.id === payload.replaceId)
+                if (!replace) throw new Error('Choose a pinned conversation to replace.')
+                delete replace.pinnedByActorId
+              }
+              conversation.pinnedByActorId = owner
+            }
+          } else if (payload.mark === 'love') {
+            const message = conversation.messages.find(m => m.id === payload.messageId)
+            if (!message || message.sender === 'system' || !pocketMessageActiveForSwipe(state, message)) throw new Error('That message is unavailable.')
+            if (payload.enabled) message.lovedByActorId = owner
+            else delete message.lovedByActorId
+          } else throw new Error('Unknown message mark.')
+          await saveState(state, userId)
+          await sendState(state, userId, 'message_mark')
+        })
+        break
+      }
       case 'lumiphone:save_chat_appearance': {
         await withStateLock(stateKey(context.chatId,context.characterId),async()=>{
           const state=await loadState(context.chatId,context.characterId,userId)
@@ -7482,7 +7512,7 @@ async function handleFrontend(payload: unknown, userId?: string): Promise<void> 
           }
           await saveState(state, userId)
           await sendState(state, userId, 'delete')
-          if (kind === 'tracker') send({ type: 'lumiphone:action_done', requestId }, userId)
+          if (kind === 'tracker' || kind === 'note') send({ type: 'lumiphone:action_done', requestId }, userId)
         })
         break
       }
